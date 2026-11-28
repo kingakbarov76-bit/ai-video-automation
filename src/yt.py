@@ -26,21 +26,29 @@ def upload(access, path, title, description, tags, privacy="public", synthetic=T
     j = r2.json()
     return j.get("id"), j.get("status", {}).get("privacyStatus")
 
-def brand(access, description, keywords, banner_png):
+def channel_country(access):
+    r = requests.get("https://www.googleapis.com/youtube/v3/channels", headers={"Authorization": f"Bearer {access}"}, params={"part": "brandingSettings", "mine": "true"}, timeout=30)
+    r.raise_for_status(); it = r.json()["items"][0]
+    return ((it.get("brandingSettings", {}) or {}).get("channel", {}) or {}).get("country")
+def brand(access, description, keywords, banner_png, country=None, language=None):
     h = {"Authorization": f"Bearer {access}"}
     r = requests.get("https://www.googleapis.com/youtube/v3/channels", headers=h, params={"part": "id,brandingSettings", "mine": "true"}, timeout=30)
     r.raise_for_status(); ch = r.json()["items"][0]; cid = ch["id"]
     bs = ch.get("brandingSettings", {}) or {}; chan = dict(bs.get("channel", {}) or {})
     chan["description"] = description; chan["keywords"] = keywords
-    res = []
+    if country: chan["country"] = country
+    if language: chan["defaultLanguage"] = language
+    res = [f"country={chan.get('country')}"]
     img = dict(bs.get("image", {}) or {})
-    with open(banner_png, "rb") as f:
-        rb = requests.post("https://www.googleapis.com/upload/youtube/v3/channelBanners/insert?uploadType=media",
-                           headers=dict(h, **{"Content-Type": "image/png"}), data=f.read(), timeout=120)
-    if rb.status_code == 200 and rb.json().get("url"):
-        img["bannerExternalUrl"] = rb.json()["url"]; res.append("banner uploaded")
-    else:
-        res.append(f"banner failed HTTP {rb.status_code}: {rb.text[:200]}")
+    if banner_png:
+        with open(banner_png, "rb") as f:
+            rb = requests.post("https://www.googleapis.com/upload/youtube/v3/channelBanners/insert?uploadType=media",
+                               headers=dict(h, **{"Content-Type": "image/png"}), data=f.read(), timeout=120)
+        if rb.status_code == 200 and rb.json().get("url"):
+            img["bannerExternalUrl"] = rb.json()["url"]; res.append("banner uploaded")
+        else:
+            res.append(f"banner failed HTTP {rb.status_code}: {rb.text[:200]}")
+    else: res.append("banner kept")
     body = {"id": cid, "brandingSettings": {"channel": chan, "image": img}}
     ru = requests.put("https://www.googleapis.com/youtube/v3/channels?part=brandingSettings", headers=dict(h, **{"Content-Type": "application/json"}),
                       data=json.dumps(body), timeout=60)

@@ -472,12 +472,15 @@ BRAND[3] = {"banner": "assets/brand/tbl_banner.png",
                      "Growing balls, plinko, escape rings and pendulum waves: every video is an original simulation made with code.\n"
                      "A new one every day. Guess the winner in the comments and subscribe to Tiny Bounce Lab."),
             "kw": 'satisfying "physics simulation" "oddly satisfying" "ball simulation" plinko pendulum "satisfying video" relaxing shorts'}
-def do_brand():
+def do_brand(only=None, banner=True):
     out = []
     for ch in (1, 2, 3):
+        if only and ch != only: continue
         if ch > 1 and not os.environ.get("YT_REFRESH_TOKEN" + ("" if ch == 1 else f"_{ch}")): continue
         try:
-            res = yt.brand({1: _yt, 2: _yt2, 3: _yt3}[ch](), BRAND[ch]["desc"], BRAND[ch]["kw"], BRAND[ch]["banner"]); log(f"brand[{ch}]:", res); out.append(res)
+            extra = {}
+            if ch == 3: extra = dict(country=yt.channel_country(_yt()), language="en")      # same country as channel 1 (monetization)
+            res = yt.brand({1: _yt, 2: _yt2, 3: _yt3}[ch](), BRAND[ch]["desc"], BRAND[ch]["kw"], BRAND[ch]["banner"] if banner else None, **extra); log(f"brand[{ch}]:", res); out.append(res)
         except Exception as e: log(f"brand[{ch}] failed:", str(e)[:200])
     return "; ".join(out)
 INBOX_SLOTS_T = [7, 19]   # Tashkent hours = 11 AM, 4 PM, 9 PM US Eastern (3 per day, US audience prime times)
@@ -591,6 +594,7 @@ def _execute(mode="run"):
             r = tts.synth(["Number one. Hallstatt, Austria. A village on a lake."], "/tmp/ttst", log)
             log("ttstest result:", r, "peak child RSS MB:", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024)
         elif mode == "brand": do_brand()
+        elif mode == "brand3": do_brand(only=3, banner=False)
         elif mode == "now": do_inbox(force=True)
         elif mode == "now2": do_inbox(force=True, only=2)
         elif mode == "now3": do_inbox(force=True, only=3)
