@@ -41,6 +41,7 @@ class H(BaseHTTPRequestHandler):
         self._head = True; self.do_GET()
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query)
+        if u.path not in ("/", "/status", "/favicon.ico"): print("HTTP GET", u.path, flush=True)
         if u.path == "/": return self.send("ok")
         if u.path in ("/privacy", "/terms"):
             t = ("Privacy Policy" if u.path == "/privacy" else "Terms of Service")
