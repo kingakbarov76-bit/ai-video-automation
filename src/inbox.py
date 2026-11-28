@@ -284,7 +284,7 @@ def _handle(m, log):
         _say(chat, "\n".join(lines) + "\n📌 Yangi videolar: " + ("ikkala kanalga ham" if tg == 0 else CH[tg]["name"]) + " (/kanal)\nVaqt: Toshkent. Dreamy Earth"); return
     if cmd in ("/yordam", "/help"):
         _say(chat, "Buyruqlar:\n/status - holat va navbat\n/kanal 0 - ikkala kanalga ham (odatiy), /kanal 1 yoki 2 - faqat shu kanal uchun\n/toxta, /davom - hammasini to'xtatish/yoqish (/toxta2 - faqat 2-kanal)\n"
-                   "/soni1 2 - 1-kanalga kuniga nechta (1-4), /soni2 1 - 2-kanal\n/soat1 7 19 - aniq soatlar (Toshkent vaqti), /soat2 22 3\n/kechikish 10 - 2-kanal 1-kanaldan necha kun orqada\n/rad ID - videoni 2-kanalga qo\'ymaslik\n/stats - statistika\nVideoni shunchaki yuboring. Dreamy Earth"); return
+                   "/soni1 2 - 1-kanalga kuniga nechta (1-4), /soni2 1 - 2-kanal\n/soat1 7 19 - aniq soatlar (Toshkent vaqti), /soat2 22 3\n/kechikish 10 - 2-kanal 1-kanaldan necha kun orqada\n/rad ID - videoni 2-kanalga qo\'ymaslik\n/stats - statistika\n/skip - joy nomini aytmaslik\nVideoni shunchaki yuboring. Dreamy Earth"); return
     if cmd == "/stats":
         try:
             from src import yt as _y
@@ -294,6 +294,19 @@ def _handle(m, log):
         return
     v = m.get("video") or (m.get("document") if str((m.get("document") or {}).get("mime_type", "")).startswith("video/") else None)
     if not v:
+        aw = st.get("awaiting") or []
+        if aw and txt and not txt.startswith("/"):
+            base = aw.pop(0)
+            try:
+                meta = json.loads(_get_bytes(f"inbox/pending/{base}.json", STORE).decode()); meta["caption"] = clean_cap(txt) or txt[:80]
+                _put_store(f"inbox/pending/{base}.json", json.dumps(meta).encode(), f"inbox place {base}")
+                st["awaiting"] = aw; _save_state(st)
+                _say(chat, f"Joy nomi saqlandi: {meta['caption']}." + (f" Yana {len(aw)} ta video joy nomini kutyapti." if aw else "")); return
+            except Exception as e:
+                st["awaiting"] = aw; _save_state(st); log("INBOX place caption failed:", str(e)[:120])
+                _say(chat, "Bu video navbatdan chiqib ketgan ekan, joy nomini saqlay olmadim."); return
+        if cmd == "/skip" and aw:
+            aw.pop(0); st["awaiting"] = aw; _save_state(st); _say(chat, "Yaxshi, bu video uchun joyni o'zim aniqlayman."); return
         _say(chat, "Video yuboring (izohga joy nomi). /status - navbat."); return
     if v.get("file_size", 0) > MAX_BYTES:
         _say(chat, "Video 20 MB dan katta, Telegram bot uni ololmaydi. Kichikroq (siqilgan) yuboring."); return
@@ -316,7 +329,9 @@ def _handle(m, log):
     try: _g = _api("getFile", file_id=v["file_id"]); log("INBOX getFile check at receive:", "ok" if (_g.get("result") or {}).get("file_path") else str(_g)[:150])
     except Exception as e: log("INBOX getFile check at receive failed:", str(e)[:100])
     log(f"INBOX: queued {base} ({v.get('file_size', 0) // 1024} KB) caption={cap[:40]!r}")
-    _say(chat, f"Qabul qilindi ({CH[tgt]['name'] if tgt else 'ikkala kanalga'}). Navbatda jami: {len(pending())} ta." + ("" if cap else " Sarlavhani o'zim topaman.") + (" Eslatma: " + ", ".join(notes) if notes else ""))
+    if not cap:
+        st = _state(); st["awaiting"] = (st.get("awaiting") or []) + [base]; _save_state(st)
+    _say(chat, f"Qabul qilindi ({CH[tgt]['name'] if tgt else 'ikkala kanalga'}). Navbatda jami: {len(pending())} ta." + (" Bu video qayer? Joy nomini yozing (masalan: Lake Bled) yoki /skip." if not cap else "") + (" Eslatma: " + ", ".join(notes) if notes else ""))
 
 def poll_loop(log=print):
     if not _tok(): return
