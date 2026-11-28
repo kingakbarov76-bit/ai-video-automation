@@ -63,6 +63,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/run": return self.send(start("run"))
         if u.path == "/now": return self.send(start("now"))
         if u.path == "/now2": return self.send(start("now2"))
+        if u.path == "/now3": return self.send(start("now3"))
         if u.path == "/check": return self.send(start("check"))
         if u.path == "/choose": return self.send(start("choose"))
         if u.path == "/analyze": return self.send(start("analyze"))
@@ -98,7 +99,7 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 def log_channels():
     """Boot-time check: which YouTube channel each refresh token belongs to (titles only, no secrets)."""
-    for n, k in ((1, "YT_REFRESH_TOKEN"), (2, "YT_REFRESH_TOKEN_2")):
+    for n, k in ((1, "YT_REFRESH_TOKEN"), (2, "YT_REFRESH_TOKEN_2"), (3, "YT_REFRESH_TOKEN_3")):
         if not os.environ.get(k): continue
         try:
             a = job.yt.access_token(os.environ["GOOGLE_CLIENT_ID"], os.environ["GOOGLE_CLIENT_SECRET"], os.environ[k].strip())

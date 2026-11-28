@@ -7,7 +7,8 @@ TG = (os.environ.get("TG_API_BASE") or "https://api.telegram.org").rstrip("/")  
 MAX_BYTES = 20 * 1048576          # Telegram Bot API download limit
 SUB = "https://www.youtube.com/@dreamyearthh?sub_confirmation=1"
 CH = {1: {"name": "Dreamy Earth", "handle": "@dreamyearthh", "env": "YT_REFRESH_TOKEN", "slots": [7, 19], "tkey": "titles", "hold": "hold", "sk": "slots", "log": "uploaded:"},
-      2: {"name": "Natural Wonders Now", "handle": "@WildHorizonW", "env": "YT_REFRESH_TOKEN_2", "slots": [22, 3], "tkey": "titles2", "hold": "hold2", "sk": "slots2", "log": "uploaded2:"}}
+      2: {"name": "Natural Wonders Now", "handle": "@WildHorizonW", "env": "YT_REFRESH_TOKEN_2", "slots": [22, 3], "tkey": "titles2", "hold": "hold2", "sk": "slots2", "log": "uploaded2:"},
+      3: {"name": "Tiny Bounce Lab", "handle": "@TinyBounceLab", "env": "YT_REFRESH_TOKEN_3", "slots": [9, 21], "tkey": "titles3", "hold": "hold3", "sk": "slots3", "log": "uploaded3:"}}
 def sub_url(ch=1): return f"https://www.youtube.com/{CH[ch]['handle']}?sub_confirmation=1"
 def ch_enabled(ch): return ch == 1 or bool(os.environ.get(CH[ch]["env"], "").strip())
 BASE_TAGS = ["shorts", "nature", "travel", "beautiful places", "places on earth", "relaxing", "calm nature", "scenery"]
@@ -239,14 +240,15 @@ def _handle(m, log):
             return
         _say(chat, "Boshlash uchun /start yozing."); return
     if uid != owner: _say(chat, "Bu bot shaxsiy."); return
-    mc = re.match(r"^/(\w+?)([12])?(?:@\w+)?(?:\s|$)", txt) if txt.startswith("/") else None
+    mc = re.match(r"^/(\w+?)([123])?(?:@\w+)?(?:\s|$)", txt) if txt.startswith("/") else None
     cmd = ("/" + mc.group(1).lower()) if mc else ""; cn = int(mc.group(2)) if (mc and mc.group(2)) else None
     args = txt.split()[1:]
     chs = [c for c in (1, 2) if ch_enabled(c)]
+    allc = chs + ([3] if ch_enabled(3) else [])
     def _slots(c): return st.get(CH[c]["sk"]) or CH[c]["slots"]
     def _hs(hs): return ", ".join(f"{h:02d}:00" for h in hs)
     if cmd in ("/davom", "/toxta"):
-        targets = [cn] if cn else chs; off = cmd == "/toxta"
+        targets = [cn] if cn else allc; off = cmd == "/toxta"
         for c in targets: st[CH[c]["hold"]] = off
         _save_state(st); _say(chat, ("⏸ To'xtatildi: " if off else "▶️ Yoqildi: ") + ", ".join(CH[c]["name"] for c in targets) + (". Yoqish: /davom" if off else "") + ". Dreamy Earth"); return
     if cmd == "/kanal":
@@ -274,13 +276,18 @@ def _handle(m, log):
         c = cn or 1
         try: n = int(args[0]); assert 1 <= n <= 4
         except Exception: _say(chat, "Kuniga nechta? 1 dan 4 gacha. Masalan: /soni1 2 (1-kanal), /soni2 1 (2-kanal)"); return
-        base_h = 7 if c == 1 else 22
+        base_h = {1: 7, 2: 22, 3: 9}[c]
         hs = sorted({(base_h + i * 24 // n) % 24 for i in range(n)})
         st[CH[c]["sk"]] = hs; _save_state(st); _say(chat, f"🔢 {CH[c]['name']}: kuniga {n} ta. Soatlar (Toshkent): {_hs(hs)}. Dreamy Earth"); return
     if cmd in ("/status", "/start", "/holat"):
         tg = int(st.get("target", 0)); tg = tg if (tg == 0 or tg in chs) else 0
         lines = [f"📊 Navbatdagi videolar: {len(pending())} ta (har bir kanal hammasini o'zi boshidan oladi)"]
         lines += [f"{CH[c]['name']}: navbatda {len(pending(c))} ta | " + ("⏸ to'xtatilgan" if st.get(CH[c]["hold"]) else "▶️ yoqilgan") + f" | kuniga {len(_slots(c))} ta: {_hs(_slots(c))}" + (f" | {st.get('lag_days', 10):g} kun kechikish bilan" if c == 2 else "") for c in chs]
+        if 3 in allc:
+            try:
+                from . import simchan
+                lines.append(f"{CH[3]['name']}: navbatda {simchan.remaining(st)} ta | " + ("⏸ to'xtatilgan" if st.get(CH[3]["hold"]) else "▶️ yoqilgan") + f" | kuniga {len(_slots(3))} ta: {_hs(_slots(3))}")
+            except Exception: pass
         _say(chat, "\n".join(lines) + "\n📌 Yangi videolar: " + ("ikkala kanalga ham" if tg == 0 else CH[tg]["name"]) + " (/kanal)\nVaqt: Toshkent. Dreamy Earth"); return
     if cmd in ("/yordam", "/help"):
         _say(chat, "Buyruqlar:\n/status - holat va navbat\n/kanal 0 - ikkala kanalga ham (odatiy), /kanal 1 yoki 2 - faqat shu kanal uchun\n/toxta, /davom - hammasini to'xtatish/yoqish (/toxta2 - faqat 2-kanal)\n"
@@ -289,7 +296,7 @@ def _handle(m, log):
         try:
             from src import yt as _y
             import main as _m
-            for c in (owner_targets() or [chat]): _say(c, stats_text(_y, _m._yt()) + ("\n\n" + stats_text(_y, _m._yt2(), 2) if ch_enabled(2) else ""))
+            for c in (owner_targets() or [chat]): _say(c, stats_text(_y, _m._yt()) + ("\n\n" + stats_text(_y, _m._yt2(), 2) if ch_enabled(2) else "") + ("\n\n" + stats_text(_y, _m._yt3(), 3) if ch_enabled(3) else ""))
         except Exception as e: _say(chat, "Statistikani olib bo'lmadi: " + str(e)[:100])
         return
     v = m.get("video") or (m.get("document") if str((m.get("document") or {}).get("mime_type", "")).startswith("video/") else None)
@@ -460,13 +467,20 @@ def brand(path, out, text="Dreamy Earth", log=print):
         log("INBOX brand failed, uploading without watermark:", str(e)[:150]); return path
 
 # ---------- statistics report ----------
+def _q(chn):
+    if chn == 3:
+        try:
+            from . import simchan
+            return simchan.remaining(_state())
+        except Exception: return "?"
+    return len(pending(chn))
 def stats_text(yt_mod, access, chn=1):
     h = {"Authorization": f"Bearer {access}"}
     cs = requests.get("https://www.googleapis.com/youtube/v3/channels", headers=h, params={"part": "statistics", "mine": "true"}, timeout=30).json()["items"][0]["statistics"]
     vids = yt_mod.my_videos_stats(access, limit=50)
     vids.sort(key=lambda v: v["published"], reverse=True)
     lines = [f"\U0001F30D Dreamy Earth | {CH[chn]['name']}\n\U0001F4CA YouTube statistikasi", f"Obunachilar: {cs.get('subscriberCount', '?')} | Jami ko'rish: {cs.get('viewCount', '?')} | Videolar: {cs.get('videoCount', '?')}",
-             f"Navbatda: {len(pending(chn))} ta video", "", "So'nggi videolar:"]
+             f"Navbatda: {_q(chn)} ta video", "", "So'nggi videolar:"]
     for v in vids[:6]:
         lines.append(f"- {v['title'][:45]}: {v['views']} ko'rish, {v['likes']} layk ({v['published'][5:10]})")
     top = sorted(vids, key=lambda v: v["views"], reverse=True)[:1]
@@ -476,7 +490,7 @@ def owner_targets():
     st = _state(); return [st["owner"]] if st.get("owner") else []
 def channel_targets():
     return [x.strip() for x in os.environ.get("TG_CHAT_IDS", "").split(",") if x.strip()]
-def maybe_report(yt_mod, access, log=print, every_h=20, force=False, access2=None):
+def maybe_report(yt_mod, access, log=print, every_h=20, force=False, access2=None, access3=None):
     """Once a day, at 09:00-09:59 Tashkent time."""
     st = _state()
     hour = (time.gmtime(time.time() + 5 * 3600)).tm_hour
@@ -485,6 +499,9 @@ def maybe_report(yt_mod, access, log=print, every_h=20, force=False, access2=Non
     if access2:
         try: txt += "\n\n" + stats_text(yt_mod, access2, 2)
         except Exception as e: log("INBOX stats ch2 failed:", str(e)[:100])
+    if access3:
+        try: txt += "\n\n" + stats_text(yt_mod, access3, 3)
+        except Exception as e: log("INBOX stats ch3 failed:", str(e)[:100])
     for c in owner_targets(): _say(c, txt)
     st["last_report"] = time.time(); _save_state(st); log("INBOX: stats report sent")
 

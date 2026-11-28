@@ -467,12 +467,17 @@ BRAND = {1: {"banner": "assets/brand/dreamy_banner.png",
                       "New videos daily. Subscribe and see the world's natural wonders now.\n"
                       "Footage: royalty-free stock video (Pexels, Pixabay), edited by us."),
              "kw": 'nature "natural wonders" "nature videos" "nature sounds" scenery wildlife mountains forest ocean "relaxing nature" shorts'}}
+BRAND[3] = {"banner": "assets/brand/tbl_banner.png",
+            "desc": ("Satisfying physics simulations, one bounce at a time. \u26AA\n"
+                     "Growing balls, plinko, escape rings and pendulum waves: every video is an original simulation made with code.\n"
+                     "A new one every day. Guess the winner in the comments and subscribe to Tiny Bounce Lab."),
+            "kw": 'satisfying "physics simulation" "oddly satisfying" "ball simulation" plinko pendulum "satisfying video" relaxing shorts'}
 def do_brand():
     out = []
-    for ch in (1, 2):
-        if ch == 2 and not os.environ.get("YT_REFRESH_TOKEN_2"): continue
+    for ch in (1, 2, 3):
+        if ch > 1 and not os.environ.get("YT_REFRESH_TOKEN" + ("" if ch == 1 else f"_{ch}")): continue
         try:
-            res = yt.brand(_yt() if ch == 1 else _yt2(), BRAND[ch]["desc"], BRAND[ch]["kw"], BRAND[ch]["banner"]); log(f"brand[{ch}]:", res); out.append(res)
+            res = yt.brand({1: _yt, 2: _yt2, 3: _yt3}[ch](), BRAND[ch]["desc"], BRAND[ch]["kw"], BRAND[ch]["banner"]); log(f"brand[{ch}]:", res); out.append(res)
         except Exception as e: log(f"brand[{ch}] failed:", str(e)[:200])
     return "; ".join(out)
 INBOX_SLOTS_T = [7, 19]   # Tashkent hours = 11 AM, 4 PM, 9 PM US Eastern (3 per day, US audience prime times)
@@ -487,18 +492,52 @@ def inbox_slot_age(now=None, slots=None):
     return best
 def _yt2():
     return yt.access_token(env("GOOGLE_CLIENT_ID"), env("GOOGLE_CLIENT_SECRET"), os.environ["YT_REFRESH_TOKEN_2"].strip())
+def _yt3():
+    return yt.access_token(env("GOOGLE_CLIENT_ID"), env("GOOGLE_CLIENT_SECRET"), os.environ["YT_REFRESH_TOKEN_3"].strip())
+def do_sim(force=False):
+    """Channel 3 (Tiny Bounce Lab): upload the next pre-rendered simulation video at its slots."""
+    from src import inbox, simchan
+    if not simchan.enabled(): return
+    st = inbox._state(); C = inbox.CH[3]
+    if st.get(C["hold"]) and not force: log("SKIP[3]: Tiny Bounce Lab is stopped (/davom3)"); return
+    try: slots = [int(x) for x in (st.get(C["sk"]) or [])] or None
+    except Exception: slots = None
+    slots = slots or C["slots"]
+    age = inbox_slot_age(slots=slots)
+    if force: age = 0.0
+    if age is None: log(f"SKIP[3]: not an upload slot (slots Tashkent {slots})"); return
+    guard = "/tmp/last_upload_ts3"
+    try:
+        if not force and time.time() - float(open(guard).read()) < age * 60: log("SKIP[3]: this slot already uploaded (local guard)"); return
+    except (OSError, ValueError): pass
+    access = _yt3()
+    mins, n24 = yt.upload_stats(access)
+    if mins is not None and mins < age + (0 if force else 90): log(f"SKIP[3]: this slot already uploaded ({mins:.0f} min ago)"); return
+    other = 0
+    for a in ((lambda: _yt()), (lambda: _yt2()) if inbox.ch_enabled(2) else None):
+        if a is None: continue
+        try: other += yt.upload_stats(a())[1] or 0
+        except Exception: pass
+    if (n24 or 0) + other >= 6: log(f"SKIP[3]: {(n24 or 0) + other} uploads in last 24h across all channels (YouTube quota allows ~6)"); return
+    if simchan.upload_next(yt, access, log, st):
+        try: open(guard, "w").write(str(time.time()))
+        except OSError: pass
 def do_inbox(force=False, only=None):
     """Upload the next video the owner sent through the Telegram bot, per channel and per US-audience slot (YouTube quota: max 6 uploads/day in total)."""
     from src import inbox
     try: inbox.flush_outbox(log)
     except Exception as ex: log("INBOX outbox failed:", str(ex)[:150])
-    try: inbox.maybe_report(yt, _yt(), log, access2=(_yt2() if inbox.ch_enabled(2) else None))          # statistics to the owner through the bot every ~8 h
+    try: inbox.maybe_report(yt, _yt(), log, access2=(_yt2() if inbox.ch_enabled(2) else None), access3=(_yt3() if inbox.ch_enabled(3) else None))          # statistics to the owner through the bot every ~8 h
     except Exception as ex: log("INBOX report failed:", str(ex)[:150])
     pu = os.environ.get("PAUSE_UNTIL", "").strip()      # e.g. 2026-11-24T16:00:00 (UTC): no uploads before this moment
     if pu and not force:
         try:
             if datetime.datetime.utcnow() < datetime.datetime.fromisoformat(pu.rstrip("Z")): log(f"SKIP: uploads paused until {pu} UTC"); return
         except ValueError: pass
+    if not only or only == 3:
+        try: do_sim(force and only == 3)
+        except Exception as ex: log("SIM channel failed:", type(ex).__name__, str(ex)[:200])
+    if only == 3: return
     if not inbox.pending():
         try: inbox.cleanup(log)
         except Exception as ex: log("INBOX cleanup failed:", str(ex)[:120])
@@ -554,6 +593,7 @@ def _execute(mode="run"):
         elif mode == "brand": do_brand()
         elif mode == "now": do_inbox(force=True)
         elif mode == "now2": do_inbox(force=True, only=2)
+        elif mode == "now3": do_inbox(force=True, only=3)
         elif mode in ("run", "long") and os.environ.get("ALLOW_GENERATED") != "1":
             do_inbox()
         else: main(mode)
