@@ -64,6 +64,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/now": return self.send(start("now"))
         if u.path == "/now2": return self.send(start("now2"))
         if u.path == "/now3": return self.send(start("now3"))
+        if u.path == "/stats3": return self.send(start("stats3"))
         if u.path == "/check": return self.send(start("check"))
         if u.path == "/choose": return self.send(start("choose"))
         if u.path == "/analyze": return self.send(start("analyze"))

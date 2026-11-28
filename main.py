@@ -525,6 +525,20 @@ def do_sim(force=False):
     if simchan.upload_next(yt, access, log, st):
         try: open(guard, "w").write(str(time.time()))
         except OSError: pass
+def do_stats3():
+    """Tiny Bounce Lab statistics as log lines (read by the monitoring task): STAT3 per video, SOURCES3, QUEUE3."""
+    from src import inbox, simchan
+    if not inbox.ch_enabled(3): log("stats3: channel 3 not connected"); return
+    a = _yt3(); st = inbox._state()
+    vids = yt.my_videos_stats(a, limit=50)
+    try: ret = yt.retention(a, days=30, limit=100)
+    except Exception as ex: ret = {}; log("retention3 unavailable:", str(ex)[:160])
+    try: log("SOURCES3:", json.dumps(yt.sources(a, days=7)))
+    except Exception as ex: log("sources3 unavailable:", str(ex)[:160])
+    for v in vids:
+        r = ret.get(v["id"], {})
+        log(f"STAT3 {v['id']}|{v['published'][:16]}|views={v['views']}|likes={v['likes']}|avg_s={r.get('avg_s', -1):.0f}|avg_pct={r.get('avg_pct', -1):.0f}|{v['title'][:70]}")
+    log(f"QUEUE3: next sim #{st.get('sim_next', 1)}, queued {simchan.remaining(st)}, hold={bool(st.get('hold3'))}, slots={st.get('slots3') or inbox.CH[3]['slots']}")
 def do_inbox(force=False, only=None):
     """Upload the next video the owner sent through the Telegram bot, per channel and per US-audience slot (YouTube quota: max 6 uploads/day in total)."""
     from src import inbox
@@ -598,6 +612,7 @@ def _execute(mode="run"):
         elif mode == "now": do_inbox(force=True)
         elif mode == "now2": do_inbox(force=True, only=2)
         elif mode == "now3": do_inbox(force=True, only=3)
+        elif mode == "stats3": do_stats3()
         elif mode in ("run", "long") and os.environ.get("ALLOW_GENERATED") != "1":
             do_inbox()
         else: main(mode)
