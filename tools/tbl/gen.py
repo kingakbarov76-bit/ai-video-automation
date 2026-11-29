@@ -475,7 +475,147 @@ def sim_pendulum(name, p):
     finish(w, events, name, meta, chord_at=Tc - 0.2)
 
 
-MECH = {'burst': sim_burst, 'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
+# ---------------------------------------------------------------- face (Pip escapes the spike ring)
+def _face_att(seed, omega, gap_deg, spikes, R=440.0, r=42.0, g=1100.0):
+    """one attempt (headless) -> (frames[(x,y,phi)], hit_frames[(f)], end)"""
+    rnd = random.Random(seed); sub = 8; dt = 1 / (FPS * sub); gap = math.radians(gap_deg) / 2
+    arcs = [(math.radians(a), math.radians(b)) for a, b in spikes]
+    C = np.array([540.0, 1010.0]); phi = rnd.uniform(0, 6.28)
+    pos = np.array([540.0 + rnd.uniform(-60, 60), 800.0]); a0 = rnd.uniform(0, 6.283)
+    vel = np.array([math.cos(a0), math.sin(a0)]) * rnd.uniform(380, 560)
+    frames = []; evs = []; end = None; f = 0
+    while f < FPS * 9 and not end:
+        for _ in range(sub):
+            vel[1] += g * dt; pos += vel * dt; phi += omega * dt
+            d = pos - C; dist = math.hypot(*d)
+            if dist + r * 0.6 >= R:
+                th = math.atan2(d[1], d[0]); rel = (th - phi) % (2 * math.pi)
+                if dist - r * 0.4 > R + 5: end = 'escape'; break
+                if min(rel, 2 * math.pi - rel) < gap: continue
+                if dist + r >= R:
+                    if any(a <= rel <= b for a, b in arcs): end = 'dead'; break
+                    n = d / dist; vd = vel @ n
+                    if vd > 0:
+                        vel -= 2 * vd * n; vel += np.array([-n[1], n[0]]) * omega * R * 0.15
+                        pos = C + n * (R - r - 1); evs.append(f)
+            sp = math.hypot(*vel)
+            if sp < 380: vel *= 380 / max(sp, 1e-6)
+        frames.append((pos[0], pos[1], phi)); f += 1
+    return frames, evs, end
+
+
+def _face_sim(seed, want, omega, gap_deg, spikes):
+    dead, esc, s = [], None, seed
+    while esc is None or len(dead) < want - 1:
+        fr, ev, end = _face_att(s, omega, gap_deg, spikes); s += 1
+        if end == 'dead' and 60 <= len(fr) <= 130 and len(dead) < want - 1: dead.append((fr, ev, end))
+        elif end == 'escape' and 110 <= len(fr) <= 280 and esc is None: esc = (fr, ev, end)
+        if s - seed > 20000: return None
+    return dead + [esc]
+
+
+def sim_face(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["can he escape", "spike ring", "ball escape"])
+    want = p['attempts']; omega = p['omega']; gap_deg = p['gap']; spikes = p['spikes']
+    atts = None; seed = p['seed']
+    while atts is None:
+        atts = _face_sim(seed, want, omega, gap_deg, spikes)
+        if atts is None: seed += 1
+    print('seed', seed, [len(a[0]) for a in atts], flush=True)
+    R = 440.0; r = 42.0; C = (540, 1010)
+    w = Writer(f'{OUT}/{name}_s.mp4'); events = []; tf = 0
+    canvas = np.full((H, W, 3), BG, np.uint8); parts = []; rnd = random.Random(7)
+    gap = math.radians(gap_deg) / 2
+
+    def draw_ring(fr, phi, t, flash=0):
+        # safe wall arcs: neon cycling; spikes: red triangles
+        for k in range(0, 360, 3):
+            a = math.radians(k); rel = (a) % (2 * math.pi)
+            if min(rel, 2 * math.pi - rel) < gap: continue
+            if any(x <= rel <= y for x, y in [(math.radians(s), math.radians(e)) for s, e in spikes]): continue
+            th = a + phi; col = hsv(k / 2 + t * 40, 220, 255)
+            cv2.ellipse(fr, C, (int(R) + 8, int(R) + 8), 0, math.degrees(th) - 2.2, math.degrees(th) + 2.2, col, 14, cv2.LINE_AA)
+        for s, e in [(math.radians(x), math.radians(y)) for x, y in spikes]:
+            n = int((e - s) / math.radians(5)) + 1
+            for j in range(n):
+                a = s + (e - s) * (j + 0.5) / n + phi; wdt = (e - s) / n / 2
+                tip = (C[0] + (R - 62) * math.cos(a), C[1] + (R - 62) * math.sin(a))
+                b1 = (C[0] + (R + 8) * math.cos(a - wdt), C[1] + (R + 8) * math.sin(a - wdt))
+                b2 = (C[0] + (R + 8) * math.cos(a + wdt), C[1] + (R + 8) * math.sin(a + wdt))
+                cv2.fillConvexPoly(fr, np.array([tip, b1, b2], np.int32), (255, 60 + 40 * flash, 70), cv2.LINE_AA)
+        for sgn in (-1, 1):  # gap end caps
+            a = phi + sgn * gap; cv2.circle(fr, (int(C[0] + (R + 8) * math.cos(a)), int(C[1] + (R + 8) * math.sin(a))), 13, (80, 255, 150), -1, cv2.LINE_AA)
+
+    def face(fr, x, y, mood, vel_dir, hue):
+        col = hsv(hue, 160, 255); ball(fr, x, y, r, col)
+        ex = 0.38 * r
+        for s in (-1, 1):
+            cx, cy = int(x + s * ex), int(y - 0.12 * r)
+            if mood == 'dead':
+                cv2.line(fr, (cx - 7, cy - 7), (cx + 7, cy + 7), (30, 30, 40), 3, cv2.LINE_AA); cv2.line(fr, (cx - 7, cy + 7), (cx + 7, cy - 7), (30, 30, 40), 3, cv2.LINE_AA)
+            else:
+                er = int(r * (0.30 if mood == 'scared' else 0.25)); cv2.circle(fr, (cx, cy), er, (255, 255, 255), -1, cv2.LINE_AA)
+                cv2.circle(fr, (int(cx + vel_dir[0] * er * 0.45), int(cy + vel_dir[1] * er * 0.45)), max(3, er // 2), (20, 20, 30), -1, cv2.LINE_AA)
+        my = int(y + 0.42 * r)
+        if mood == 'scared': cv2.ellipse(fr, (int(x), my), (int(r * 0.17), int(r * 0.22)), 0, 0, 360, (40, 20, 30), -1, cv2.LINE_AA)
+        elif mood == 'dead': cv2.ellipse(fr, (int(x), my + 6), (int(r * 0.3), int(r * 0.18)), 0, 180, 360, (40, 20, 30), 3, cv2.LINE_AA)
+        elif mood == 'win': cv2.ellipse(fr, (int(x), my - 6), (int(r * 0.4), int(r * 0.3)), 0, 0, 180, (40, 20, 30), -1, cv2.LINE_AA)
+        else: cv2.ellipse(fr, (int(x), my - 4), (int(r * 0.28), int(r * 0.16)), 0, 0, 180, (40, 20, 30), 3, cv2.LINE_AA)
+
+    def emit(fr_i, items, fr):
+        w.write(text_frame(polish(fr), items))
+
+    fails = 0
+    for k, (frames, evs, end) in enumerate(atts):
+        hue = [95, 20, 150, 60, 120][k % 5]; hit_f = set(evs)
+        # intro card for attempt (0.4 s)
+        for i, (x, y, phi) in enumerate(frames):
+            t = tf / FPS; canvas = cv2.convertScaleAbs(canvas, alpha=0.80); fr = canvas.copy()
+            d = np.array([x - C[0], y - C[1]]); dist = math.hypot(*d); th = math.atan2(d[1], d[0]); rel = (th - phi) % (2 * math.pi)
+            near_spike = min(min(abs(rel - (s + e) / 2 * 1.0) for s, e in [(math.radians(a), math.radians(b)) for a, b in spikes]), 9) < math.radians(40) and dist > R - 160
+            if i in hit_f: events.append((t, note(rnd.randint(0, 9), 330), 0.45))
+            vd = (frames[min(i + 1, len(frames) - 1)][0] - x, frames[min(i + 1, len(frames) - 1)][1] - y); vl = math.hypot(*vd) or 1
+            draw_ring(fr, phi, t)
+            if end == 'escape' and dist > R: mood = 'win'
+            else: mood = 'scared' if near_spike else 'smile'
+            face(fr, x, y, mood, (vd[0] / vl, vd[1] / vl), hue)
+            cv2.circle(canvas, (int(x), int(y)), 5, hsv(hue, 150, 255), -1, cv2.LINE_AA)
+            items = [(p['title'], 540, 250, 84, (255, 255, 255)), (p['sub'], 540, 345, 40, (170, 170, 200)),
+                     (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
+            emit(tf, items, fr); tf += 1
+        if end == 'dead':
+            x, y, phi = frames[-1]; fails += 1; events.append((tf / FPS, 140.0, 0.8))
+            parts = [[x, y, rnd.uniform(-700, 700), rnd.uniform(-900, 200), rnd.randint(0, 179)] for _ in range(40)]
+            for j in range(24):  # 0.8 s: pop + sad face
+                t = tf / FPS; canvas = cv2.convertScaleAbs(canvas, alpha=0.80); fr = canvas.copy(); phi2 = phi + omega * (j + 1) / FPS
+                draw_ring(fr, phi2, t, flash=1 if j % 4 < 2 else 0)
+                for q in parts:
+                    q[0] += q[2] / FPS; q[1] += q[3] / FPS; q[3] += 1400 / FPS
+                    cv2.circle(fr, (int(q[0]), int(q[1])), 7, hsv(q[4], 200, 255), -1, cv2.LINE_AA)
+                if j < 8: face(fr, x, y, 'dead', (0, 0), hue)
+                items = [(p['title'], 540, 250, 84, (255, 255, 255)), (p['sub'], 540, 345, 40, (170, 170, 200)),
+                         ("OUCH!", 540, 1010, 120, (255, 90, 100)), (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
+                emit(tf, items, fr); tf += 1; phi = phi2 if False else phi
+            canvas[:] = BG
+        else:
+            events.append((tf / FPS, 0, 0))
+            x, y, phi = frames[-1]
+            parts = [[540.0, 1010.0, math.cos(a_) * sp_, math.sin(a_) * sp_ - 300, rnd.randint(0, 179)] for a_, sp_ in [(rnd.uniform(0, 6.283), rnd.uniform(300, 900)) for _ in range(110)]]
+            for j in range(60):  # 2 s celebration
+                t = tf / FPS; canvas = cv2.convertScaleAbs(canvas, alpha=0.78); fr = canvas.copy(); phi2 = phi + omega * (j + 1) / FPS
+                draw_ring(fr, phi2, t)
+                for q in parts:
+                    q[0] += q[2] / FPS; q[1] += q[3] / FPS; q[3] += 1200 / FPS
+                    cv2.circle(fr, (int(q[0]), int(q[1])), 8, hsv(q[4] + j * 3, 220, 255), -1, cv2.LINE_AA)
+                yy = min(1010 + j * 0, y) if False else min(y + (j * 11), 1500)
+                face(fr, x, yy, 'win', (0, 1), hue)
+                items = [(p['title'], 540, 250, 84, (255, 255, 255)), ("ESCAPED!", 540, 1010 if j < 4 else 760, 130, (90, 255, 160)),
+                         (f"after {k + 1} attempts", 540, 1620, 64, (255, 255, 255)), ("follow for the next one", 540, 1715, 40, (170, 170, 200))]
+                emit(tf, items, fr); tf += 1
+    finish(w, events, name, meta, chord_at=(tf - 60) / FPS)
+
+
+MECH = {'face': sim_face, 'burst': sim_burst, 'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
 
 if __name__ == '__main__':
     pass
