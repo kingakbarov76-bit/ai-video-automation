@@ -615,7 +615,131 @@ def sim_face(name, p):
     finish(w, events, name, meta, chord_at=(tf - 60) / FPS)
 
 
-MECH = {'face': sim_face, 'burst': sim_burst, 'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
+# ---------------------------------------------------------------- squeeze (shrinking box, pastel)
+def sim_squeeze(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["shrinking box", "last ball standing"])
+    rng = np.random.default_rng(p['seed']); n = p['n']; w = Writer(f'{OUT}/{name}_s.mp4')
+    radii = np.linspace(16, 60, n); rng.shuffle(radii)
+    pos = rng.uniform(-150, 150, (n, 2)); ang = rng.uniform(0, 6.283, n); vel = np.stack([np.cos(ang), np.sin(ang)], 1) * 520
+    mass = radii ** 2; alive = np.ones(n, bool); hue = (np.arange(n) * 180 / n + p['h0']) % 180
+    cols = [tuple(int(c) for c in cv2.cvtColor(np.uint8([[[hh, 120, 255]]]), cv2.COLOR_HSV2RGB)[0, 0]) for hh in hue]
+    BGL = (252, 244, 232); h0 = 440.0; k = p['k']; sub = 6; dt = 1 / (FPS * sub); t = 0.0
+    events = []; crushed = 0; win_at = None; parts = []; rnd = random.Random(5); C = (540, 1000)
+    while True:
+        for _ in range(sub):
+            h = h0 * math.exp(-k * t) if win_at is None else hwin
+            idx = np.where(alive)[0]
+            pos[idx] += vel[idx] * dt
+            for i in idx:
+                lim = h - radii[i]
+                for ax in (0, 1):
+                    if pos[i, ax] > lim: pos[i, ax] = lim; vel[i, ax] = -abs(vel[i, ax])
+                    if pos[i, ax] < -lim: pos[i, ax] = -lim; vel[i, ax] = abs(vel[i, ax])
+            for a_ in range(len(idx)):
+                for b_ in range(a_ + 1, len(idx)):
+                    i, j = idx[a_], idx[b_]; dv = pos[i] - pos[j]; dl = math.hypot(*dv) or 1e-6; m = radii[i] + radii[j]
+                    if dl < m:
+                        nn = dv / dl; ov = m - dl; wi = mass[j] / (mass[i] + mass[j]); pos[i] += nn * ov * wi; pos[j] -= nn * ov * (1 - wi)
+                        rel = (vel[i] - vel[j]) @ nn
+                        if rel < 0:
+                            imp = 2 * rel / (mass[i] + mass[j]); vel[i] -= imp * mass[j] * nn; vel[j] += imp * mass[i] * nn
+            for i in idx:
+                lim = h - radii[i]; pos[i] = np.clip(pos[i], -lim, lim) if lim > 0 else 0 * pos[i]
+                sp = math.hypot(*vel[i]); vel[i] *= 520 / max(sp, 1e-6)
+                if win_at is None and h < radii[i] * 1.12 and alive.sum() > 1:
+                    alive[i] = False; crushed += 1; zz = min((440.0 / h) ** 0.65, 6.0); events.append((t, note(max(0, 12 - crushed), 262), 0.6))
+                    parts += [[C[0] + pos[i, 0] * zz, C[1] + pos[i, 1] * zz, rnd.uniform(-500, 500), rnd.uniform(-700, 100), cols[i]] for _ in range(26)]
+            t += dt
+            if alive.sum() == 1 and win_at is None: win_at = t; hwin = max(h, radii[alive][0] * 1.6)
+        h = h0 * math.exp(-k * t) if win_at is None else hwin
+        fr = np.full((H, W, 3), BGL, np.uint8); z = min((440.0 / h) ** 0.65, 6.0); hz = h * z
+        cv2.rectangle(fr, (int(C[0] - hz - 14), int(C[1] - hz - 14)), (int(C[0] + hz + 14), int(C[1] + hz + 14)), (70, 60, 110), -1)
+        cv2.rectangle(fr, (int(C[0] - hz), int(C[1] - hz)), (int(C[0] + hz), int(C[1] + hz)), (255, 255, 255), -1)
+        for i in np.where(alive)[0]:
+            x, y, r_ = int(C[0] + pos[i, 0] * z), int(C[1] + pos[i, 1] * z), int(radii[i] * z)
+            cv2.circle(fr, (x, y), r_, (70, 60, 110), -1, cv2.LINE_AA); cv2.circle(fr, (x, y), r_ - 4, cols[i], -1, cv2.LINE_AA)
+            cv2.circle(fr, (x - r_ // 3, y - r_ // 3), max(2, r_ // 5), (255, 255, 255), -1, cv2.LINE_AA)
+            if win_at is not None:
+                cv2.fillConvexPoly(fr, np.array([(x - r_ * .7, y - r_ - 4), (x - r_ * .8, y - r_ - 34), (x - r_ * .3, y - r_ - 18), (x, y - r_ - 40), (x + r_ * .3, y - r_ - 18), (x + r_ * .8, y - r_ - 34), (x + r_ * .7, y - r_ - 4)], np.int32), (255, 200, 40), cv2.LINE_AA)
+        for q in parts:
+            q[0] += q[2] / FPS; q[1] += q[3] / FPS; q[3] += 1500 / FPS; cv2.circle(fr, (int(q[0]), int(q[1])), 7, q[4], -1, cv2.LINE_AA)
+        left = int(alive.sum()); dk = (70, 60, 110)
+        items = [(p['title'], 540, 230, 66, dk), (p['sub'], 540, 330, 40, (140, 120, 170)), (f"{left} LEFT", 540, 1620, 100, (235, 90, 120) if left > 1 else (60, 190, 120))]
+        if win_at is not None: items.append(("THE TINIEST WINS!", 540, 1730, 62, (60, 190, 120)))
+        w.write(text_frame(fr, items))
+        if win_at is not None and t - win_at > 2.2: break
+        if t > 40: break
+    finish(w, events, name, meta, chord_at=win_at)
+
+
+# ---------------------------------------------------------------- lava (rising lava, vertical shaft)
+def sim_lava(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["rising lava", "last ball standing"])
+    rng = np.random.default_rng(p['seed']); n = p['n']; r = 30.0; w = Writer(f'{OUT}/{name}_s.mp4')
+    X0, X1, Y0, Y1 = 170, 910, 430, 1600
+    pegs = [(X0 + 70 + c * 150 + (75 if rw % 2 else 0), Y0 + 150 + rw * 150) for rw in range(7) for c in range(5 if rw % 2 == 0 else 4)]
+    pos = np.stack([rng.uniform(X0 + 60, X1 - 60, n), rng.uniform(Y0 + 20, Y0 + 120, n)], 1)
+    vel = rng.uniform(-300, 300, (n, 2)); alive = np.ones(n, bool); hue = (np.arange(n) * 180 / n + p['h0']) % 180
+    cols = [tuple(int(c) for c in cv2.cvtColor(np.uint8([[[hh, 190, 255]]]), cv2.COLOR_HSV2RGB)[0, 0]) for hh in hue]
+    sub = 6; dt = 1 / (FPS * sub); t = 0.0; lava = float(Y1); events = []; win_at = None; parts = []; rnd = random.Random(3); dead = 0; g = 420.0
+    while True:
+        for _ in range(sub):
+            if win_at is None: lava -= (24 + 3.0 * t) * dt
+            for i in np.where(alive)[0]:
+                vel[i, 1] += g * dt; pos[i] += vel[i] * dt
+                if pos[i, 0] < X0 + r: pos[i, 0] = X0 + r; vel[i, 0] = abs(vel[i, 0])
+                if pos[i, 0] > X1 - r: pos[i, 0] = X1 - r; vel[i, 0] = -abs(vel[i, 0])
+                if pos[i, 1] < Y0 + r: pos[i, 1] = Y0 + r; vel[i, 1] = abs(vel[i, 1])
+                for px, py in pegs:
+                    dv = pos[i] - (px, py); dl = math.hypot(*dv)
+                    if dl < r + 14:
+                        nn = dv / max(dl, 1e-6); pos[i] = np.array([px, py]) + nn * (r + 14); vd = vel[i] @ nn
+                        if vd < 0: vel[i] -= 1.9 * vd * nn; events.append((t, note(int(abs(px + py)) % 10, 330), 0.18))
+                if vel[i, 1] > 0 and pos[i, 1] + r > Y1 - 10 and pos[i, 1] + r < lava - 30 + 1e9: pass
+                if pos[i, 1] + r > Y1: pos[i, 1] = Y1 - r; vel[i, 1] = -abs(vel[i, 1]) * 1.0 - 300
+                sp = math.hypot(*vel[i])
+                if sp > 900: vel[i] *= 900 / sp
+                if sp < 380: vel[i] *= 380 / max(sp, 1e-6)
+                if sp < 90: vel[i, 0] += rnd.uniform(-260, 260)
+                if win_at is None and pos[i, 1] + r * 0.4 > lava and alive.sum() > 1:
+                    alive[i] = False; dead += 1; events.append((t, 120 + 20 * (dead % 4), 0.7))
+                    parts += [[pos[i, 0], lava, rnd.uniform(-300, 300), rnd.uniform(-900, -200), (255, 150, 30)] for _ in range(22)]
+            a = np.where(alive)[0]
+            for x_ in range(len(a)):
+                for y_ in range(x_ + 1, len(a)):
+                    i, j = a[x_], a[y_]; dv = pos[i] - pos[j]; dl = math.hypot(*dv) or 1e-6
+                    if dl < 2 * r:
+                        nn = dv / dl; ov = 2 * r - dl; pos[i] += nn * ov / 2; pos[j] -= nn * ov / 2; rel = (vel[i] - vel[j]) @ nn
+                        if rel < 0: vel[i] -= rel * nn; vel[j] += rel * nn
+            t += dt
+            if alive.sum() == 1 and win_at is None: win_at = t
+        fr = np.full((H, W, 3), (14, 8, 12), np.uint8)
+        cv2.rectangle(fr, (X0 - 12, Y0 - 12), (X1 + 12, Y1 + 12), (90, 40, 40), -1); cv2.rectangle(fr, (X0, Y0), (X1, Y1), (26, 14, 22), -1)
+        for px, py in pegs: cv2.circle(fr, (px, py), 14, (150, 130, 200), -1, cv2.LINE_AA)
+        for i in np.where(alive)[0]:
+            ball(fr, pos[i, 0], pos[i, 1], r, cols[i])
+            if win_at is not None:
+                x, y = int(pos[i, 0]), int(pos[i, 1])
+                cv2.fillConvexPoly(fr, np.array([(x - 20, y - r - 2), (x - 24, y - r - 30), (x - 8, y - r - 16), (x, y - r - 36), (x + 8, y - r - 16), (x + 24, y - r - 30), (x + 20, y - r - 2)], np.int32), (255, 200, 40), cv2.LINE_AA)
+        ly = int(min(lava, Y1 + 2)); xs = np.arange(X0, X1 + 1, 6)
+        wave = ly + 9 * np.sin(xs / 38.0 + t * 5) + 5 * np.sin(xs / 17.0 - t * 7)
+        poly = np.array([(x_, y_) for x_, y_ in zip(xs, wave)] + [(X1, Y1), (X0, Y1)], np.int32)
+        cv2.fillPoly(fr, [poly], (255, 90, 20), cv2.LINE_AA)
+        cv2.fillPoly(fr, [np.array([(x_, y_ + 26) for x_, y_ in zip(xs, wave)] + [(X1, Y1), (X0, Y1)], np.int32)], (200, 40, 10), cv2.LINE_AA)
+        cv2.polylines(fr, [np.array([(x_, y_) for x_, y_ in zip(xs, wave)], np.int32)], False, (255, 230, 110), 5, cv2.LINE_AA)
+        for q in parts:
+            q[0] += q[2] / FPS; q[1] += q[3] / FPS; q[3] += 1500 / FPS; cv2.circle(fr, (int(q[0]), int(q[1])), 6, q[4], -1, cv2.LINE_AA)
+        left = int(alive.sum())
+        fr = polish(fr)
+        items = [(p['title'], 540, 230, 70, (255, 235, 210)), (p['sub'], 540, 330, 40, (255, 160, 110)), (f"{left} ALIVE", 540, 1700, 96, (255, 120, 60) if left > 1 else (120, 255, 160))]
+        if win_at is not None: items.append(("LAST BALL STANDING!", 540, 1790, 56, (120, 255, 160)))
+        w.write(text_frame(fr, items))
+        if win_at is not None and t - win_at > 2.2: break
+        if t > 45: break
+    finish(w, events, name, meta, chord_at=win_at)
+
+
+MECH = {'squeeze': sim_squeeze, 'lava': sim_lava, 'face': sim_face, 'burst': sim_burst, 'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
 
 if __name__ == '__main__':
     pass
