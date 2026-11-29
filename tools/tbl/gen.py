@@ -533,7 +533,7 @@ def sim_face(name, p):
             a = math.radians(k); rel = (a) % (2 * math.pi)
             if min(rel, 2 * math.pi - rel) < gap: continue
             if any(x <= rel <= y for x, y in [(math.radians(s), math.radians(e)) for s, e in spikes]): continue
-            th = a + phi; col = hsv(k / 2 + t * 40, 220, 255)
+            th = a + phi; col = hsv(k / 2 + t * 40 + p.get('h0', 0), 220, 255)
             cv2.ellipse(fr, C, (int(R) + 8, int(R) + 8), 0, math.degrees(th) - 2.2, math.degrees(th) + 2.2, col, 14, cv2.LINE_AA)
         for s, e in [(math.radians(x), math.radians(y)) for x, y in spikes]:
             n = int((e - s) / math.radians(5)) + 1
@@ -575,7 +575,7 @@ def sim_face(name, p):
 
     fails = 0
     for k, (frames, evs, end) in enumerate(atts):
-        hue = [95, 20, 150, 60, 120][k % 5]; hit_f = set(evs); bn = 0; last = (k == len(atts) - 1); nfr = len(frames)
+        hue = (p.get('hues') or [95, 20, 150, 60, 120])[k % 5]; hit_f = set(evs); bn = 0; last = (k == len(atts) - 1); nfr = len(frames)
         subs = [p['sub'], 'come on...', 'one more try', 'THIS TIME?'][min(k, 3)]
         # intro card for attempt (0.4 s)
         for i, (x, y, phi) in enumerate(frames):
@@ -595,7 +595,7 @@ def sim_face(name, p):
             else: mood = 'scared' if near_spike else 'smile'
             face(fr, x, y, mood, (vd[0] / vl, vd[1] / vl), hue)
             cv2.circle(canvas, (int(x), int(y)), 5, hsv(hue, 150, 255), -1, cv2.LINE_AA)
-            items = [(p['title'], 540, 250, 84, (255, 255, 255)), (subs, 540, 345, 46, (255, 220, 120) if k else (170, 170, 200)),
+            items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), (subs, 540, 345, 46, (255, 220, 120) if k else (170, 170, 200)),
                      (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
             emit(tf, items, fr, zoom=zf, fix=(x, y), dup=dup); tf += 1
         if end == 'dead':
@@ -608,7 +608,7 @@ def sim_face(name, p):
                     q[0] += q[2] / FPS; q[1] += q[3] / FPS; q[3] += 1400 / FPS
                     cv2.circle(fr, (int(q[0]), int(q[1])), 7, hsv(q[4], 200, 255), -1, cv2.LINE_AA)
                 if j < 8: face(fr, x, y, 'dead', (0, 0), hue)
-                items = [(p['title'], 540, 250, 84, (255, 255, 255)), (p['sub'], 540, 345, 40, (170, 170, 200)),
+                items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), (p['sub'], 540, 345, 40, (170, 170, 200)),
                          ("OUCH!", 540, 1010, 120, (255, 90, 100)), (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
                 emit(tf, items, fr, shake=26 * (1 - j / 14) if j < 14 else 0); tf += 1; phi = phi2 if False else phi
             canvas[:] = BG
@@ -624,8 +624,8 @@ def sim_face(name, p):
                     cv2.circle(fr, (int(q[0]), int(q[1])), 8, hsv(q[4] + j * 3, 220, 255), -1, cv2.LINE_AA)
                 yy = min(1010 + j * 0, y) if False else min(y + (j * 11), 1500)
                 face(fr, x, yy, 'win', (0, 1), hue)
-                items = [(p['title'], 540, 250, 84, (255, 255, 255)), ("ESCAPED!", 540, 1010 if j < 4 else 760, 130, (90, 255, 160)),
-                         (f"after {k + 1} attempts", 540, 1620, 64, (255, 255, 255)), ("follow for the next one", 540, 1715, 40, (170, 170, 200))]
+                items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), ("ESCAPED!", 540, 1010 if j < 4 else 760, 130, (90, 255, 160)),
+                         (f"after {k + 1} attempts", 540, 1620, 64, (255, 255, 255)), ("Pip tries again tomorrow. Follow!", 540, 1715, 44, (255, 220, 120))]
                 emit(tf, items, fr); tf += 1
     finish(w, events, name, meta, chord_at=(tf - 60) / FPS)
 
