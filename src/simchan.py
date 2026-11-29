@@ -26,6 +26,16 @@ def upload_next(yt, access, log, st):
     vid, privacy = yt.upload(access, path, meta["title"], meta["description"], meta["tags"], synthetic=False)
     log(inbox.CH[3]["log"], vid, "privacy:", privacy, "| title:", meta["title"], f"| sim #{n}")
     st["sim_next"] = n + 1; inbox._save_state(st)
+    try:      # same video to the Tiny Bounce Lab Instagram (token 3); the YouTube upload above is already done
+        from . import igpost
+        os.makedirs("out/ig", exist_ok=True); igf = f"out/ig/{vid}.mp4"
+        import shutil; shutil.copy(path, igf)
+        base_url = os.environ.get("RENDER_EXTERNAL_URL", "https://yt-auto-shorts.onrender.com").rstrip("/")
+        igpost.publish_reel(f"{base_url}/media/{vid}.mp4", meta["title"] + "\n\nFollow @TinyBounceLab for a new simulation every day\n#shorts #satisfying #physics #simulation #oddlysatisfying #reels", log, acct=3)
+    except Exception as e: log("IG[3] failed (YouTube upload is fine):", str(e)[:200])
+    finally:
+        try: os.remove(f"out/ig/{vid}.mp4")
+        except OSError: pass
     try: os.remove(path)
     except OSError: pass
     try:

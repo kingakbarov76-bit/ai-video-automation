@@ -54,12 +54,12 @@ class H(BaseHTTPRequestHandler):
             if not os.path.exists(f): return self.send("not found", 404)
             b = open(f, "rb").read(); self.send_response(200); self.send_header("Content-Type", "video/mp4")
             self.send_header("Content-Length", str(len(b))); self.send_header("Accept-Ranges", "none"); self.end_headers(); self.wfile.write(b); return
-        if u.path == "/ig-auth":
+        if u.path in ("/ig-auth", "/ig-auth3"):
             from src import igpost
-            code = (q.get("code") or [""])[0]
+            code = (q.get("code") or [""])[0]; acct = 3 if u.path == "/ig-auth3" else int((q.get("state") or ["1"])[0] or 1)
             if not code:
-                return self.send(f'<a href="{igpost.auth_link()}">Instagram: ruxsat berish uchun bosing</a>', ctype="text/html; charset=utf-8")
-            try: return self.send("Instagram ulandi, user id: " + igpost.exchange(code))
+                return self.send(f'<a href="{igpost.auth_link(acct)}">Instagram ({acct}): ruxsat berish uchun bosing</a>', ctype="text/html; charset=utf-8")
+            try: return self.send("Instagram ulandi, user id: " + igpost.exchange(code, acct))
             except Exception as e: return self.send("xato: " + str(e)[:400])
         if u.path == "/run": return self.send(start("run"))
         if u.path == "/now": return self.send(start("now"))
