@@ -178,7 +178,7 @@ def sim_split(name, p):
                         last_sp = t
                         a = rng.uniform(0, 2 * math.pi); sp = rng.uniform(450, 800)
                         pos = np.vstack([pos, pos[i] - n[i] * 3]); vel = np.vstack([vel, [math.cos(a) * sp, math.sin(a) * sp]])
-                        hue = np.append(hue, (hue[i] + rng.uniform(4, 14)) % 180)
+                        hue = np.append(hue, (len(pos) * 180.0 / maxn * 1.0 + p['h0']) % 180)
                         k += 1
                     if vd[i] > 160 and t - last_ev > 0.06:
                         events.append((t, note(min(len(pos) // 12, 17), 196), 0.45)); last_ev = t
@@ -197,17 +197,15 @@ def sim_split(name, p):
             done_at = t
         fr = canvas.copy()
         for i in range(len(pos)):
-            col = hsv(int(hue[i]), 190, 255)
+            col = hsv(int(hue[i]), 235, 255)
             cv2.circle(fr, (int(pos[i, 0]), int(pos[i, 1])), int(r), col, -1, cv2.LINE_AA)
         canvas = np.maximum(canvas, fr)
         fr2 = canvas.copy()
-        cv2.circle(fr2, (540, 1010), int(R) + 9, (90, 90, 150), 10, cv2.LINE_AA)
-        bar(fr2, len(pos) / maxn, hsv(int(hue[-1]), 160, 255))
+        cv2.circle(fr2, (540, 1010), int(R) + 9, hsv(int(t * 40) % 180, 150, 255 if done_at is not None else 200), 10, cv2.LINE_AA)
+        bar(fr2, len(pos) / maxn, hsv(int(hue[-1]), 200, 255))
         fr2 = polish(fr2)
         items = [(p['title'], 540, 300, 66, (255, 255, 255)), (p['sub'], 540, 395, 42, (170, 170, 200)),
-                 (f"{len(pos)}", 540, 1640, 150, hsv(int(hue[-1]), 160, 255)), ("BALLS", 540, 1740, 44, (170, 170, 200))]
-        if done_at is not None:
-            items.append((f"{len(pos)} BALLS!", 540, 1010, 110, (255, 255, 255)))
+                 (f"{len(pos)}", 540, 1640, 150, hsv(int(hue[-1]), 200, 255)), ("BALLS" if done_at is None else "BALLS - RAINBOW!", 540, 1750, 44, (200, 200, 230))]
         w.write(text_frame(fr2, items))
         if done_at is not None and t - done_at > 1.2: break
         if t > 40: break
