@@ -211,6 +211,85 @@ def sim_split(name, p):
         if t > 40: break
     finish(w, events, name, meta, chord_at=done_at)
 
+
+# ---------------------------------------------------------------- burst (balls multiply until the circle breaks)
+def sim_burst(name, p):
+    from scipy.spatial import cKDTree
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS)
+    w = Writer(f'{OUT}/{name}_s.mp4')
+    rng = np.random.default_rng(p['seed'])
+    C = np.array([540.0, 1010.0]); R = 470.0; r = p['r']; g = p['g']; maxn = p['maxn']; n0 = p['n0']
+    ang = rng.uniform(0, 2 * math.pi, n0); rad = rng.uniform(0, 250, n0)
+    pos = np.stack([540 + rad * np.cos(ang), 900 + rad * np.sin(ang)], 1)
+    a2 = rng.uniform(0, 2 * math.pi, n0); vel = np.stack([np.cos(a2), np.sin(a2)], 1) * rng.uniform(300, 600, n0)[:, None]
+    hue = (np.arange(n0) * 180.0 / maxn + p['h0']) % 180
+    sub = 8; dt = 1 / (FPS * sub)
+    canvas = np.full((H, W, 3), BG, np.uint8); events = []; t = 0.0; last_ev = -1.0
+    full_at = None; broke_at = None; segs = 18
+    while True:
+        canvas = cv2.convertScaleAbs(canvas, alpha=0.76)
+        for _ in range(sub):
+            vel[:, 1] += g * dt; pos += vel * dt
+            if broke_at is None:
+                d = pos - C; dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+                out = dist + r >= R
+                if out.any():
+                    n = d / dist[:, None]; vd = (vel * n).sum(1)
+                    for i in np.nonzero(out & (vd > 0))[0]:
+                        vel[i] -= 2 * vd[i] * n[i]; pos[i] = C + n[i] * (R - r - 1)
+                        if vd[i] > 160 and len(pos) < maxn and full_at is None and rng.random() < p['p']:
+                            a = rng.uniform(0, 2 * math.pi); sp = rng.uniform(450, 800)
+                            pos = np.vstack([pos, pos[i] - n[i] * 3]); vel = np.vstack([vel, [math.cos(a) * sp, math.sin(a) * sp]])
+                            hue = np.append(hue, (len(pos) * 180.0 / maxn + p['h0']) % 180)
+                        if vd[i] > 160 and t - last_ev > 0.05:
+                            events.append((t, note(min(len(pos) // 10, 17), 196), 0.45)); last_ev = t
+            if len(pos) > 1 and broke_at is None:
+                pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+                for i, j in pr:
+                    dd = pos[j] - pos[i]; di = math.hypot(dd[0], dd[1]) + 1e-9; nn = dd / di
+                    ov = 2 * r - di
+                    pos[i] -= nn * ov / 2; pos[j] += nn * ov / 2
+                    vn = (vel[i] - vel[j]) @ nn
+                    if vn > 0:
+                        vel[i] -= nn * vn * 0.995; vel[j] += nn * vn * 0.995
+            t += dt
+        if len(pos) >= maxn and full_at is None:
+            full_at = t
+        if full_at is not None and broke_at is None and t - full_at > 0.9:
+            broke_at = t                                   # the circle breaks: balls get thrown outward
+            d = pos - C; dist = np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-9
+            vel += d / dist * rng.uniform(900, 1700, (len(pos), 1)) + rng.normal(0, 120, vel.shape)
+        fr = canvas.copy()
+        for i in range(len(pos)):
+            cv2.circle(fr, (int(pos[i, 0]), int(pos[i, 1])), int(r), hsv(int(hue[i]), 235, 255), -1, cv2.LINE_AA)
+        canvas = np.maximum(canvas, fr)
+        fr2 = canvas.copy()
+        if broke_at is None:
+            shake = 0 if full_at is None else int(8 * math.sin(t * 90))
+            fill = len(pos) / maxn
+            cv2.circle(fr2, (540 + shake, 1010), int(R) + 9, hsv(int(t * 40) % 180, 150 if fill < 0.8 else 90, 255), 10 + int(8 * fill), cv2.LINE_AA)
+        else:
+            k = t - broke_at
+            for sg in range(segs):
+                a0 = 2 * math.pi * sg / segs; a1 = a0 + 2 * math.pi / segs * 0.8; am = (a0 + a1) / 2
+                off = 700 * k + 900 * k * k * (0.6 + (sg % 3) * 0.25)
+                cx, cy = 540 + math.cos(am) * off, 1010 + math.sin(am) * off + 500 * k * k
+                pts = [(int(cx + (R + 9) * math.cos(a) - math.cos(am) * 0), int(cy + (R + 9) * math.sin(a))) for a in np.linspace(a0, a1, 8)]
+                fade = max(0.0, 1 - k / 1.2)
+                if fade > 0: cv2.polylines(fr2, [np.array(pts, np.int32)], False, tuple(int(c * fade) for c in hsv(sg * 10, 150, 255)), 12, cv2.LINE_AA)
+        fr2 = polish(fr2)
+        cnt = len(pos)
+        items = [(p['title'], 540, 300, 64, (255, 255, 255)), (p['sub'], 540, 395, 42, (170, 170, 200)),
+                 (f"{cnt}", 540, 1640, 150, hsv(int(hue[-1]), 200, 255)), ("BALLS", 540, 1750, 44, (200, 200, 230))]
+        if full_at is not None and broke_at is None:
+            items.append(("IT CAN'T HOLD MORE...", 540, 1010, 62, (255, 255, 255)))
+        if broke_at is not None and t - broke_at < 1.4:
+            items.append(("BOOM!", 540, 1010, 170, (255, 255, 255)))
+        w.write(text_frame(fr2, items))
+        if broke_at is not None and (t - broke_at > 2.6): break
+        if t > 40: break
+    finish(w, events, name, meta, chord_at=broke_at)
+
 # ---------------------------------------------------------------- escape (teams)
 TEAMS = [("RED", 0), ("YELLOW", 28), ("GREEN", 60), ("BLUE", 105), ("PURPLE", 140)]
 
@@ -396,7 +475,7 @@ def sim_pendulum(name, p):
     finish(w, events, name, meta, chord_at=Tc - 0.2)
 
 
-MECH = {'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
+MECH = {'burst': sim_burst, 'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
 
 if __name__ == '__main__':
     pass
