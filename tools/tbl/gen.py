@@ -476,7 +476,7 @@ def sim_pendulum(name, p):
 
 
 # ---------------------------------------------------------------- face (Pip escapes the spike ring)
-def _face_att(seed, omega, gap_deg, spikes, R=440.0, r=42.0, g=1100.0):
+def _face_att(seed, omega, gap_deg, spikes, R=440.0, r=54.0, g=1100.0):
     """one attempt (headless) -> (frames[(x,y,phi)], hit_frames[(f)], end)"""
     rnd = random.Random(seed); sub = 8; dt = 1 / (FPS * sub); gap = math.radians(gap_deg) / 2
     arcs = [(math.radians(a), math.radians(b)) for a, b in spikes]
@@ -508,8 +508,8 @@ def _face_sim(seed, want, omega, gap_deg, spikes):
     dead, esc, s = [], None, seed
     while esc is None or len(dead) < want - 1:
         fr, ev, end = _face_att(s, omega, gap_deg, spikes); s += 1
-        if end == 'dead' and 60 <= len(fr) <= 130 and len(dead) < want - 1: dead.append((fr, ev, end))
-        elif end == 'escape' and 110 <= len(fr) <= 280 and esc is None: esc = (fr, ev, end)
+        if end == 'dead' and 50 <= len(fr) <= 100 and len(dead) < want - 1: dead.append((fr, ev, end))
+        elif end == 'escape' and 100 <= len(fr) <= 170 and esc is None: esc = (fr, ev, end)
         if s - seed > 20000: return None
     return dead + [esc]
 
@@ -522,7 +522,7 @@ def sim_face(name, p):
         atts = _face_sim(seed, want, omega, gap_deg, spikes)
         if atts is None: seed += 1
     print('seed', seed, [len(a[0]) for a in atts], flush=True)
-    R = 440.0; r = 42.0; C = (540, 1010)
+    R = 440.0; r = 54.0; C = (540, 1010)
     w = Writer(f'{OUT}/{name}_s.mp4'); events = []; tf = 0
     canvas = np.full((H, W, 3), BG, np.uint8); parts = []; rnd = random.Random(7)
     gap = math.radians(gap_deg) / 2
@@ -562,29 +562,44 @@ def sim_face(name, p):
         elif mood == 'win': cv2.ellipse(fr, (int(x), my - 6), (int(r * 0.4), int(r * 0.3)), 0, 0, 180, (40, 20, 30), -1, cv2.LINE_AA)
         else: cv2.ellipse(fr, (int(x), my - 4), (int(r * 0.28), int(r * 0.16)), 0, 0, 180, (40, 20, 30), 3, cv2.LINE_AA)
 
-    def emit(fr_i, items, fr):
-        w.write(text_frame(polish(fr), items))
+    def emit(fr_i, items, fr, zoom=1.0, fix=(540, 1010), shake=0, dup=1):
+        nonlocal tf
+        if zoom != 1.0:
+            M = np.float32([[zoom, 0, fix[0] - zoom * fix[0]], [0, zoom, fix[1] - zoom * fix[1]]]); fr = cv2.warpAffine(fr, M, (W, H), borderValue=BG)
+        if shake:
+            M = np.float32([[1, 0, rnd.uniform(-shake, shake)], [0, 1, rnd.uniform(-shake, shake)]]); fr = cv2.warpAffine(fr, M, (W, H), borderValue=BG)
+        img = text_frame(polish(fr), items)
+        for _ in range(dup):
+            w.write(img)
+        tf += dup - 1
 
     fails = 0
     for k, (frames, evs, end) in enumerate(atts):
-        hue = [95, 20, 150, 60, 120][k % 5]; hit_f = set(evs)
+        hue = [95, 20, 150, 60, 120][k % 5]; hit_f = set(evs); bn = 0; last = (k == len(atts) - 1); nfr = len(frames)
+        subs = [p['sub'], 'come on...', 'one more try', 'THIS TIME?'][min(k, 3)]
         # intro card for attempt (0.4 s)
         for i, (x, y, phi) in enumerate(frames):
             t = tf / FPS; canvas = cv2.convertScaleAbs(canvas, alpha=0.80); fr = canvas.copy()
             d = np.array([x - C[0], y - C[1]]); dist = math.hypot(*d); th = math.atan2(d[1], d[0]); rel = (th - phi) % (2 * math.pi)
             near_spike = min(min(abs(rel - (s + e) / 2 * 1.0) for s, e in [(math.radians(a), math.radians(b)) for a, b in spikes]), 9) < math.radians(40) and dist > R - 160
-            if i in hit_f: events.append((t, note(rnd.randint(0, 9), 330), 0.45))
+            if i in hit_f:
+                bn += 1; events.append((t, note(min(bn * 2, 14), 330), 0.55)); events.append((t, 90.0, 0.5))
+            if last and i >= nfr - 70 and i % 4 == 0: events.append((t, 330 + (i - (nfr - 70)) * 14, 0.2))
+            zf = 1.0; dup = 1
+            if last and i >= nfr - 45:
+                zf = 1 + 0.7 * ((i - (nfr - 45)) / 45) ** 1.5
+                if i >= nfr - 36: dup = 2
             vd = (frames[min(i + 1, len(frames) - 1)][0] - x, frames[min(i + 1, len(frames) - 1)][1] - y); vl = math.hypot(*vd) or 1
             draw_ring(fr, phi, t)
             if end == 'escape' and dist > R: mood = 'win'
             else: mood = 'scared' if near_spike else 'smile'
             face(fr, x, y, mood, (vd[0] / vl, vd[1] / vl), hue)
             cv2.circle(canvas, (int(x), int(y)), 5, hsv(hue, 150, 255), -1, cv2.LINE_AA)
-            items = [(p['title'], 540, 250, 84, (255, 255, 255)), (p['sub'], 540, 345, 40, (170, 170, 200)),
+            items = [(p['title'], 540, 250, 84, (255, 255, 255)), (subs, 540, 345, 46, (255, 220, 120) if k else (170, 170, 200)),
                      (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
-            emit(tf, items, fr); tf += 1
+            emit(tf, items, fr, zoom=zf, fix=(x, y), dup=dup); tf += 1
         if end == 'dead':
-            x, y, phi = frames[-1]; fails += 1; events.append((tf / FPS, 140.0, 0.8))
+            x, y, phi = frames[-1]; fails += 1; events += [(tf / FPS, 70.0, 1.2), (tf / FPS, 140.0, 0.9), (tf / FPS + 0.05, 110.0, 0.6)]
             parts = [[x, y, rnd.uniform(-700, 700), rnd.uniform(-900, 200), rnd.randint(0, 179)] for _ in range(40)]
             for j in range(24):  # 0.8 s: pop + sad face
                 t = tf / FPS; canvas = cv2.convertScaleAbs(canvas, alpha=0.80); fr = canvas.copy(); phi2 = phi + omega * (j + 1) / FPS
@@ -595,10 +610,10 @@ def sim_face(name, p):
                 if j < 8: face(fr, x, y, 'dead', (0, 0), hue)
                 items = [(p['title'], 540, 250, 84, (255, 255, 255)), (p['sub'], 540, 345, 40, (170, 170, 200)),
                          ("OUCH!", 540, 1010, 120, (255, 90, 100)), (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
-                emit(tf, items, fr); tf += 1; phi = phi2 if False else phi
+                emit(tf, items, fr, shake=26 * (1 - j / 14) if j < 14 else 0); tf += 1; phi = phi2 if False else phi
             canvas[:] = BG
         else:
-            events.append((tf / FPS, 0, 0))
+            events += [(tf / FPS + q_ * 0.04, 400 + q_ * 70, 0.5) for q_ in range(10)]
             x, y, phi = frames[-1]
             parts = [[540.0, 1010.0, math.cos(a_) * sp_, math.sin(a_) * sp_ - 300, rnd.randint(0, 179)] for a_, sp_ in [(rnd.uniform(0, 6.283), rnd.uniform(300, 900)) for _ in range(110)]]
             for j in range(60):  # 2 s celebration
