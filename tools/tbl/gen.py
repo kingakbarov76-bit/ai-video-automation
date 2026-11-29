@@ -152,6 +152,67 @@ def sim_grow(name, p):
     finish(w, events, name, meta, chord_at=done_at)
 
 
+
+# ---------------------------------------------------------------- split (every hit adds a ball)
+def sim_split(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS)
+    w = Writer(f'{OUT}/{name}_s.mp4')
+    rng = np.random.default_rng(p['seed'])
+    C = np.array([540.0, 1010.0]); R = 470.0; r = p['r']; g = p['g']; maxn = p['maxn']
+    pos = np.array([[540.0, 760.0]]); vel = np.array([[p['vx'], 0.0]]); hue = np.array([float(p['h0'])])
+    sub = 8; dt = 1 / (FPS * sub)
+    canvas = np.full((H, W, 3), BG, np.uint8); events = []; t = 0.0; done_at = None; last_ev = -1.0; k = 0; last_sp = -9.0
+    while True:
+        canvas = cv2.convertScaleAbs(canvas, alpha=0.78)
+        for _ in range(sub):
+            vel[:, 1] += g * dt; pos += vel * dt
+            d = pos - C; dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+            out = dist + r >= R
+            if out.any():
+                n = d / dist[:, None]; vd = (vel * n).sum(1)
+                hit = out & (vd > 0)
+                for i in np.nonzero(hit)[0]:
+                    vel[i] -= 2 * vd[i] * n[i]
+                    pos[i] = C + n[i] * (R - r - 1)
+                    if vd[i] > 160 and len(pos) < maxn and done_at is None and (len(pos) == 1 and t - last_sp > 0.7 or rng.random() < p.get('p', 0.25)):
+                        last_sp = t
+                        a = rng.uniform(0, 2 * math.pi); sp = rng.uniform(450, 800)
+                        pos = np.vstack([pos, pos[i] - n[i] * 3]); vel = np.vstack([vel, [math.cos(a) * sp, math.sin(a) * sp]])
+                        hue = np.append(hue, (hue[i] + rng.uniform(4, 14)) % 180)
+                        k += 1
+                    if vd[i] > 160 and t - last_ev > 0.06:
+                        events.append((t, note(min(len(pos) // 12, 17), 196), 0.45)); last_ev = t
+            if len(pos) > 1:
+                from scipy.spatial import cKDTree
+                pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+                for i, j in pr:
+                    dd = pos[j] - pos[i]; di = math.hypot(dd[0], dd[1]) + 1e-9; nn = dd / di
+                    ov = 2 * r - di
+                    pos[i] -= nn * ov / 2; pos[j] += nn * ov / 2
+                    vn = (vel[i] - vel[j]) @ nn
+                    if vn > 0:
+                        vel[i] -= nn * vn * 0.995; vel[j] += nn * vn * 0.995
+            t += dt
+        if len(pos) >= maxn and done_at is None:
+            done_at = t
+        fr = canvas.copy()
+        for i in range(len(pos)):
+            col = hsv(int(hue[i]), 190, 255)
+            cv2.circle(fr, (int(pos[i, 0]), int(pos[i, 1])), int(r), col, -1, cv2.LINE_AA)
+        canvas = np.maximum(canvas, fr)
+        fr2 = canvas.copy()
+        cv2.circle(fr2, (540, 1010), int(R) + 9, (90, 90, 150), 10, cv2.LINE_AA)
+        bar(fr2, len(pos) / maxn, hsv(int(hue[-1]), 160, 255))
+        fr2 = polish(fr2)
+        items = [(p['title'], 540, 300, 66, (255, 255, 255)), (p['sub'], 540, 395, 42, (170, 170, 200)),
+                 (f"{len(pos)}", 540, 1640, 150, hsv(int(hue[-1]), 160, 255)), ("BALLS", 540, 1740, 44, (170, 170, 200))]
+        if done_at is not None:
+            items.append((f"{len(pos)} BALLS!", 540, 1010, 110, (255, 255, 255)))
+        w.write(text_frame(fr2, items))
+        if done_at is not None and t - done_at > 1.2: break
+        if t > 40: break
+    finish(w, events, name, meta, chord_at=done_at)
+
 # ---------------------------------------------------------------- escape (teams)
 TEAMS = [("RED", 0), ("YELLOW", 28), ("GREEN", 60), ("BLUE", 105), ("PURPLE", 140)]
 
@@ -337,7 +398,7 @@ def sim_pendulum(name, p):
     finish(w, events, name, meta, chord_at=Tc - 0.2)
 
 
-MECH = {'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
+MECH = {'split': sim_split, 'grow': sim_grow, 'escape': sim_escape, 'plinko': sim_plinko, 'pendulum': sim_pendulum}
 
 if __name__ == '__main__':
     pass
