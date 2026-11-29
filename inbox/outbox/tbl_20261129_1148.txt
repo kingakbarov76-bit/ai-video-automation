@@ -1,5 +1,4 @@
-Tiny Bounce Lab: bugun yangi statistika olinmadi, chunki stats3 manzilini ochish ruxsati javobsiz qoldi (loglarda yuklash xatosi ko'rinmadi).
-Oxirgi o'lchov (29-noy 02:22): #1 yuklanganidan ~19 daqiqa o'tib 165 ko'rish, 3 layk; avg_pct hali yo'q.
-#2 (03:40) va #3 (07:03) yuklangan, lekin ko'rishlari noma'lum, shuning uchun trendni hozir baholab bo'lmaydi.
-Navbatda 5 ta video (#4–#8); serverdagi slotlar hozir 07:00 va 19:00, keyingisi bugun 19:00.
-Tavsiya: videolarni hozircha o'zgartirmaymiz; bitta taklif — server stats3 ni o'zi muntazam ishga tushirsin, shunda hisobot shu ruxsatga bog'liq bo'lmaydi.
+Tiny Bounce Lab (29-noy holati): MUAMMO — Render serveri 09:02 da "bepul limit tugadi" sababi bilan to'xtatilgan, shuning uchun u tiklanmaguncha video yuklanmaydi (1-dekabrgacha kutilsa, kamida 3 ta slot o'tib ketadi: 29-noy 19:00, 30-noy 07:00 va 19:00).
+Yangi statistika olinmadi: oxirgi o'lchovda (29-noy 02:22) #1 ~19 daqiqada 165 ko'rish va 3 layk olgan; #2 va #3 yuklangan, ko'rishlari noma'lum, trendni hozircha baholab bo'lmaydi.
+Navbatda 5 ta video (#4–#8).
+Tavsiya: videolarni o'zgartirmaymiz; bitta qaror kerak — 1-dekabrni kutish yoki faqat yt-auto-shorts servisini $7/oy tarifga o'tkazish.
