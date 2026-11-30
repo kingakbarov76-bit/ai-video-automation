@@ -1116,3 +1116,198 @@ def sim_rings(name, p):
 
 
 MECH['rings'] = sim_rings
+
+
+# ---------------------------------------------------------------- shared helpers for the newer mechanics
+def _tail(w, ev, meta, name, chord_at):
+    global PIANO
+    PIANO = True
+    try: finish(w, ev, name, meta, chord_at=chord_at)
+    finally: PIANO = False
+
+
+def _title_items(p, extra=()):
+    return [(p['q'], 540, 170, int(min(60, 1000 / (0.64 * len(p['q'])))), (255, 255, 255)), (p['sub'], 540, 262, 38, p.get('subcol', (255, 235, 150)))] + list(extra)
+
+
+# ---------------------------------------------------------------- polygon: every hit adds a side until it is a circle
+def sim_poly(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["bouncing ball", "polygon", "shape", "circle"])
+    C = (540, 1010); R = 430.0; rb = 22.0; N = 3; N_MAX = p.get('nmax', 36); rnd = random.Random(p['seed'])
+    a = rnd.uniform(0, 6.28); sp = p.get('speed', 850.0); pos = [C[0] + 10.0, C[1] + 10.0]; vel = [sp * math.cos(a), sp * math.sin(a)]
+    phi = 0.0; om = p.get('omega', 0.35); bg = make_bg(*p['look']); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; trail = []; hits = 0
+    fi = 0; won = None; sub = 6; dt = 1.0 / (FPS * sub); flash = 0
+    while True:
+        for _ in range(sub):
+            phi += om * dt; pos[0] += vel[0] * dt; pos[1] += vel[1] * dt
+            ap = R * math.cos(math.pi / N)
+            for k in range(N):
+                ang = phi + (2 * k + 1) * math.pi / N; nx, ny = math.cos(ang), math.sin(ang)
+                d = (pos[0] - C[0]) * nx + (pos[1] - C[1]) * ny
+                if d > ap - rb:
+                    pos[0] -= nx * (d - (ap - rb)); pos[1] -= ny * (d - (ap - rb)); vn = vel[0] * nx + vel[1] * ny
+                    if vn > 0:
+                        vel[0] -= 2 * vn * nx; vel[1] -= 2 * vn * ny; s_ = math.hypot(*vel); vel[0] *= (sp * 1.0) / s_; vel[1] *= (sp * 1.0) / s_
+                    hits += 1; ev.append((fi / FPS, note(hits % 15 + 2, 196.0), 0.55)); flash = 8
+                    if N < N_MAX: N += 1
+                    elif won is None: won = fi
+                    break
+        trail.append((pos[0], pos[1])); trail = trail[-26:]
+        fr = bg.copy()
+        hue = (p.get('h0', 0) + N * 5) % 180; col = hsv(hue, 170, 255)
+        pts = np.array([(C[0] + R * math.cos(phi + 2 * math.pi * k / N), C[1] + R * math.sin(phi + 2 * math.pi * k / N)) for k in range(N)], np.int32)
+        ov = fr.copy(); cv2.fillPoly(ov, [pts], hsv(hue, 90, 255)); fr = cv2.addWeighted(ov, 0.18, fr, 0.82, 0)
+        cv2.polylines(fr, [pts], True, col, 16 + (6 if flash > 0 else 0), cv2.LINE_AA); cv2.polylines(fr, [pts], True, (255, 255, 255), 4, cv2.LINE_AA)
+        for i, (tx, ty) in enumerate(trail):
+            cv2.circle(fr, (int(tx), int(ty)), int(rb * (0.25 + 0.7 * i / len(trail))), hsv(hue + i * 2, 160, 255), -1, cv2.LINE_AA)
+        cv2.circle(fr, (int(pos[0]), int(pos[1])), int(rb), (255, 255, 255), -1, cv2.LINE_AA); cv2.circle(fr, (int(pos[0]), int(pos[1])), int(rb), col, 4, cv2.LINE_AA)
+        flash = max(0, flash - 1); done = won is not None
+        items = _title_items(p, [(f"{N} SIDES", 540, 1620, 110, (255, 255, 255)), ("IT'S A CIRCLE!" if done else p['ask'], 540, 1745, 84 if done else 40, (255, 225, 90) if done else (255, 255, 255))])
+        if done and p.get('next'): items.append((p['next'], 540, 1845, 34, (255, 255, 255)))
+        w.write(text_frame(fr, items)); fi += 1
+        if done and fi - won > int(2.4 * FPS): break
+        if fi > 40 * FPS: break
+    _tail(w, ev, meta, name, (won or fi) / FPS)
+
+
+MECH['poly'] = sim_poly
+
+
+# ---------------------------------------------------------------- paint: colored balls conquer the screen
+def sim_paint(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["paint", "color war", "which color wins", "territory"])
+    nb = len(p['hues']); cell = 24; X0, Y0, X1, Y1 = 40, 360, 1040, 1560; gw, gh = (X1 - X0) // cell, (Y1 - Y0) // cell
+    own = -np.ones((gh, gw), np.int8); rnd = random.Random(p['seed']); rb = 34
+    pos = [[rnd.uniform(X0 + 100, X1 - 100), rnd.uniform(Y0 + 100, Y1 - 100)] for _ in range(nb)]; sp = p.get('speed', 700.0)
+    vel = []
+    for _ in range(nb):
+        a = rnd.uniform(0, 6.28); vel.append([sp * math.cos(a), sp * math.sin(a)])
+    cols = [hsv(h, p.get('sat', 170), 255) for h in p['hues']]; bg = make_bg(*p['look']); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []
+    sub = 4; dt = 1.0 / (FPS * sub); fi = 0; dur = p.get('dur', 20.0); winner = None; layer = np.zeros((H, W, 3), np.uint8)
+    pal = np.array(cols, np.uint8)
+    while True:
+        for _ in range(sub):
+            for i in range(nb):
+                P, V = pos[i], vel[i]; P[0] += V[0] * dt; P[1] += V[1] * dt
+                if P[0] < X0 + rb: P[0] = X0 + rb; V[0] = abs(V[0]); ev.append((fi / FPS, note(i * 3 + (fi // 3) % 5, 261.63), 0.18))
+                if P[0] > X1 - rb: P[0] = X1 - rb; V[0] = -abs(V[0]); ev.append((fi / FPS, note(i * 3 + (fi // 3) % 5, 261.63), 0.18))
+                if P[1] < Y0 + rb: P[1] = Y0 + rb; V[1] = abs(V[1]); ev.append((fi / FPS, note(i * 3 + (fi // 3) % 5, 261.63), 0.18))
+                if P[1] > Y1 - rb: P[1] = Y1 - rb; V[1] = -abs(V[1]); ev.append((fi / FPS, note(i * 3 + (fi // 3) % 5, 261.63), 0.18))
+                gx0, gx1 = int((P[0] - rb - X0) // cell), int((P[0] + rb - X0) // cell); gy0, gy1 = int((P[1] - rb - Y0) // cell), int((P[1] + rb - Y0) // cell)
+                own[max(0, gy0):min(gh, gy1 + 1), max(0, gx0):min(gw, gx1 + 1)] = i
+        painted = own >= 0
+        base = bg.copy(); grid = np.zeros((gh, gw, 3), np.uint8)
+        for i in range(nb): grid[own == i] = pal[i]
+        big = cv2.resize(grid, (gw * cell, gh * cell), interpolation=cv2.INTER_NEAREST); m = cv2.resize(painted.astype(np.uint8), (gw * cell, gh * cell), interpolation=cv2.INTER_NEAREST)[..., None]
+        reg = base[Y0:Y0 + gh * cell, X0:X0 + gw * cell]; reg[:] = np.where(m > 0, big, (reg * 0.55 + 22).astype(np.uint8))
+        fr = base
+        cv2.rectangle(fr, (X0 - 6, Y0 - 6), (X0 + gw * cell + 6, Y0 + gh * cell + 6), (255, 255, 255), 6, cv2.LINE_AA)
+        for i in range(nb):
+            x, y = int(pos[i][0]), int(pos[i][1]); cv2.circle(fr, (x, y), rb + 5, (20, 20, 30), -1, cv2.LINE_AA); cv2.circle(fr, (x, y), rb, (255, 255, 255), -1, cv2.LINE_AA); cv2.circle(fr, (x, y), rb - 8, cols[i], -1, cv2.LINE_AA)
+        cnt = [int((own == i).sum()) for i in range(nb)]; tot = gw * gh
+        t = fi / FPS; done = t >= dur
+        if done and winner is None: winner = int(np.argmax(cnt))
+        bx = 80; bw = 920
+        for i in range(nb):
+            ww = int(bw * cnt[i] / tot); cv2.rectangle(fr, (bx, 1620), (bx + ww, 1670), cols[i], -1); bx += ww
+        cv2.rectangle(fr, (80, 1620), (1000, 1670), (255, 255, 255), 3, cv2.LINE_AA)
+        lead = int(np.argmax(cnt)); pct = int(100 * cnt[lead] / tot)
+        txt = f"{p['names'][winner]} WINS!" if done else p['ask']
+        items = _title_items(p, [(f"{p['names'][lead]} {pct}%", 540, 1730, 60, cols[lead]), (txt, 540, 1805, 46 if not done else 70, (255, 255, 255) if not done else cols[winner])])
+        w.write(text_frame(fr, items)); fi += 1
+        if done and t - dur > 2.3: break
+    _tail(w, ev, meta, name, dur)
+
+
+MECH['paint'] = sim_paint
+
+
+# ---------------------------------------------------------------- marble race down zig-zag ramps (camera follows the leader)
+def _race_world(seed, n):
+    rnd = random.Random(seed * 7 + 1); segs = []; pegs = []
+    for i in range(n):
+        y0 = 560 + i * 380
+        if i % 2 == 0: segs.append((90, y0, 720 + rnd.uniform(-40, 40), y0 + 150))
+        else: segs.append((990, y0, 360 + rnd.uniform(-40, 40), y0 + 150))
+        for _ in range(4): pegs.append((rnd.uniform(160, 920), y0 + 210 + rnd.uniform(-30, 60)))
+    return segs, pegs, 560 + n * 380 + 100
+
+
+def _race_sim(seed, nb, n, tmax=40.0):
+    rnd = random.Random(seed); segs, pegs, yend = _race_world(seed, n); rb = 25.0
+    balls = [[330 + i * (420.0 / max(1, nb - 1)) + rnd.uniform(-10, 10), 120.0 - i * 5, rnd.uniform(-60, 60), 0.0] for i in range(nb)]
+    frames = []; sub = 6; dt = 1.0 / (FPS * sub); g = 1500.0; winner = None; hits = []
+    for fi in range(int(tmax * FPS)):
+        for _ in range(sub):
+            for b in balls:
+                b[3] += g * dt; b[0] += b[2] * dt; b[1] += b[3] * dt
+                if b[0] < 90 + rb * 0.4: b[0] = 90 + rb * 0.4; b[2] = abs(b[2]) * 0.4
+                if b[0] > 990 - rb * 0.4: b[0] = 990 - rb * 0.4; b[2] = -abs(b[2]) * 0.4
+                for (x0, y0, x1, y1) in segs:
+                    dx, dy = x1 - x0, y1 - y0; L2 = dx * dx + dy * dy; u = max(0, min(1, ((b[0] - x0) * dx + (b[1] - y0) * dy) / L2)); qx, qy = x0 + u * dx, y0 + u * dy
+                    ex, ey = b[0] - qx, b[1] - qy; d = math.hypot(ex, ey)
+                    if d < rb + 6:
+                        nx, ny = (ex / d, ey / d) if d > 1e-6 else (0, -1)
+                        b[0] = qx + nx * (rb + 6); b[1] = qy + ny * (rb + 6); vn = b[2] * nx + b[3] * ny
+                        if vn < 0:
+                            b[2] -= 1.3 * vn * nx; b[3] -= 1.3 * vn * ny
+                            if vn < -250: hits.append((fi, balls.index(b)))
+                for (px, py) in pegs:
+                    ex, ey = b[0] - px, b[1] - py; d = math.hypot(ex, ey)
+                    if d < rb + 12:
+                        nx, ny = ex / d, ey / d; b[0] = px + nx * (rb + 12); b[1] = py + ny * (rb + 12); vn = b[2] * nx + b[3] * ny
+                        if vn < 0:
+                            b[2] -= 1.6 * vn * nx; b[3] -= 1.6 * vn * ny
+                            if vn < -250: hits.append((fi, balls.index(b)))
+            for a in range(nb):
+                for c in range(a + 1, nb):
+                    A, B = balls[a], balls[c]; dx, dy = B[0] - A[0], B[1] - A[1]; d = math.hypot(dx, dy)
+                    if 0 < d < 2 * rb:
+                        nx, ny = dx / d, dy / d; ov = (2 * rb - d) / 2; A[0] -= nx * ov; A[1] -= ny * ov; B[0] += nx * ov; B[1] += ny * ov
+                        vr = (B[2] - A[2]) * nx + (B[3] - A[3]) * ny
+                        if vr < 0: A[2] += vr * nx; A[3] += vr * ny; B[2] -= vr * nx; B[3] -= vr * ny
+        frames.append([(b[0], b[1]) for b in balls])
+        if winner is None:
+            for i, b in enumerate(balls):
+                if b[1] > yend: winner = (fi, i); break
+        if winner is not None and fi - winner[0] > int(2.4 * FPS): break
+    return (frames, hits, winner, segs, pegs, yend) if winner else None
+
+
+def sim_race(name, p):
+    nb, nr = len(p['hues']), p['ramps']; seed = p['seed']
+    while True:
+        res = _race_sim(seed, nb, nr)
+        if res and p.get('min_s', 16) * FPS <= res[2][0] <= p.get('max_s', 28) * FPS: break
+        seed += 1
+    frames, hits, winner, segs, pegs, yend = res; print('seed', seed, 'win', round(winner[0] / FPS, 1), flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["marble race", "ball race", "marble run", "which color wins"])
+    cols = [hsv(h, p.get('sat', 180), 255) for h in p['hues']]; bgs = make_bg(*p['look']); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cam = 0.0
+    hit_f = {}
+    for (f, i) in hits: hit_f.setdefault(f, []).append(i)
+    for fi, bs in enumerate(frames):
+        lead = max(range(nb), key=lambda i: bs[i][1]); target = 0.55 * bs[lead][1] + 0.45 * (sum(b[1] for b in bs) / nb) - 800; cam += (target - cam) * 0.12
+        fr = np.roll(bgs, int(cam) % 90, axis=0).copy()
+        def sy(y): return int(y - cam)
+        for (x0, y0, x1, y1) in segs:
+            if sy(max(y0, y1)) < -40 or sy(min(y0, y1)) > H + 40: continue
+            cv2.line(fr, (int(x0), sy(y0)), (int(x1), sy(y1)), (255, 255, 255), 30, cv2.LINE_AA); cv2.line(fr, (int(x0), sy(y0)), (int(x1), sy(y1)), hsv(p.get('h0', 0) + y0 / 12, 120, 255), 18, cv2.LINE_AA)
+        for (px, py) in pegs:
+            if -30 < sy(py) < H + 30: cv2.circle(fr, (int(px), sy(py)), 13, (255, 255, 255), -1, cv2.LINE_AA)
+        for xx in (70, 1010): cv2.line(fr, (xx, 0), (xx, H), (255, 255, 255), 8, cv2.LINE_AA)
+        fy = sy(yend)
+        if -40 < fy < H + 40:
+            for k in range(0, 940, 40): cv2.rectangle(fr, (70 + k, fy - 20), (110 + k, fy), (255, 255, 255) if (k // 40) % 2 == 0 else (20, 20, 30), -1)
+            for k in range(0, 940, 40): cv2.rectangle(fr, (70 + k, fy), (110 + k, fy + 20), (20, 20, 30) if (k // 40) % 2 == 0 else (255, 255, 255), -1)
+        for i, (x, y) in enumerate(bs):
+            cv2.circle(fr, (int(x), sy(y)), 31, (255, 255, 255), -1, cv2.LINE_AA); cv2.circle(fr, (int(x), sy(y)), 25, cols[i], -1, cv2.LINE_AA); cv2.circle(fr, (int(x - 8), sy(y) - 8), 7, (255, 255, 255), -1, cv2.LINE_AA)
+        for i in hit_f.get(fi, [])[:1]: ev.append((fi / FPS, note((fi // 2) % 10 + i, 261.63), 0.3))
+        done = fi >= winner[0]
+        order = sorted(range(nb), key=lambda i: -bs[i][1])
+        txt = f"{p['names'][winner[1]]} WINS!" if done else f"1st: {p['names'][order[0]]}"
+        items = _title_items(p, [(txt, 540, 1790, 84 if done else 60, cols[winner[1]] if done else cols[order[0]]), (p['ask'] if not done else p.get('next', ''), 540, 1865, 30, (255, 255, 255))])
+        im = text_frame(fr, items); w.write(im)
+    _tail(w, ev, meta, name, winner[0] / FPS)
+
+
+MECH['race'] = sim_race
