@@ -966,9 +966,8 @@ def sim_evolve(name, p):
         done = fi >= won
         items_t = [(p['q'], 540, 150, 54, (255, 255, 255)), (p['sub'], 540, 235, 36, (255, 235, 150))]
         items_t.append(("FINAL FORM!" if done else p['ask'], 540, 1760, 84 if done else 40, (255, 225, 90) if done else (255, 255, 255)))
+        if done and p.get('next'): items_t.append((p['next'], 540, 1845, 34, (255, 255, 255)))
         w.write(text_frame(fr, items_t))
-    for j in range(1, 10):
-        pass
     # events: soft tick for each drop is omitted; add arpeggio at win
     PIANO_ON = True
     global PIANO
