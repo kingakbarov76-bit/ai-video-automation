@@ -832,3 +832,149 @@ MECH = {'squeeze': sim_squeeze, 'lava': sim_lava, 'face': sim_face, 'burst': sim
 
 if __name__ == '__main__':
     pass
+
+
+# ---------------------------------------------------------------- evolve (merge chain of 3D emoji -> FINAL FORM)
+_spr = {}
+
+
+def _sprite(name, px):
+    key = (name, px)
+    if key not in _spr:
+        base = _spr.get(name)
+        if base is None:
+            base = cv2.cvtColor(cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'emoji', name + '.png'), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+            _spr[name] = base
+        _spr[key] = cv2.resize(base, (px, px), interpolation=cv2.INTER_AREA)
+    return _spr[key]
+
+
+def _paste(fr, sp, x, y):
+    h, w = sp.shape[:2]; x0, y0 = int(x - w / 2), int(y - h / 2)
+    xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+    if xb <= xa or yb <= ya: return
+    s = sp[ya - y0:yb - y0, xa - x0:xb - x0]; a = s[..., 3:4].astype(np.float32) / 255.0
+    fr[ya:yb, xa:xb] = (s[..., :3] * a + fr[ya:yb, xa:xb] * (1 - a)).astype(np.uint8)
+
+
+EVO_C = (540, 1060); EVO_R = 400.0; EVO_GAP = 0.14
+
+
+def _evo_radii(L): return [27.0 * 1.31 ** l for l in range(L)]
+
+
+def _evo_sim(seed, L, interval, tmax=34.0):
+    rnd = random.Random(seed); rad = _evo_radii(L); cx, cy = EVO_C; top_y = cy - EVO_R * math.cos(EVO_GAP)
+    items = []; nid = 0; frames = []; merges = []; t = 0.0; nxt = 0.3; sub = 4; dt = 1.0 / (FPS * sub); g = 1900.0; won = None; seen = {0}
+    fi = 0
+    while fi < int(tmax * FPS):
+        if won is None and t >= nxt:
+            lv = 1 if rnd.random() < 0.12 else 0; seen.add(lv)
+            items.append([540 + rnd.uniform(-22, 22), 400.0, rnd.uniform(-50, 50), 160.0, lv, nid]); nid += 1; nxt = t + interval
+        for _ in range(sub):
+            for it in items:
+                it[3] += g * dt; it[0] += it[2] * dt; it[1] += it[3] * dt
+                r = rad[it[4]]
+                if it[1] < top_y + r * 0.3:
+                    lim = 46 - r
+                    if it[0] < 540 - lim: it[0] = 540 - lim; it[2] *= -0.3
+                    elif it[0] > 540 + lim: it[0] = 540 + lim; it[2] *= -0.3
+                else:
+                    dx, dy = it[0] - cx, it[1] - cy; d = math.hypot(dx, dy)
+                    if d > EVO_R - r and not (it[1] < top_y + r and abs(dx) < 50):
+                        nx, ny = dx / d, dy / d; it[0] = cx + nx * (EVO_R - r); it[1] = cy + ny * (EVO_R - r)
+                        vn = it[2] * nx + it[3] * ny
+                        if vn > 0: it[2] -= 1.25 * vn * nx; it[3] -= 1.25 * vn * ny
+                        it[2] *= 0.995
+            n = len(items); dead = set(); new = []
+            for a in range(n):
+                if a in dead: continue
+                A = items[a]
+                for b in range(a + 1, n):
+                    if b in dead: continue
+                    B = items[b]; ra, rb = rad[A[4]], rad[B[4]]; dx, dy = B[0] - A[0], B[1] - A[1]; d2 = dx * dx + dy * dy
+                    if d2 >= (ra + rb + 1.5) ** 2: continue
+                    d = math.sqrt(d2) or 0.01
+                    if A[4] == B[4] and A[4] < L - 1:
+                        ma, mb = ra * ra, rb * rb; mx, my = (A[0] * ma + B[0] * mb) / (ma + mb), (A[1] * ma + B[1] * mb) / (ma + mb)
+                        nl = A[4] + 1; seen.add(nl); new.append([mx, my, (A[2] + B[2]) / 2, (A[3] + B[3]) / 2, nl, nid]); nid += 1
+                        merges.append((fi, mx, my, nl)); dead.add(a); dead.add(b)
+                        if nl == L - 1 and won is None: won = fi
+                        break
+                    if d < ra + rb:
+                        nx, ny = dx / d, dy / d; ov = ra + rb - d; ma, mb = ra * ra, rb * rb; s = ma + mb
+                        A[0] -= nx * ov * mb / s; A[1] -= ny * ov * mb / s; B[0] += nx * ov * ma / s; B[1] += ny * ov * ma / s
+                        vr = (B[2] - A[2]) * nx + (B[3] - A[3]) * ny
+                        if vr < 0:
+                            j = -(1.15) * vr / (1 / ma + 1 / mb)
+                            A[2] -= j * nx / ma; A[3] -= j * ny / ma; B[2] += j * nx / mb; B[3] += j * ny / mb
+            if dead: items = [it for i_, it in enumerate(items) if i_ not in dead] + new
+        t += 1.0 / FPS
+        frames.append(([(it[0], it[1], it[4]) for it in items], sorted(seen)))
+        fi += 1
+        if won is not None and fi - won > int(2.6 * FPS): break
+    return (frames, merges, won) if won is not None else None
+
+
+def sim_evolve(name, p):
+    chain = p['chain']; L = len(chain); rad = _evo_radii(L)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + p.get('tags', []) + ["evolution", "merge game", "final form"])
+    seed = p['seed']; res = None
+    while True:
+        res = _evo_sim(seed, L, p.get('interval', 0.2))
+        if res and p.get('min_s', 16) * FPS <= res[2] <= p.get('max_s', 27) * FPS: break
+        seed += 1
+    frames, merges, won = res; print('seed', seed, 'win at', round(won / FPS, 1), 's', flush=True)
+    bg = make_bg(*p['look']); cx, cy = EVO_C; w = Writer(f'{OUT}/{name}_s.mp4'); events = []; pulses = []; parts = []; rnd = random.Random(3)
+    by_f = {}
+    for m in merges: by_f.setdefault(m[0], []).append(m)
+    hue0 = p.get('h0', 0)
+    for fi, (items, seen) in enumerate(frames):
+        fr = bg.copy()
+        # ring with top opening + funnel
+        for k in range(0, 360, 4):
+            a = math.radians(k) - math.pi / 2
+            if abs(((a + math.pi / 2 + math.pi) % (2 * math.pi)) - math.pi) < EVO_GAP: continue
+            cv2.ellipse(fr, (cx, cy), (int(EVO_R + 8), int(EVO_R + 8)), 0, k - 90 - 2.4, k - 90 + 2.4, hsv(k / 2 + hue0 + fi * 0.8, 200, 255), 14, cv2.LINE_AA)
+        ty = int(cy - EVO_R * math.cos(EVO_GAP))
+        for sx in (-50, 50):
+            cv2.line(fr, (540 + sx, 330), (540 + sx, ty), (245, 245, 250), 7, cv2.LINE_AA)
+        for (x, y, lv) in items:
+            r = rad[lv]
+            ov = fr.copy(); cv2.circle(ov, (int(x), int(y)), int(r + 3), (255, 255, 255), -1, cv2.LINE_AA); fr = cv2.addWeighted(ov, 0.16, fr, 0.84, 0)
+            cv2.circle(fr, (int(x), int(y)), int(r + 3), (255, 255, 255), 2, cv2.LINE_AA)
+            _paste(fr, _sprite(chain[lv], int(r * 2 * 1.02)), x, y)
+        for (f0, mx, my, nl) in by_f.get(fi, []):
+            pulses.append([fi, mx, my, rad[nl]]); events.append((fi / FPS, note(nl * 2, 261.63), 0.55 + 0.05 * nl))
+            parts += [[mx, my, rnd.uniform(-380, 380), rnd.uniform(-380, 380), 1.0] for _ in range(10)]
+        for pu in pulses:
+            k = fi - pu[0]
+            if k < 14: cv2.circle(fr, (int(pu[1]), int(pu[2])), int(pu[3] * (1.1 + 0.9 * k / 14)), (255, 225, 90), max(1, 7 - k // 2), cv2.LINE_AA)
+        for q in parts:
+            q[0] += q[2] / FPS; q[1] += q[3] / FPS; q[3] += 900 / FPS; q[4] -= 0.05
+            if q[4] > 0: cv2.circle(fr, (int(q[0]), int(q[1])), 5, (255, 235, 140), -1, cv2.LINE_AA)
+        parts = [q for q in parts if q[4] > 0]
+        # progress row
+        n = L; x0 = 540 - (n - 1) * 62
+        for i in range(n):
+            xx = x0 + i * 124; yy = 1640
+            cv2.circle(fr, (xx, yy), 44, (255, 215, 90) if i == n - 1 else (255, 255, 255), 3, cv2.LINE_AA)
+            if i in seen: _paste(fr, _sprite(chain[i], 70), xx, yy)
+            else:
+                im = Image.fromarray(fr); ImageDraw.Draw(im).text((xx, yy), '?', font=font(44), fill=(255, 255, 255), anchor='mm'); fr = np.asarray(im).copy()
+            if i < n - 1: cv2.putText(fr, '>', (xx + 52, yy + 10), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+        done = fi >= won
+        items_t = [(p['q'], 540, 150, 54, (255, 255, 255)), (p['sub'], 540, 235, 36, (255, 235, 150))]
+        items_t.append(("FINAL FORM!" if done else p['ask'], 540, 1760, 84 if done else 40, (255, 225, 90) if done else (255, 255, 255)))
+        w.write(text_frame(fr, items_t))
+    for j in range(1, 10):
+        pass
+    # events: soft tick for each drop is omitted; add arpeggio at win
+    PIANO_ON = True
+    global PIANO
+    PIANO = PIANO_ON
+    try: finish(w, events, name, meta, chord_at=won / FPS)
+    finally: PIANO = False
+
+
+MECH['evolve'] = sim_evolve
