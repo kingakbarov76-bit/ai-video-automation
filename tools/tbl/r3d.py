@@ -31,13 +31,13 @@ float shadow(){ vec3 q=lp.xyz/lp.w*0.5+0.5; if(q.x<0||q.x>1||q.y<0||q.y>1) retur
 void main(){
  vec3 N=normalize(wn); vec3 V=normalize(cam-wp); vec3 L=normalize(-ldir); vec3 Hh=normalize(L+V);
  float nl=max(dot(N,L),0.0); float sh_=shadow();
- vec3 sky=mix(vec3(0.10,0.11,0.2),vec3(0.55,0.65,0.9),N.y*0.5+0.5);
+ vec3 sky=mix(vec3(0.10,0.09,0.14),vec3(0.65,0.6,0.58),N.y*0.5+0.5);
  float fres=pow(1.0-max(dot(N,V),0.0),4.0);
  vec3 F0=mix(vec3(0.04),col,metal); vec3 F=F0+(1.0-F0)*fres;
- float a=max(rough,0.05); float sp=pow(max(dot(N,Hh),0.0), 2.0/(a*a)-2.0)*(1.0-a)*1.6;
- vec3 diff=col*(1.0-metal)*(nl*sh_*vec3(1.0,0.96,0.9)*1.5 + sky*0.55);
- vec3 R=reflect(-V,N); vec3 env=mix(vec3(0.12,0.13,0.25),vec3(0.9,0.95,1.2),smoothstep(-0.3,0.8,R.y));
- vec3 c=diff + sp*sh_*vec3(1.0) + env*F*(1.0-rough*0.7) + col*emis;
+ float a=max(rough,0.05); float sp=pow(max(dot(N,Hh),0.0), 2.0/(a*a)-2.0)*(1.0-a)*(1.0-a)*1.9;
+ vec3 diff=col*(1.0-metal)*(nl*sh_*vec3(1.0,0.96,0.9)*0.95 + sky*0.30);
+ vec3 R=reflect(-V,N); vec3 env=mix(vec3(0.10,0.09,0.13),vec3(0.85,0.8,0.75),smoothstep(-0.3,0.8,R.y));
+ vec3 c=diff + sp*sh_*vec3(1.0) + env*F*(1.0-rough) + col*emis;
  c=(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14); o=vec4(pow(clamp(c,0,1),vec3(1/2.2)),1); }"""
 BGV = """#version 330
 in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.999,1);}"""
@@ -166,3 +166,63 @@ def marble_race(out, seed=3, n=4, dur=24):
 
 if __name__ == '__main__':
     import sys; marble_race(sys.argv[1] if len(sys.argv) > 1 else '/tmp/r3d_test.mp4', dur=int(sys.argv[2]) if len(sys.argv) > 2 else 8)
+
+
+# ------------------------------------------------------------------ golden domino spiral
+def _wav(path, ev, dur, sr=44100):
+    n = int(dur * sr); a = np.zeros(n, np.float32); rnd = np.random.RandomState(1)
+    pent = [0, 2, 4, 7, 9]
+    for (t, i, vol) in ev:
+        s = int(t * sr)
+        if s >= n: continue
+        L = int(0.9 * sr); tt = np.arange(L) / sr
+        f = 261.63 * 2 ** (((i // 5) % 3) + pent[i % 5] / 12.0 - 0.0) * (0.5 if False else 1.0)
+        tone = sum(h_ * np.sin(2 * np.pi * f * k * tt) * np.exp(-tt * (3.0 + 2.2 * k)) for k, h_ in ((1, 1.0), (2, 0.35), (3, 0.18), (4, 0.08)))
+        click = rnd.randn(int(0.02 * sr)) * np.exp(-np.arange(int(0.02 * sr)) / (0.004 * sr)); click = np.convolve(click, [0.5, 0.5], 'same')
+        seg = tone * 0.22 * vol; seg[:len(click)] += click * 0.35 * vol; e = min(n, s + L); a[s:e] += seg[:e - s]
+    d = np.zeros(int(0.13 * sr), np.float32); y = a.copy()
+    for k, (dl, g) in enumerate(((0.13, 0.3), (0.21, 0.2), (0.31, 0.12))):
+        o = int(dl * sr); y[o:] += a[:-o] * g
+    y /= max(1e-6, np.abs(y).max()) / 0.85
+    import wave; w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((y * 32767).astype('<i2').tobytes()); w.close()
+
+
+def domino_spiral(out, n=150, growth=1.0, dur=40, seed=1):
+    pb.connect(pb.DIRECT); pb.setGravity(0, -40, 0); pb.setTimeStep(1 / 240)
+    fl = pb.createCollisionShape(pb.GEOM_BOX, halfExtents=(400, 1, 400)); pb.createMultiBody(0, fl, basePosition=(0, -1, 0)); pb.changeDynamics(0, -1, lateralFriction=0.6)
+    objs_static = [dict(mesh='box', model=M((0, -1, 0), (400, 1, 400)), col=(0.02, 0.022, 0.035), rough=0.92, metal=0.0, noshadow=True)]
+    s = 1.0; th = 0.0; doms = []; r0 = 2.6; pitch = 3.1
+    for i in range(n):
+        r = r0 + pitch * th / (2 * math.pi); th += 1.22 * s / max(r, 0.5); r = r0 + pitch * th / (2 * math.pi); x, z = r * math.cos(th), r * math.sin(th)
+        kk = pitch / (2 * math.pi); dx = kk * math.cos(th) - r * math.sin(th); dz = kk * math.sin(th) + r * math.cos(th); yaw = math.atan2(dx, dz)
+        half = (0.55 * s, 1.0 * s, 0.17 * s); q = pb.getQuaternionFromEuler((0, yaw, 0))
+        sh = pb.createCollisionShape(pb.GEOM_BOX, halfExtents=half); b = pb.createMultiBody(0.4 * s ** 3, sh, basePosition=(x, half[1], z), baseOrientation=q)
+        pb.changeDynamics(b, -1, lateralFriction=0.55, restitution=0.05, linearDamping=0.02, angularDamping=0.02); doms.append((b, half, i)); s *= growth
+    # push first domino
+    pb.applyExternalForce(doms[0][0], -1, forceObj=(0, 0, 0), posObj=(0, 0, 0), flags=pb.WORLD_FRAME)
+    p0, _ = pb.getBasePositionAndOrientation(doms[0][0]); p1, _ = pb.getBasePositionAndOrientation(doms[1][0]); dirv = np.array(p1) - np.array(p0); dirv /= np.linalg.norm(dirv)
+    fps = 30; sub = 8; total = int(dur * fps); r3 = R3D(top=(0.07, 0.07, 0.10), bot=(0.01, 0.01, 0.02)); col_g = (1.0, 0.78, 0.30); col_w = (0.93, 0.9, 0.82)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', out + '.silent.mp4'], stdin=subprocess.PIPE)
+    fell = {}; tstart = 0.8; cam_c = np.array([0.0, 2.0, 0.0]); cam_d = 22.0; az = 0.3; ev = []; endf = None
+    for f in range(total):
+        t = f / fps
+        if abs(t - tstart) < 1 / fps / 2 + 1e-9: pb.resetBaseVelocity(doms[0][0], linearVelocity=tuple(dirv * 6.0), angularVelocity=tuple(np.cross([0, 1, 0], dirv) * -0 + np.array([0, 0, 0])))
+        for _ in range(sub): pb.stepSimulation()
+        objs = list(objs_static); pts = []; tilt_now = 0
+        for (b, half, i) in doms:
+            p, q = pb.getBasePositionAndOrientation(b); m = np.array(pb.getMatrixFromQuaternion(q)).reshape(3, 3); up_y = m[1, 1]
+            if up_y < 0.93 and i not in fell: fell[i] = t; ev.append((t, i, 0.5 + 0.5 * min(1, i / n)))
+            if i in fell: pts.append(p); tilt_now += 1
+            objs.append(dict(mesh='box', model=M(p, half, q), col=col_g if i % 2 == 0 else col_w, rough=0.28 if i % 2 == 0 else 0.45, metal=0.55 if i % 2 == 0 else 0.0))
+        allp = np.array([pb.getBasePositionAndOrientation(d_[0])[0] for d_ in (doms[0], doms[-1])]); rmax = float(np.hypot(allp[1][0], allp[1][2]))
+        tgt = np.array([0.0, 0.5, 0.0]); cam_c += (tgt - cam_c) * 0.05; cam_d += ((rmax * 2.15 + 14) * (0.55 + 0.45 * min(1.0, t / 14.0)) - cam_d) * 0.03; az += 0.0030
+        eye = cam_c + np.array([math.sin(az) * cam_d * 0.30, cam_d * 0.95, math.cos(az) * cam_d * 0.30])
+        img = r3.render(objs, eye=tuple(eye), tgt=tuple(cam_c), fov=40, ext=cam_d * 1.5)
+        done = tilt_now >= n - 1
+        if done and endf is None: endf = f
+        lines = [('One push. %d golden dominoes.' % n, 120, 50, (255, 255, 255, 255), 'ExtraBold'), ('Watch it never stop', 200, 34, (255, 215, 120, 255), 'SemiBold'), ('%d%%' % int(100 * tilt_now / n), 1560, 84, (255, 255, 255, 255), 'ExtraBold'), ('Follow for more', 1710, 38, (255, 255, 255, 220), 'SemiBold'), ('@TinyBounceLab', 1820, 28, (255, 255, 255, 140), 'SemiBold')]
+        ff.stdin.write(overlay(img, lines).tobytes())
+        if endf is not None and f - endf > 75: break
+    ff.stdin.close(); ff.wait(); d = (f + 1) / fps; _wav(out + '.wav', ev, d)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out + '.silent.mp4', '-i', out + '.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', out])
+    print('done', d, 'fell', len(fell))

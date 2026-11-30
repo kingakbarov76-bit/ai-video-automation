@@ -1676,6 +1676,7 @@ PALS = {
     'forest': ((10, 62, 60), (3, 20, 26), (70, 225, 150)),
     'ember': ((84, 30, 24), (22, 9, 14), (255, 160, 70)),
     'ink': ((26, 28, 52), (6, 7, 18), (90, 110, 255)),
+    'black': ((8, 9, 16), (0, 0, 2), (24, 34, 80)),
 }
 _bg2 = {}
 
@@ -2275,6 +2276,12 @@ def _tink(v):
     return (w * v * 0.10).astype(np.float32)
 
 
+def _tap(v):
+    L = int(0.07 * SR); t = np.arange(L, dtype=np.float32) / SR; f = np.random.uniform(900, 1300)
+    w = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.4 * t)) * np.exp(-t * 70.0)
+    return (w * v * 0.16).astype(np.float32)
+
+
 def _thump(v):
     L = int(0.35 * SR); t = np.arange(L, dtype=np.float32) / SR
     w = np.sin(2 * np.pi * (48 + 60 * np.exp(-t * 28)) * t) * np.exp(-t * 11.0)
@@ -2292,6 +2299,7 @@ def make_audio_piano(events, dur, path, chord_at=None):
     for t, f, v in evs:
         i = int(t * SR)
         if f < 150: add(i, _thump(0.5 * min(1.0, v + 0.3))); continue
+        add(i, _tap(min(0.8, 0.4 + 0.4 * v)))
         if t - prev_t < 0.3: continue
         prev_t = t; semi = tune[ni % len(tune)]; ni += 1; ff = base * 2 ** (semi / 12.0) * (2 if semi < 3 and ni % 8 == 0 else 1)
         add(i, _bell(ff, min(0.8, 0.4 + 0.4 * v)))
