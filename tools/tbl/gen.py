@@ -964,7 +964,7 @@ def sim_evolve(name, p):
                 im = Image.fromarray(fr); ImageDraw.Draw(im).text((xx, yy), '?', font=font(44), fill=(255, 255, 255), anchor='mm'); fr = np.asarray(im).copy()
             if i < n - 1: cv2.putText(fr, '>', (xx + 52, yy + 10), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
         done = fi >= won
-        items_t = [(p['q'], 540, 150, 54, (255, 255, 255)), (p['sub'], 540, 235, 36, (255, 235, 150))]
+        items_t = [(p['q'], 540, 150, int(min(54, 1000 / (0.64 * len(p['q'])))), (255, 255, 255)), (p['sub'], 540, 235, 36, (255, 235, 150))]
         items_t.append(("FINAL FORM!" if done else p['ask'], 540, 1760, 84 if done else 40, (255, 225, 90) if done else (255, 255, 255)))
         if done and p.get('next'): items_t.append((p['next'], 540, 1845, 34, (255, 255, 255)))
         w.write(text_frame(fr, items_t))
