@@ -629,7 +629,7 @@ def sim_face(name, p):
                 sparks.extend([[x, y, rnd.uniform(-420, 420), rnd.uniform(-420, 420), 1.0] for _ in range(14)])
             if last and i >= nfr - 70 and i % 4 == 0: events.append((t, 330 + (i - (nfr - 70)) * 14, 0.2))
             zf = 1.0; dup = 1
-            if last and i >= nfr - 45:
+            if False:
                 zf = 1 + 0.7 * ((i - (nfr - 45)) / 45) ** 1.5
                 if i >= nfr - 36: dup = 2
             vd = (frames[min(i + 1, len(frames) - 1)][0] - x, frames[min(i + 1, len(frames) - 1)][1] - y); vl = math.hypot(*vd) or 1
