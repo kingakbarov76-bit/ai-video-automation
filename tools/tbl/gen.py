@@ -1965,18 +1965,30 @@ def sim_race(name, p):
         lead = max(range(nb), key=lambda i: bs[i][1]); target = 0.55 * bs[lead][1] + 0.45 * (sum(b[1] for b in bs) / nb) - 800; cam += (target - cam) * 0.12
         fr = bgs.copy(); sy = lambda y: int(y - cam)
         lay = np.zeros((H // 4, W // 4, 3), np.uint8)
-        for (bx, by, br, bk) in bok:
+        for (bx, by, br, bk) in ([] if p.get('neon') else bok):
             yy = by - cam * 0.35
             if -200 < yy < H + 200: cv2.circle(lay, (int(bx / 4), int(yy / 4)), int(br / 4), tuple(int(c * bk) for c in PALS[p['pal']][2]), -1, cv2.LINE_AA)
         fr = cv2.add(fr, cv2.resize(cv2.GaussianBlur(lay, (0, 0), 5), (W, H), interpolation=cv2.INTER_LINEAR) // 2)
-        for xx in (50, 1030):
+        for xx in (() if p.get('neon') else (50, 1030)):
             cv2.rectangle(fr, (xx - 14, 0), (xx + 14, H), (255, 255, 255), -1); fr[:, max(0, xx - 14):xx + 14] = (fr[:, max(0, xx - 14):xx + 14] * 0.35 + bgs[:, max(0, xx - 14):xx + 14] * 0.65).astype(np.uint8)
         sh = np.zeros((H // 4, W // 4), np.float32)
         for (x0, y0, x1, y1) in segs:
             if sy(max(y0, y1)) < -60 or sy(min(y0, y1)) > H + 60: continue
             cv2.line(sh, (int(x0 / 4), int((sy(y0) + 22) / 4)), (int(x1 / 4), int((sy(y1) + 22) / 4)), 1.0, 9, cv2.LINE_AA)
         sh = cv2.resize(cv2.GaussianBlur(sh, (0, 0), 3), (W, H), interpolation=cv2.INTER_LINEAR); fr = (fr * (1 - 0.4 * sh[..., None])).astype(np.uint8)
-        for (x0, y0, x1, y1) in segs:
+        if p.get('neon'):
+            glo = np.zeros((H // 2, W // 2, 3), np.uint8)
+            for (x0, y0, x1, y1) in segs:
+                if sy(max(y0, y1)) < -60 or sy(min(y0, y1)) > H + 60: continue
+                c = _cfs(p.get('h0', 0) + y0 / 9, 200)
+                cv2.line(glo, (int(x0 / 2), int(sy(y0) / 2)), (int(x1 / 2), int(sy(y1) / 2)), c, 7, cv2.LINE_AA)
+            fr = cv2.add(fr, cv2.resize(cv2.GaussianBlur(glo, (0, 0), 7), (W, H), interpolation=cv2.INTER_LINEAR))
+            for (x0, y0, x1, y1) in segs:
+                if sy(max(y0, y1)) < -60 or sy(min(y0, y1)) > H + 60: continue
+                c = _cfs(p.get('h0', 0) + y0 / 9, 200)
+                cv2.line(fr, (int(x0), sy(y0)), (int(x1), sy(y1)), c, 9, cv2.LINE_AA); cv2.line(fr, (int(x0), sy(y0)), (int(x1), sy(y1)), (255, 255, 255), 3, cv2.LINE_AA)
+        else:
+          for (x0, y0, x1, y1) in segs:
             if sy(max(y0, y1)) < -60 or sy(min(y0, y1)) > H + 60: continue
             c = _cfs(p.get('h0', 0) + y0 / 14, 130)
             cv2.line(fr, (int(x0), sy(y0)), (int(x1), sy(y1)), tuple(int(v * 0.55) for v in c), 38, cv2.LINE_AA); cv2.line(fr, (int(x0), sy(y0) - 4), (int(x1), sy(y1) - 4), c, 30, cv2.LINE_AA)
@@ -2234,3 +2246,68 @@ def sim_orbit(name, p):
 for _n in ('sim_domino', 'sim_maze', 'sim_orbit'):
     globals()[_n] = _fx_wrap(globals()[_n])
 MECH.update({'domino': sim_domino, 'maze': sim_maze, 'orbit': sim_orbit})
+
+
+# ---------------------------------------------------------------- v2 audio: public-domain melodies, bell/marimba FM, pad, glass tinks, hall reverb
+_TUNES = {
+    'ode': [4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2, 4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 2, 0, 0],
+    'twinkle': [0, 0, 7, 7, 9, 9, 7, 5, 5, 4, 4, 2, 2, 0, 7, 7, 5, 5, 4, 4, 2, 7, 7, 5, 5, 4, 4, 2, 0, 0, 7, 7, 9, 9, 7, 5, 5, 4, 4, 2, 2, 0],
+    'macdonald': [7, 7, 7, 0, 9, 9, 7, 4, 4, 2, 2, 0, 7, 7, 7, 0, 9, 9, 7, 4, 4, 2, 2, 0],
+    'jingle': [4, 4, 4, 4, 4, 4, 4, 7, 0, 2, 4, 5, 5, 5, 5, 5, 4, 4, 4, 4, 2, 2, 4, 2, 7],
+    'canon': [12, 11, 9, 7, 5, 4, 5, 2, 12, 11, 9, 7, 5, 4, 5, 2, 4, 5, 7, 5, 4, 2, 4, 2, 0],
+    'mary': [4, 2, 0, 2, 4, 4, 4, 2, 2, 2, 4, 7, 7, 4, 2, 0, 2, 4, 4, 4, 4, 2, 2, 4, 2, 0],
+}
+_TKEYS = sorted(_TUNES)
+
+
+def _bell(f, v, dur=1.6):
+    L = int(dur * SR); t = np.arange(L, dtype=np.float32) / SR
+    idx = 2.2 * np.exp(-t * 7.0); env = np.minimum(1.0, t / 0.004) * np.exp(-t * 2.6)
+    w = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * f * 3.5 * t)) * env
+    w += 0.45 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 5.5) + 0.2 * np.sin(2 * np.pi * f * 4.01 * t) * np.exp(-t * 9.0)
+    w += 0.3 * np.sin(2 * np.pi * f * 0.5 * t) * np.exp(-t * 4.0)
+    return (w * v * 0.55).astype(np.float32)
+
+
+def _tink(v):
+    L = int(0.12 * SR); t = np.arange(L, dtype=np.float32) / SR; f = np.random.uniform(2300, 3600)
+    w = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.76 * t)) * np.exp(-t * 55.0)
+    return (w * v * 0.10).astype(np.float32)
+
+
+def _thump(v):
+    L = int(0.35 * SR); t = np.arange(L, dtype=np.float32) / SR
+    w = np.sin(2 * np.pi * (48 + 60 * np.exp(-t * 28)) * t) * np.exp(-t * 11.0)
+    return (w * v * 0.7).astype(np.float32)
+
+
+def make_audio_piano(events, dur, path, chord_at=None):
+    from scipy.signal import fftconvolve, butter, lfilter
+    n = int((dur + 2.2) * SR); buf = np.zeros(n, np.float32); rnd = np.random.default_rng(abs(hash(os.path.basename(path))) % 2 ** 31)
+    tune = _TUNES[_TKEYS[abs(hash(os.path.basename(path))) % len(_TKEYS)]]; ni = 0; base = 261.63 * (2 ** (rnd.choice([0, 0, 2, 5]) / 12.0))
+    evs = sorted(events, key=lambda e: e[0]); prev_t = -1
+    def add(i, w):
+        e = min(n, i + len(w))
+        if e > i: buf[i:e] += w[:e - i]
+    for t, f, v in evs:
+        i = int(t * SR)
+        if f < 150: add(i, _thump(min(1.0, v + 0.3))); continue
+        if t - prev_t < 0.05: add(i, _tink(v)); continue
+        prev_t = t; semi = tune[ni % len(tune)]; ni += 1; ff = base * 2 ** (semi / 12.0) * (2 if semi < 3 and ni % 8 == 0 else 1)
+        add(i, _bell(ff, min(1.0, 0.45 + v))); add(i, _tink(v))
+    # soft pad: I - vi - IV - V chords, slow, quiet
+    prog = [(0, 4, 7), (-3, 0, 4), (-7, -3, 0), (-5, -1, 2)]; bar = 2.4; t = 0.0; k = 0
+    while t < dur + 1.0:
+        for s in prog[k % 4]:
+            ff = base / 2 * 2 ** (s / 12.0); L = int((bar + 0.8) * SR); tt = np.arange(L, dtype=np.float32) / SR
+            env = np.minimum(1, tt / 0.7) * np.minimum(1, (bar + 0.8 - tt) / 0.8)
+            w = (np.sin(2 * np.pi * ff * tt) + 0.4 * np.sin(2 * np.pi * ff * 2.003 * tt)) * env * 0.045; add(int(t * SR), w.astype(np.float32))
+        t += bar; k += 1
+    if chord_at is not None:
+        for kk, s in enumerate([0, 4, 7, 12, 16]): add(int((chord_at + kk * 0.05) * SR), _bell(base * 2 ** (s / 12.0), 0.7, 2.2))
+    r = np.random.default_rng(3); m = int(1.8 * SR); ir = (r.standard_normal(m) * np.exp(-np.arange(m) / SR * 2.6)).astype(np.float32)
+    b, a = butter(2, 5500 / (SR / 2), 'low'); ir = lfilter(b, a, ir).astype(np.float32)
+    wet = fftconvolve(buf, ir)[:n]; wet /= (np.abs(wet).max() + 1e-6) / (np.abs(buf).max() + 1e-6)
+    out = buf * 0.8 + wet * 0.55; hp_b, hp_a = butter(2, 40 / (SR / 2), 'high'); out = lfilter(hp_b, hp_a, out)
+    out = np.tanh(out * 1.1) / np.tanh(1.1); out = out / (np.abs(out).max() + 1e-6) * 0.6
+    wavfile.write(path, SR, (out * 32000).astype(np.int16))
