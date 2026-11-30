@@ -1994,7 +1994,7 @@ def sim_race(name, p):
             c = _cfs(p.get('h0', 0) + y0 / 14, 130)
             cv2.line(fr, (int(x0), sy(y0)), (int(x1), sy(y1)), tuple(int(v * 0.55) for v in c), 38, cv2.LINE_AA); cv2.line(fr, (int(x0), sy(y0) - 4), (int(x1), sy(y1) - 4), c, 30, cv2.LINE_AA)
             cv2.line(fr, (int(x0), sy(y0) - 10), (int(x1), sy(y1) - 10), tuple(min(255, int(v * 0.5 + 130)) for v in c), 8, cv2.LINE_AA)
-        vis = [(px, sy(py), 13, (225, 232, 255)) for (px, py) in pegs if -30 < sy(py) < H + 30]
+        vis = [(px, sy(py), 13, (225, 232, 255)) for (px, py) in pegs if -30 < sy(py) < H + 30 and not p.get('neon')]
         fy = sy(yend)
         if -60 < fy < H + 60:
             for k in range(0, 960, 48):
@@ -2444,3 +2444,78 @@ def sim_multiply(name, p):
 
 
 MECH['multiply'] = _fx_wrap(sim_multiply)
+
+
+# ================================================================ v3: hydraulic press crushes balls into more balls
+def _press_sim(seed, cap, speed, tmax=24.0):
+    rnd = np.random.default_rng(seed); R = 440.0; n = int(tmax * FPS); r = 9.0
+    a = rnd.uniform(0, 6.283, 4); pos = np.array([[-200.0, -60.0], [100.0, 80.0], [-40.0, 200.0], [220.0, -150.0]]); vel = np.stack([np.cos(a), np.sin(a)], 1) * speed; gen_ = np.zeros(4, int)
+    out = []; crush = []; gaps = []; stages = [(0, [0], 150), (5.0, [-160, 160], 110), (9.0, [-250, 0, 250], 90), (13.0, [-300, -100, 100, 300], 85)]
+    period = 1.5; sub = 3
+    for f in range(n):
+        t = f / FPS; st = [s_ for s_ in stages if t >= s_[0]][-1]; xs = st[1]; hw = st[2]; ph = (t % period) / period
+        close = 1.0 if ph < 0.22 else max(0.0, 1 - (ph - 0.22) / 0.4) if ph < 0.62 else 0.0
+        if ph < 0.22: close = math.sin(ph / 0.22 * math.pi / 2)
+        yp = 400 - (400 - 26) * close; gaps.append((xs, yp, close, hw))
+        for _ in range(sub):
+            pos += vel / FPS / sub; d = np.hypot(pos[:, 0], pos[:, 1]); o = d + r > R
+            if o.any():
+                nrm = pos[o] / d[o][:, None]; vel[o] -= 2 * (vel[o] * nrm).sum(1)[:, None] * nrm; pos[o] = nrm * (R - r - 0.5)
+        if close > 0.97 and ph < 0.3 and (not crush or crush[-1][0] != int(t / period)):
+            kill = np.zeros(len(pos), bool)
+            for cx_ in xs: kill |= (np.abs(pos[:, 0] - cx_) < hw) & (np.abs(pos[:, 1]) < yp + 20)
+            if kill.any() and len(pos) < cap:
+                k = np.where(kill)[0]; newp = []; newv = []; newg = []
+                for i in k:
+                    for _j in range(3 if len(pos) + len(newp) < cap - 3 else 0):
+                        aa = rnd.uniform(0, 6.283); newp.append(pos[i] + rnd.normal(0, 6, 2)); newv.append([np.cos(aa) * speed, np.sin(aa) * speed]); newg.append(gen_[i] + 1)
+                keep = ~kill
+                if newp:
+                    pos = np.vstack([pos[keep]] + [np.array(newp)]); vel = np.vstack([vel[keep], np.array(newv)]); gen_ = np.concatenate([gen_[keep], np.array(newg)])
+                crush.append((int(t / period), f, len(k)))
+            elif not crush or crush[-1][0] != int(t / period): crush.append((int(t / period), f, 0))
+        out.append((pos.copy(), gen_.copy()))
+    return out, gaps, crush
+
+
+def sim_press(name, p):
+    cap = p.get('cap', 320); frames, gaps, crush = _press_sim(p['seed'], cap, p.get('speed', 520.0)); n = len(frames)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["hydraulic press", "crush", "multiplying balls", "asmr"])
+    bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy, R = 540, 1000, 440; S = 2 * R + 80
+    for (_k, f, kc) in crush: ev.append((f / FPS, 60.0, 0.9))
+    last = None
+    for f in range(n):
+        if f % 4 == 0 and f > 0: ev.append((f / FPS, note(f // 4 % 12 + 2, 261.63), 0.12))
+    conf = None; end_f = n - 1
+    for fi in range(n):
+        ps, gn = frames[fi]; xs, yp, close, hw = gaps[fi]; m = len(ps)
+        fr = bg.copy(); y0, y1, x0, x1 = cy - S // 2, cy + S // 2, cx - S // 2, cx + S // 2
+        reg = fr[y0:y1, x0:x1]; disc = np.zeros((S, S), np.uint8); cv2.circle(disc, (S // 2, S // 2), R, 255, -1, cv2.LINE_AA)
+        reg[:] = np.where(disc[..., None] > 0, (reg * 0.12).astype(np.uint8), reg); fr[y0:y1, x0:x1] = reg
+        items = [(ps[i][0] + cx, ps[i][1] + cy, 9, _cfs((gn[i] * 27 + 5) % 180, 200)) for i in range(m)]
+        draw_spheres(fr, items, shadow=0.0)
+        clip = np.zeros((H, W), np.uint8); cv2.circle(clip, (cx, cy), R + 6, 255, -1)
+        layer = fr.copy()
+        for xc in xs:
+            for sgn in (-1, 1):
+                ya = int(cy + sgn * yp); ytop = int(cy + sgn * 480)
+                xa, xb = cx + xc - hw, cx + xc + hw
+                cv2.rectangle(layer, (xa + hw // 3, min(ya, ytop)), (xb - hw // 3, max(ya, ytop)), (62, 68, 86), -1)
+                pa, pb = (ya - 34, ya) if sgn == -1 else (ya, ya + 34)
+                cv2.rectangle(layer, (xa, pa), (xb, pb), (82, 88, 104), -1, cv2.LINE_AA)
+                for k in range(xa, xb, 24): cv2.line(layer, (k, pa + 2), (k + 12, pb - 2), (60, 210, 255), 5, cv2.LINE_AA)
+                cv2.rectangle(layer, (xa, pa), (xb, pb), (190, 196, 210), 2, cv2.LINE_AA)
+        fr = np.where(clip[..., None] > 0, layer, fr)
+        rim = np.zeros((S, S, 3), np.uint8); cv2.circle(rim, (S // 2, S // 2), R, (235, 240, 255), 4, cv2.LINE_AA)
+        fr[y0:y1, x0:x1] = cv2.add(fr[y0:y1, x0:x1], cv2.add(rim, cv2.GaussianBlur(rim, (0, 0), 8)))
+        full = m >= cap - 2
+        if full and conf is None: conf = Confetti(seed=12); end_f = min(end_f, fi + int(3 * FPS))
+        if conf: conf.draw(fr)
+        its = _title_items(p, [(f"BALLS: {m}", 540, 1680, 70, (255, 255, 255)), ("MAX!" if full else p['ask'], 540, 1775, 60 if full else 40, (255, 235, 150) if full else (255, 255, 255))])
+        if full and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+        if fi >= end_f: break
+    _tail(w, ev, meta, name, None)
+
+
+MECH['press'] = _fx_wrap(sim_press)
