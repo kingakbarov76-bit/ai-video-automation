@@ -977,3 +977,142 @@ def sim_evolve(name, p):
 
 
 MECH['evolve'] = sim_evolve
+
+
+# ---------------------------------------------------------------- domino spiral (top view, no balls)
+def sim_domino(name, p):
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["dominoes", "domino chain reaction", "domino spiral", "asmr"])
+    cx, cy = 540, 1000; pts = []; th = 0.0; r0, r1, sp = 40.0, 440.0, p.get('space', 34.0); b = p.get('pitch', 56.0) / (2 * math.pi)
+    r = r1; th = 0.0
+    # walk inward along an Archimedean spiral at constant arc spacing
+    a0 = 0.0
+    while r > r0:
+        pts.append((cx + r * math.cos(a0), cy + r * math.sin(a0), a0)); ds = sp
+        dth = ds / max(r, 1.0); a0 += dth; r -= b * dth
+    n = len(pts); delay = p.get('delay', 0.055); fall = 0.22; L = 62.0; Wd = 40.0
+    bg = make_bg(*p['look']); w = Writer(f'{OUT}/{name}_s.mp4'); events = []
+    total = int((1.2 + n * delay + fall + 2.2) * FPS)
+    shadow = np.zeros((H, W), np.uint8)
+    for fi in range(total):
+        t = fi / FPS; fr = bg.copy(); sh = fr.copy()
+        order = []
+        for i, (x, y, a) in enumerate(pts):
+            tf0 = 1.2 + i * delay; k = (t - tf0) / fall
+            ang = 0.0 if k <= 0 else min(1.0, k)
+            tang = a + math.pi / 2 + (math.pi if True else 0)   # direction of travel (inwards along spiral)
+            dx, dy = math.cos(tang), math.sin(tang)
+            if not (-1 < 0): pass
+            length = 12 + (L - 12) * math.sin(ang * math.pi / 2)
+            nx, ny = -dy, dx
+            hue = (i * 180.0 / n * p.get('cyc', 2.0) + p.get('h0', 0)) % 180
+            col = hsv(hue, 190, 255 if ang < 0.05 else 255)
+            if ang >= 1.0: col = hsv(hue, 120, 200)
+            pts4 = np.array([(x + nx * Wd / 2, y + ny * Wd / 2), (x - nx * Wd / 2, y - ny * Wd / 2), (x - nx * Wd / 2 + dx * length, y - ny * Wd / 2 + dy * length), (x + nx * Wd / 2 + dx * length, y + ny * Wd / 2 + dy * length)], np.int32)
+            cv2.fillConvexPoly(sh, pts4 + np.array([6, 9], np.int32), (10, 10, 20), cv2.LINE_AA)
+            order.append((pts4, col, ang))
+        fr = cv2.addWeighted(sh, 0.55, fr, 0.45, 0)
+        for pts4, col, ang in order:
+            cv2.fillConvexPoly(fr, pts4, col, cv2.LINE_AA); cv2.polylines(fr, [pts4], True, (255, 255, 255), 2, cv2.LINE_AA)
+        fallen = sum(1 for i in range(n) if t > 1.2 + i * delay + fall)
+        items = [(p['q'], 540, 190, int(min(60, 1000 / (0.64 * len(p['q'])))), (255, 255, 255)), (p['sub'], 540, 280, 38, (255, 235, 150)), (f"{int(100 * fallen / n)}%", 540, 1640, 100, (255, 255, 255)),
+                 (p['ask'] if fallen < n else "ALL DOWN!", 540, 1760, 42 if fallen < n else 84, (255, 255, 255) if fallen < n else (255, 225, 90))]
+        if fallen >= n and p.get('next'): items.append((p['next'], 540, 1845, 34, (255, 255, 255)))
+        w.write(text_frame(fr, items))
+    for i in range(n):
+        events.append((1.2 + i * delay, note(int(i * 0.5) % 25, 220.0) , 0.35))
+    global PIANO
+    PIANO = True
+    try: finish(w, events, name, meta, chord_at=1.2 + n * delay)
+    finally: PIANO = False
+
+
+MECH['domino'] = sim_domino
+
+
+# ---------------------------------------------------------------- concentric rings (balls fall through rotating gaps)
+def _rings_sim(seed, nb, nr, tmax=34.0):
+    rnd = random.Random(seed); C = (540, 1000); R0 = 110.0; dR = 58.0; rb = 19.0; gap = math.radians(rnd.choice([52, 58, 64]))
+    radii = [R0 + dR * k for k in range(nr)]; om = [(1 if k % 2 == 0 else -1) * rnd.uniform(0.7, 1.7) for k in range(nr)]; ph = [rnd.uniform(0, 6.28) for _ in range(nr)]
+    balls = []
+    for i in range(nb):
+        a = rnd.uniform(0, 6.28); balls.append([C[0] + 30 * math.cos(a), C[1] + 30 * math.sin(a), rnd.uniform(-80, 80), rnd.uniform(-80, 80), 0, i, False])  # x,y,vx,vy,ring,id,out
+    frames = []; sub = 6; dt = 1.0 / (FPS * sub); t = 0.0; winner = None; g = 1500.0; events = []
+    for fi in range(int(tmax * FPS)):
+        for _ in range(sub):
+            for k in range(nr): ph[k] += om[k] * dt
+            for b in balls:
+                if b[6]: continue
+                b[3] += g * dt; b[0] += b[2] * dt; b[1] += b[3] * dt
+                k = b[4]; rr = radii[k]; dx, dy = b[0] - C[0], b[1] - C[1]; d = math.hypot(dx, dy) or 0.01
+                ang = (math.atan2(dy, dx) - ph[k]) % (2 * math.pi); inside_gap = min(ang, 2 * math.pi - ang) < gap / 2 + rb / rr * 0.5
+                if d > rr - rb and not inside_gap:
+                    nx, ny = dx / d, dy / d; b[0] = C[0] + nx * (rr - rb); b[1] = C[1] + ny * (rr - rb); vn = b[2] * nx + b[3] * ny
+                    if vn > 0:
+                        b[2] -= 1.7 * vn * nx; b[3] -= 1.7 * vn * ny
+                    b[2] += -ny * om[k] * rr * 0.02; b[3] += nx * om[k] * rr * 0.02
+                elif d > rr + rb * 0.2 and inside_gap:
+                    b[4] = k + 1; events.append((fi, b[5], k + 1))
+                    if b[4] >= nr:
+                        b[6] = True
+                        if winner is None: winner = (fi, b[5])
+                if b[4] < nr and b[4] > 0:   # keep above the inner ring wall
+                    kk = b[4] - 1; rin = radii[kk]
+                    if d < rin + rb * 0.9 and not ((math.atan2(dy, dx) - ph[kk]) % (2 * math.pi) < gap / 2 or (math.atan2(dy, dx) - ph[kk]) % (2 * math.pi) > 2 * math.pi - gap / 2):
+                        nx, ny = dx / d, dy / d; b[0] = C[0] + nx * (rin + rb * 0.9); b[1] = C[1] + ny * (rin + rb * 0.9); vn = b[2] * nx + b[3] * ny
+                        if vn < 0: b[2] -= 1.5 * vn * nx; b[3] -= 1.5 * vn * ny
+            # ball-ball
+            for a in range(nb):
+                for c in range(a + 1, nb):
+                    A, B = balls[a], balls[c]
+                    if A[6] or B[6]: continue
+                    dx, dy = B[0] - A[0], B[1] - A[1]; d = math.hypot(dx, dy)
+                    if 0 < d < 2 * rb:
+                        nx, ny = dx / d, dy / d; ov = (2 * rb - d) / 2; A[0] -= nx * ov; A[1] -= ny * ov; B[0] += nx * ov; B[1] += ny * ov
+                        vr = (B[2] - A[2]) * nx + (B[3] - A[3]) * ny
+                        if vr < 0: A[2] += vr * nx; A[3] += vr * ny; B[2] -= vr * nx; B[3] -= vr * ny
+        t += 1.0 / FPS
+        frames.append(([(b[0], b[1], b[4], b[6]) for b in balls], list(ph)))
+        if winner is not None and fi - winner[0] > int(2.6 * FPS): break
+    return (frames, events, winner, radii, gap) if winner else None
+
+
+def sim_rings(name, p):
+    nb, nr = p['balls'], p['rings']; seed = p['seed']
+    while True:
+        res = _rings_sim(seed, nb, nr)
+        if res and p.get('min_s', 14) * FPS <= res[2][0] <= p.get('max_s', 26) * FPS: break
+        seed += 1
+    frames, events_, winner, radii, gap = res; print('seed', seed, 'win', round(winner[0] / FPS, 1), flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["rings escape", "ball race", "which color wins"])
+    bg = make_bg(*p['look']); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; C = (540, 1000); cols = [hsv(h, 200, 255) for h in p['hues']]
+    by_f = {}
+    for (f, i, k) in events_: by_f.setdefault(f, []).append((i, k))
+    for fi, (bs, ph) in enumerate(frames):
+        fr = bg.copy()
+        for k, rr in enumerate(radii):
+            for a in range(0, 360, 3):
+                th = math.radians(a)
+                rel = (th) % (2 * math.pi)
+                if min(rel, 2 * math.pi - rel) < gap / 2: continue
+                cv2.ellipse(fr, C, (int(rr), int(rr)), 0, a + math.degrees(ph[k]) - 2, a + math.degrees(ph[k]) + 2, hsv(k * 14 + p.get('h0', 0) + a / 6, 120, 255), 14, cv2.LINE_AA)
+        for (x, y, k, out) in bs:
+            pass
+        for i, (x, y, k, out) in enumerate(bs):
+            ov = fr.copy(); cv2.circle(ov, (int(x), int(y)), 32, cols[i], -1, cv2.LINE_AA); fr = cv2.addWeighted(ov, 0.35, fr, 0.65, 0)
+            cv2.circle(fr, (int(x), int(y)), 19, cols[i], -1, cv2.LINE_AA); cv2.circle(fr, (int(x - 6), int(y - 6)), 6, (255, 255, 255), -1, cv2.LINE_AA)
+        for (i, k) in by_f.get(fi, []): ev.append((fi / FPS, note(k * 2 + i, 261.63), 0.5))
+        done = fi >= winner[0]
+        rows = [(f"{sum(1 for b in bs if b[2] > 0 and not b[3])}", 0)]
+        txt = f"{p['names'][winner[1]]} WINS!" if done else p['ask']
+        items = [(p['q'], 540, 190, int(min(60, 1000 / (0.64 * len(p['q'])))), (255, 255, 255)), (p['sub'], 540, 280, 38, (255, 235, 150)), (txt, 540, 1700, 42 if not done else 90, hsv(p['hues'][winner[1]], 160, 255) if done else (255, 255, 255))]
+        for i in range(nb):
+            items.append((f"{p['names'][i]} {min(bs[i][2], nr)}/{nr}", 190 + 350 * i if nb == 3 else 540, 1580, 28, cols[i]))
+        if done and p.get('next'): items.append((p['next'], 540, 1845, 34, (255, 255, 255)))
+        w.write(text_frame(fr, items))
+    global PIANO
+    PIANO = True
+    try: finish(w, ev, name, meta, chord_at=winner[0] / FPS)
+    finally: PIANO = False
+
+
+MECH['rings'] = sim_rings
