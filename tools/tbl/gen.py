@@ -2369,3 +2369,70 @@ def sim_laser(name, p):
 
 
 MECH['laser'] = _fx_wrap(sim_laser)
+
+
+# ================================================================ v3: multiplying balls in a circle ("will it fill?")
+SPAWN_P = 0.28
+
+
+def _mult_sim(seed, cap, speed, tmax=26.0):
+    rnd = np.random.default_rng(seed); R = 440.0; n = int(tmax * FPS); r0 = 15.0
+    pos = np.array([[0.0, -200.0]]); va = rnd.uniform(0, 6.283); vel = np.array([[np.cos(va), np.sin(va)]]) * speed
+    cool = np.zeros(1); out = []; hits = []; cnts = []; sub = 4; full_f = None
+    for f in range(n):
+        r = max(7.0, r0 - 8.0 * len(pos) / cap)
+        for _ in range(sub):
+            pos += vel / FPS / sub; cool -= 1.0 / FPS / sub
+            d = np.hypot(pos[:, 0], pos[:, 1]); o = d + r > R
+            if o.any():
+                for i in np.where(o)[0]:
+                    nrm = pos[i] / d[i]; vel[i] -= 2 * np.dot(vel[i], nrm) * nrm; pos[i] = nrm * (R - r - 0.5); hits.append((f, i, d[i]))
+                    if len(pos) < cap and cool[i] <= 0 and rnd.random() < SPAWN_P:
+                        a = rnd.uniform(0, 6.283); pos = np.vstack([pos, pos[i] - nrm * 2 * r]); vel = np.vstack([vel, [np.cos(a) * speed, np.sin(a) * speed]]); cool = np.append(cool, 0.0); cool[i] = 0.12
+            if len(pos) > 1:
+                dx = pos[:, None, :] - pos[None, :, :]; dd = np.hypot(dx[..., 0], dx[..., 1]) + np.eye(len(pos)) * 1e9; ii, jj = np.where((dd < 2 * r) & (np.arange(len(pos))[:, None] < np.arange(len(pos))[None, :]))
+                for a_, b_ in zip(ii, jj):
+                    nrm = dx[a_, b_] / dd[a_, b_]; rel = np.dot(vel[a_] - vel[b_], nrm)
+                    if rel < 0: vel[a_] -= rel * nrm; vel[b_] += rel * nrm
+                    ov = 2 * r - dd[a_, b_]; pos[a_] += nrm * ov / 2; pos[b_] -= nrm * ov / 2
+        vel *= (speed / np.maximum(np.hypot(vel[:, 0], vel[:, 1]), 1e-6))[:, None]
+        out.append(pos.copy()); cnts.append(len(pos))
+        if full_f is None and len(pos) >= cap: full_f = f
+        if full_f is not None and f > full_f + int(3.2 * FPS): break
+    return out, hits, cnts, full_f, r
+
+
+def sim_multiply(name, p):
+    cap = p.get('cap', 150); seed = p['seed']
+    frames, hits, cnts, full_f, _r = _mult_sim(seed, cap, p.get('speed', 620.0)); n = len(frames); print('frames', n, 'full', full_f, flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["multiplying balls", "ball simulation", "circle", "will it fill"])
+    bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy, R = 540, 1000, 440; S = 2 * R + 80; conf = None
+    hit_f = {}
+    for (f, i, d) in hits: hit_f.setdefault(f, []).append(i)
+    for f_, ii in hit_f.items():
+        ev.append((f_ / FPS, note(len(ev) % 9 + 2, 261.63), 0.35))
+    trails = {}
+    for fi in range(n):
+        ps = frames[fi]; m = len(ps); r = max(7.0, 15.0 - 8.0 * m / cap)
+        fr = bg.copy(); reg = fr[cy - S // 2:cy + S // 2, cx - S // 2:cx + S // 2]
+        disc = np.zeros((S, S), np.uint8); cv2.circle(disc, (S // 2, S // 2), R, 255, -1, cv2.LINE_AA); reg[:] = np.where(disc[..., None] > 0, (reg * 0.15).astype(np.uint8), reg)
+        lay = np.zeros((S, S, 3), np.uint8); items = []
+        for i in range(m):
+            hue = (i * 7 + fi * 0.5) % 180; c = _cfs(hue, 190)
+            tr = trails.setdefault(i, []); tr.append((ps[i][0] + S // 2, ps[i][1] + S // 2)); trails[i] = tr[-10:]
+            for j in range(1, len(trails[i])): cv2.line(lay, tuple(int(v) for v in trails[i][j - 1]), tuple(int(v) for v in trails[i][j]), tuple(int(cc * j / len(trails[i]) * 0.55) for cc in c), max(2, int(r * 1.2 * j / len(trails[i]))), cv2.LINE_AA)
+            items.append((ps[i][0] + cx, ps[i][1] + cy, r, c))
+        reg[:] = cv2.add(reg, cv2.GaussianBlur(lay, (0, 0), 2)); fr[cy - S // 2:cy + S // 2, cx - S // 2:cx + S // 2] = reg
+        draw_spheres(fr, items, shadow=0.0)
+        rim = np.zeros((S, S, 3), np.uint8); hotc = _cfs((fi * 2) % 180, 120); cv2.circle(rim, (S // 2, S // 2), R, hotc, 5, cv2.LINE_AA)
+        fr[cy - S // 2:cy + S // 2, cx - S // 2:cx + S // 2] = cv2.add(fr[cy - S // 2:cy + S // 2, cx - S // 2:cx + S // 2], cv2.add(rim, cv2.GaussianBlur(rim, (0, 0), 10)))
+        done = full_f is not None and fi >= full_f
+        if done and conf is None: conf = Confetti(seed=12)
+        if conf: conf.draw(fr)
+        its = _title_items(p, [(f"BALLS: {m}", 540, 1680, 70, (255, 255, 255)), ("FULL!" if done else p['ask'], 540, 1775, 60 if done else 40, (255, 235, 150) if done else (255, 255, 255))])
+        if done and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+    _tail(w, ev, meta, name, (full_f or n - 1) / FPS)
+
+
+MECH['multiply'] = _fx_wrap(sim_multiply)
