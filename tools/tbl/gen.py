@@ -2304,7 +2304,7 @@ def make_audio_piano(events, dur, path, chord_at=None):
             w = (np.sin(2 * np.pi * ff * tt) + 0.4 * np.sin(2 * np.pi * ff * 2.003 * tt)) * env * 0.07; add(int(t * SR), w.astype(np.float32))
         t += bar; k += 1
     if chord_at is not None:
-        for kk, s in enumerate([0, 4, 7, 12, 16]): add(int((chord_at + kk * 0.05) * SR), _bell(base * 2 ** (s / 12.0), 0.7, 2.2))
+        for kk, s in enumerate([0, 4, 7, 12, 16]): add(int((chord_at + kk * 0.12) * SR), _bell(base * 2 ** (s / 12.0), 0.28, 2.6))
     r = np.random.default_rng(3); m = int(1.8 * SR); ir = (r.standard_normal(m) * np.exp(-np.arange(m) / SR * 2.6)).astype(np.float32)
     b, a = butter(2, 5500 / (SR / 2), 'low'); ir = lfilter(b, a, ir).astype(np.float32)
     wet = fftconvolve(buf, ir)[:n]; wet /= (np.abs(wet).max() + 1e-6) / (np.abs(buf).max() + 1e-6)
