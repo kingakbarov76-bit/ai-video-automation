@@ -2262,9 +2262,9 @@ _TKEYS = sorted(_TUNES)
 
 def _bell(f, v, dur=1.6):
     L = int(dur * SR); t = np.arange(L, dtype=np.float32) / SR
-    idx = 2.2 * np.exp(-t * 7.0); env = np.minimum(1.0, t / 0.004) * np.exp(-t * 2.6)
+    idx = 0.55 * np.exp(-t * 6.0); env = np.minimum(1.0, t / 0.012) * np.exp(-t * 2.2)
     w = np.sin(2 * np.pi * f * t + idx * np.sin(2 * np.pi * f * 3.5 * t)) * env
-    w += 0.45 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 5.5) + 0.2 * np.sin(2 * np.pi * f * 4.01 * t) * np.exp(-t * 9.0)
+    w += 0.22 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 6.5)
     w += 0.3 * np.sin(2 * np.pi * f * 0.5 * t) * np.exp(-t * 4.0)
     return (w * v * 0.55).astype(np.float32)
 
@@ -2291,23 +2291,23 @@ def make_audio_piano(events, dur, path, chord_at=None):
         if e > i: buf[i:e] += w[:e - i]
     for t, f, v in evs:
         i = int(t * SR)
-        if f < 150: add(i, _thump(min(1.0, v + 0.3))); continue
-        if t - prev_t < 0.05: add(i, _tink(v)); continue
+        if f < 150: add(i, _thump(0.5 * min(1.0, v + 0.3))); continue
+        if t - prev_t < 0.3: continue
         prev_t = t; semi = tune[ni % len(tune)]; ni += 1; ff = base * 2 ** (semi / 12.0) * (2 if semi < 3 and ni % 8 == 0 else 1)
-        add(i, _bell(ff, min(1.0, 0.45 + v))); add(i, _tink(v))
+        add(i, _bell(ff, min(0.8, 0.4 + 0.4 * v)))
     # soft pad: I - vi - IV - V chords, slow, quiet
     prog = [(0, 4, 7), (-3, 0, 4), (-7, -3, 0), (-5, -1, 2)]; bar = 2.4; t = 0.0; k = 0
     while t < dur + 1.0:
         for s in prog[k % 4]:
             ff = base / 2 * 2 ** (s / 12.0); L = int((bar + 0.8) * SR); tt = np.arange(L, dtype=np.float32) / SR
             env = np.minimum(1, tt / 0.7) * np.minimum(1, (bar + 0.8 - tt) / 0.8)
-            w = (np.sin(2 * np.pi * ff * tt) + 0.4 * np.sin(2 * np.pi * ff * 2.003 * tt)) * env * 0.045; add(int(t * SR), w.astype(np.float32))
+            w = (np.sin(2 * np.pi * ff * tt) + 0.4 * np.sin(2 * np.pi * ff * 2.003 * tt)) * env * 0.07; add(int(t * SR), w.astype(np.float32))
         t += bar; k += 1
     if chord_at is not None:
         for kk, s in enumerate([0, 4, 7, 12, 16]): add(int((chord_at + kk * 0.05) * SR), _bell(base * 2 ** (s / 12.0), 0.7, 2.2))
     r = np.random.default_rng(3); m = int(1.8 * SR); ir = (r.standard_normal(m) * np.exp(-np.arange(m) / SR * 2.6)).astype(np.float32)
     b, a = butter(2, 5500 / (SR / 2), 'low'); ir = lfilter(b, a, ir).astype(np.float32)
     wet = fftconvolve(buf, ir)[:n]; wet /= (np.abs(wet).max() + 1e-6) / (np.abs(buf).max() + 1e-6)
-    out = buf * 0.8 + wet * 0.55; hp_b, hp_a = butter(2, 40 / (SR / 2), 'high'); out = lfilter(hp_b, hp_a, out)
+    out = buf * 0.75 + wet * 0.8; hp_b, hp_a = butter(2, 40 / (SR / 2), 'high'); out = lfilter(hp_b, hp_a, out); lp_b, lp_a = butter(3, 3200 / (SR / 2), 'low'); out = lfilter(lp_b, lp_a, out)
     out = np.tanh(out * 1.1) / np.tanh(1.1); out = out / (np.abs(out).max() + 1e-6) * 0.6
     wavfile.write(path, SR, (out * 32000).astype(np.int16))
