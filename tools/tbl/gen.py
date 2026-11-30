@@ -562,6 +562,8 @@ def sim_face(name, p):
         elif mood == 'win': cv2.ellipse(fr, (int(x), my - 6), (int(r * 0.4), int(r * 0.3)), 0, 0, 180, (40, 20, 30), -1, cv2.LINE_AA)
         else: cv2.ellipse(fr, (int(x), my - 4), (int(r * 0.28), int(r * 0.16)), 0, 0, 180, (40, 20, 30), 3, cv2.LINE_AA)
 
+    keep = {}
+
     def emit(fr_i, items, fr, zoom=1.0, fix=(540, 1010), shake=0, dup=1):
         nonlocal tf
         if zoom != 1.0:
@@ -569,6 +571,8 @@ def sim_face(name, p):
         if shake:
             M = np.float32([[1, 0, rnd.uniform(-shake, shake)], [0, 1, rnd.uniform(-shake, shake)]]); fr = cv2.warpAffine(fr, M, (W, H), borderValue=BG)
         img = text_frame(polish(fr), items)
+        if 'first' not in keep: keep['first'] = img
+        keep['last'] = img
         for _ in range(dup):
             w.write(img)
         tf += dup - 1
@@ -597,6 +601,7 @@ def sim_face(name, p):
             cv2.circle(canvas, (int(x), int(y)), 5, hsv(hue, 150, 255), -1, cv2.LINE_AA)
             items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), (subs, 540, 345, 46, (255, 220, 120) if k else (170, 170, 200)),
                      (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
+            if k >= 1 and i > 12: items.append(("Will he make it? Comment YES or NO", 540, 1815, 42, (255, 255, 255)))
             emit(tf, items, fr, zoom=zf, fix=(x, y), dup=dup); tf += 1
         if end == 'dead':
             x, y, phi = frames[-1]; fails += 1; events += [(tf / FPS, 70.0, 1.2), (tf / FPS, 140.0, 0.9), (tf / FPS + 0.05, 110.0, 0.6)]
@@ -627,7 +632,9 @@ def sim_face(name, p):
                 items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), ("ESCAPED!", 540, 1010 if j < 4 else 760, 130, (90, 255, 160)),
                          (f"after {k + 1} attempts", 540, 1620, 64, (255, 255, 255)), ("Pip tries again tomorrow. Follow!", 540, 1715, 44, (255, 220, 120))]
                 emit(tf, items, fr); tf += 1
-    finish(w, events, name, meta, chord_at=(tf - 60) / FPS)
+    for j in range(1, 10):   # loop: fade back into the first frame
+        a_ = j / 10.0; w.write(cv2.addWeighted(keep['last'], 1 - a_, keep['first'], a_, 0)); tf += 1
+    finish(w, events, name, meta, chord_at=(tf - 70) / FPS)
 
 
 # ---------------------------------------------------------------- squeeze (shrinking box, pastel)
