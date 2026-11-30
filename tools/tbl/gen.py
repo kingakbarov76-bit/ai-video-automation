@@ -2311,3 +2311,61 @@ def make_audio_piano(events, dur, path, chord_at=None):
     out = buf * 0.75 + wet * 0.8; hp_b, hp_a = butter(2, 40 / (SR / 2), 'high'); out = lfilter(hp_b, hp_a, out); lp_b, lp_a = butter(3, 3200 / (SR / 2), 'low'); out = lfilter(lp_b, lp_a, out)
     out = np.tanh(out * 1.1) / np.tanh(1.1); out = out / (np.abs(out).max() + 1e-6) * 0.6
     wavfile.write(path, SR, (out * 32000).astype(np.int16))
+
+
+# ================================================================ v3 mechanics: laser fan (light rays inside a circle)
+def _laser_sim(seed, nb, dur, speed):
+    rnd = np.random.default_rng(seed); R = 440.0; r = 12.0; n = int(dur * FPS)
+    ang = rnd.uniform(0, 6.283, nb); rad = rnd.uniform(0, 250, nb); pos = np.stack([rad * np.cos(ang), rad * np.sin(ang)], 1)
+    va = rnd.uniform(0, 6.283, nb); vel = np.stack([np.cos(va), np.sin(va)], 1) * speed * (0.85 + 0.3 * rnd.random(nb))[:, None]
+    out = []; hits = []; sub = 4
+    for f in range(n):
+        for _ in range(sub):
+            pos += vel / FPS / sub
+            for i in range(nb):
+                d = np.hypot(*pos[i])
+                if d + r > R:
+                    nrm = pos[i] / d; vel[i] -= 2 * np.dot(vel[i], nrm) * nrm; pos[i] = nrm * (R - r - 0.5); hits.append((f, i))
+        out.append(pos.copy())
+    return out, hits
+
+
+def sim_laser(name, p):
+    nb = len(p['hues']); dur = p.get('dur', 22.0); frames, hits = _laser_sim(p['seed'], nb, dur, p.get('speed', 560.0)); n = len(frames)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["laser", "rays", "geometry", "hypnotic", "which color wins"])
+    cols = [_cfs(h, p.get('sat', 200)) for h in p['hues']]; bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []
+    cx, cy, R = 540, 990, 440; S = 2 * R + 60; acc = [np.zeros((S, S, 3), np.uint8) for _ in range(nb)]; hist = [[] for _ in range(nb)]; hit_f = {}
+    for (f, i) in hits: hit_f.setdefault(f, []).append(i)
+    ox, oy = cx - S // 2, cy - S // 2; win_f = n - int(2.6 * FPS); winner = None; conf = None; K = p.get('rays', 26)
+    for fi in range(n):
+        for i in hit_f.get(fi, []): ev.append((fi / FPS, note(i * 2 + 3 + fi % 3, 261.63), 0.4))
+        tmp = np.zeros((S, S, 3), np.uint8)
+        for i in range(nb):
+            x, y = frames[fi][i]; px, py = int(x + S // 2), int(y + S // 2)
+            if fi % 2 == 0: hist[i].append((px, py))
+            hist[i] = hist[i][-K:]
+            lay = np.zeros((S, S, 3), np.uint8)
+            for (hx, hy) in hist[i]: cv2.line(lay, (px, py), (hx, hy), tuple(int(c * 0.30) for c in cols[i]), 1, cv2.LINE_AA)
+            acc[i] = cv2.add((acc[i] * 0.90).astype(np.uint8), lay)
+        if fi == win_f:
+            cnt = [int((a.max(2) > 40).sum()) for a in acc]; winner = int(np.argmax(cnt))
+        fr = bg.copy(); disc = np.zeros((S, S), np.uint8); cv2.circle(disc, (S // 2, S // 2), R, 255, -1, cv2.LINE_AA)
+        comp = np.zeros((S, S, 3), np.uint8)
+        for i in range(nb): comp = cv2.add(comp, acc[i])
+        
+        reg = fr[oy:oy + S, ox:ox + S].astype(np.int16); base = (reg * 0.10).astype(np.int16)
+        m = (disc[..., None] > 0)
+        reg = np.where(m, np.clip(base + comp.astype(np.int16), 0, 255), reg); fr[oy:oy + S, ox:ox + S] = reg.astype(np.uint8)
+        rim = np.zeros((S, S, 3), np.uint8); cv2.circle(rim, (S // 2, S // 2), R, (235, 240, 255), 4, cv2.LINE_AA)
+        fr[oy:oy + S, ox:ox + S] = cv2.add(fr[oy:oy + S, ox:ox + S], rim); fr[oy:oy + S, ox:ox + S] = cv2.add(fr[oy:oy + S, ox:ox + S], cv2.GaussianBlur(rim, (0, 0), 9))
+        draw_spheres(fr, [(frames[fi][i][0] + cx, frames[fi][i][1] + cy, 14, cols[i]) for i in range(nb)], shadow=0.0)
+        done = winner is not None
+        if done and conf is None: conf = Confetti(seed=12)
+        if conf: conf.draw(fr)
+        its = _title_items(p, [(f"{p['names'][winner]} FILLED THE MOST!" if done else p['ask'], 540, 1700, 62 if done else 40, cols[winner] if done else (255, 255, 255))])
+        if done and p.get('next'): its.append((p['next'], 540, 1790, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+    _tail(w, ev, meta, name, win_f / FPS)
+
+
+MECH['laser'] = _fx_wrap(sim_laser)
