@@ -76,7 +76,42 @@ def note(i, base=261.63):
     return base * 2 ** ((SCALE[i % 5] + 12 * (i // 5)) / 12)
 
 
+PIANO = False
+ODE = [4,4,5,7,7,5,4,2,0,0,2,4,4,2,2, 4,4,5,7,7,5,4,2,0,0,2,4,2,0,0, 2,2,4,0,2,4,5,4,0,2,4,5,4,2,0,2,-5]
+
+
+def _piano(f, v):
+    L = int(1.6 * SR); tt = np.arange(L) / SR; w = np.zeros(L)
+    for h, (a, dk) in enumerate([(1, 2.2), (.55, 3.2), (.35, 4.5), (.22, 6.0), (.12, 8.0), (.07, 10.0)], 1):
+        w += a * np.sin(2 * np.pi * f * h * (1 + 0.0004 * h * h) * tt) * np.exp(-tt * dk)
+    w *= np.minimum(1.0, tt / 0.004)
+    return (w * v).astype(np.float32)
+
+
 def make_audio(events, dur, path, chord_at=None):
+    if PIANO: return make_audio_piano(events, dur, path, chord_at)
+    return make_audio_sine(events, dur, path, chord_at)
+
+
+def make_audio_piano(events, dur, path, chord_at=None):
+    from scipy.signal import fftconvolve
+    buf = np.zeros(int((dur + 1.2) * SR), dtype=np.float32)
+    ev = list(events)
+    if chord_at is not None:
+        for k, f in enumerate([261.63, 329.63, 392.0, 523.25]): ev.append((chord_at + k * 0.04, f, 0.5))
+    for t, f, v in ev:
+        i = int(t * SR); w = _piano(f, v) if f >= 150 else None
+        if w is None:
+            L = int(0.5 * SR); tt = np.arange(L) / SR; w = (np.sin(2 * np.pi * f * tt) * np.exp(-tt * 12) * v).astype(np.float32)
+        e = min(len(buf), i + len(w))
+        if e > i: buf[i:e] += w[:e - i]
+    rng = np.random.default_rng(1); n = int(0.7 * SR); ir = (rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 6)).astype(np.float32)
+    wet = fftconvolve(buf, ir)[:len(buf)]; wet /= (np.abs(wet).max() + 1e-6) / (np.abs(buf).max() + 1e-6)
+    out = np.tanh((buf * 0.9 + wet * 0.35) * 1.1)
+    wavfile.write(path, SR, (out * 32000).astype(np.int16))
+
+
+def make_audio_sine(events, dur, path, chord_at=None):
     buf = np.zeros(int((dur + 0.8) * SR), dtype=np.float32)
     L = int(0.45 * SR)
     tt = np.arange(L) / SR
@@ -562,7 +597,7 @@ def sim_face(name, p):
         elif mood == 'win': cv2.ellipse(fr, (int(x), my - 6), (int(r * 0.4), int(r * 0.3)), 0, 0, 180, (40, 20, 30), -1, cv2.LINE_AA)
         else: cv2.ellipse(fr, (int(x), my - 4), (int(r * 0.28), int(r * 0.16)), 0, 0, 180, (40, 20, 30), 3, cv2.LINE_AA)
 
-    keep = {}
+    keep = {}; mel = [0]; sparks = []
 
     def emit(fr_i, items, fr, zoom=1.0, fix=(540, 1010), shake=0, dup=1):
         nonlocal tf
@@ -587,7 +622,11 @@ def sim_face(name, p):
             d = np.array([x - C[0], y - C[1]]); dist = math.hypot(*d); th = math.atan2(d[1], d[0]); rel = (th - phi) % (2 * math.pi)
             near_spike = min(min(abs(rel - (s + e) / 2 * 1.0) for s, e in [(math.radians(a), math.radians(b)) for a, b in spikes]), 9) < math.radians(40) and dist > R - 160
             if i in hit_f:
-                bn += 1; events.append((t, note(min(bn * 2, 14), 330), 0.55)); events.append((t, 90.0, 0.5))
+                bn += 1
+                if not p.get('melody'):
+                    events.append((t, note(min(bn * 2, 14), 330), 0.55))
+                events.append((t, 90.0, 0.35))
+                sparks.extend([[x, y, rnd.uniform(-420, 420), rnd.uniform(-420, 420), 1.0] for _ in range(14)])
             if last and i >= nfr - 70 and i % 4 == 0: events.append((t, 330 + (i - (nfr - 70)) * 14, 0.2))
             zf = 1.0; dup = 1
             if last and i >= nfr - 45:
@@ -598,10 +637,14 @@ def sim_face(name, p):
             if end == 'escape' and dist > R: mood = 'win'
             else: mood = 'scared' if near_spike else 'smile'
             face(fr, x, y, mood, (vd[0] / vl, vd[1] / vl), hue)
+            for q_ in sparks:
+                q_[0] += q_[2] / FPS; q_[1] += q_[3] / FPS; q_[4] -= 0.045
+                if q_[4] > 0: cv2.circle(fr, (int(q_[0]), int(q_[1])), 3, (255, 255, 255), -1, cv2.LINE_AA)
+            sparks[:] = [q_ for q_ in sparks if q_[4] > 0]
             cv2.circle(canvas, (int(x), int(y)), 5, hsv(hue, 150, 255), -1, cv2.LINE_AA)
             items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), (subs, 540, 345, 46, (255, 220, 120) if k else (170, 170, 200)),
                      (f"ATTEMPT {k + 1}", 540, 1620, 96, hsv(hue, 190, 255)), (f"fails: {fails}", 540, 1715, 44, (255, 110, 120))]
-            if k >= 1 and i > 12: items.append(("Will he make it? Comment YES or NO", 540, 1815, 42, (255, 255, 255)))
+            if k >= 1 and i > 12: items.append((p.get("ask", "Will he make it? Comment YES or NO"), 540, 1815, 42, (255, 255, 255)))
             emit(tf, items, fr, zoom=zf, fix=(x, y), dup=dup); tf += 1
         if end == 'dead':
             x, y, phi = frames[-1]; fails += 1; events += [(tf / FPS, 70.0, 1.2), (tf / FPS, 140.0, 0.9), (tf / FPS + 0.05, 110.0, 0.6)]
@@ -634,7 +677,13 @@ def sim_face(name, p):
                 emit(tf, items, fr); tf += 1
     for j in range(1, 10):   # loop: fade back into the first frame
         a_ = j / 10.0; w.write(cv2.addWeighted(keep['last'], 1 - a_, keep['first'], a_, 0)); tf += 1
-    finish(w, events, name, meta, chord_at=(tf - 70) / FPS)
+    if p.get('melody'):      # steady rhythm: the whole tune is heard, so people can recognise it
+        for k_ in range(max(0, (tf - 80) // 11)):
+            events.append((k_ * 11 / FPS, 261.63 * 2 ** (ODE[k_ % len(ODE)] / 12), 0.75))
+    global PIANO
+    PIANO = bool(p.get('melody'))
+    try: finish(w, events, name, meta, chord_at=(tf - 70) / FPS)
+    finally: PIANO = False
 
 
 # ---------------------------------------------------------------- squeeze (shrinking box, pastel)
