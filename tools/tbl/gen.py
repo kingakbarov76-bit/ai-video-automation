@@ -129,6 +129,20 @@ def make_audio_sine(events, dur, path, chord_at=None):
     wavfile.write(path, SR, (buf * 32000).astype(np.int16))
 
 
+
+def make_bg(c1, c2, pat=None):
+    """vivid gradient background (RGB) with optional pattern: rays / dots / grid / stripes"""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = np.clip(np.hypot(xx - 540, yy - 960) / 1250.0, 0, 1)[..., None]
+    bg = np.array(c1, np.float32) * (1 - d) + np.array(c2, np.float32) * d
+    if pat == 'rays': m = (np.sin(np.arctan2(yy - 960, xx - 540) * 12) > 0)
+    elif pat == 'dots': m = (((xx % 90) - 45) ** 2 + ((yy % 90) - 45) ** 2) < 14 ** 2
+    elif pat == 'grid': m = ((xx % 120) < 4) | ((yy % 120) < 4)
+    elif pat == 'stripes': m = (((xx + yy) % 160) < 60)
+    else: m = None
+    if m is not None: bg = bg * (1 + 0.16 * m[..., None])
+    return np.clip(bg, 0, 255).astype(np.uint8)
+
 def finish(w, events, name, meta, chord_at=None):
     w.close()
     dur = w.n / FPS
@@ -598,6 +612,7 @@ def sim_face(name, p):
         else: cv2.ellipse(fr, (int(x), my - 4), (int(r * 0.28), int(r * 0.16)), 0, 0, 180, (40, 20, 30), 3, cv2.LINE_AA)
 
     keep = {}; mel = [0]; sparks = []
+    look_bg = make_bg(*p['look']) if p.get('look') else None
 
     def emit(fr_i, items, fr, zoom=1.0, fix=(540, 1010), shake=0, dup=1):
         nonlocal tf
@@ -605,7 +620,10 @@ def sim_face(name, p):
             M = np.float32([[zoom, 0, fix[0] - zoom * fix[0]], [0, zoom, fix[1] - zoom * fix[1]]]); fr = cv2.warpAffine(fr, M, (W, H), borderValue=BG)
         if shake:
             M = np.float32([[1, 0, rnd.uniform(-shake, shake)], [0, 1, rnd.uniform(-shake, shake)]]); fr = cv2.warpAffine(fr, M, (W, H), borderValue=BG)
-        img = text_frame(polish(fr), items)
+        fr = polish(fr)
+        if look_bg is not None:
+            fr = np.where((fr.max(axis=2) < 30)[..., None], look_bg, fr)
+        img = text_frame(fr, items)
         if 'first' not in keep: keep['first'] = img
         keep['last'] = img
         for _ in range(dup):
