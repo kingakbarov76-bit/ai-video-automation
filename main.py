@@ -521,7 +521,7 @@ def do_sim(force=False):
         if a is None: continue
         try: other += yt.upload_stats(a())[1] or 0
         except Exception: pass
-    if (n24 or 0) + other >= 6: log(f"SKIP[3]: {(n24 or 0) + other} uploads in last 24h across all channels (YouTube quota allows ~6)"); return
+    if (n24 or 0) + other >= 11: log(f"SKIP[3]: {(n24 or 0) + other} uploads in last 24h across all channels (safety cap; vidIQ uploads do not use our own API quota)"); return
     if simchan.upload_next(yt, access, log, st):
         try: open(guard, "w").write(str(time.time()))
         except OSError: pass
@@ -586,7 +586,7 @@ def _inbox_channel(inbox, st, ch, force):
     elif inbox.ch_enabled(2):
         try: other = yt.upload_stats(_yt2())[1] or 0
         except Exception: other = 0
-    if (n24 or 0) + other >= 6: log(f"SKIP[{ch}]: {(n24 or 0) + other} uploads in last 24h across both channels (YouTube quota allows ~6)"); return
+    if (n24 or 0) + other >= 6: log(f"SKIP[{ch}]: {(n24 or 0) + other} uploads in last 24h across both channels (safety cap; vidIQ uploads do not use our own API quota)"); return
     if inbox.upload_next(yt, access, log, ch=ch, access1=(_yt() if ch == 2 else None)):
         try: open(guard, "w").write(str(time.time()))
         except OSError: pass
