@@ -49,6 +49,18 @@ def _put_store(path, data, msg):
     if old.status_code == 200: body["sha"] = old.json()["sha"]
     r = requests.put(_contents(path), headers=music._gh(), json=body, timeout=180)
     if r.status_code not in (200, 201): raise RuntimeError(f"store put {path}: HTTP {r.status_code} {r.text[:150]}")
+REFS = "refs-store"      # reference videos from other creators (analysis only, NEVER uploaded); separate branch, not wiped by cleanup
+def _put_ref(path, data, msg):
+    g = f"{music.GH}/repos/{music.REPO}/git"
+    if requests.get(f"{g}/ref/heads/{REFS}", headers=music._gh(), timeout=30).status_code != 200:
+        main = requests.get(f"{g}/ref/heads/main", headers=music._gh(), timeout=30).json()["object"]["sha"]
+        requests.post(f"{g}/refs", headers=music._gh(), json={"ref": f"refs/heads/{REFS}", "sha": main}, timeout=30)
+    body = {"message": msg, "branch": REFS, "content": base64.b64encode(data).decode()}
+    old = requests.get(_contents(path), headers=music._gh(), params={"ref": REFS}, timeout=30)
+    if old.status_code == 200: body["sha"] = old.json()["sha"]
+    r = requests.put(_contents(path), headers=music._gh(), json=body, timeout=180)
+    if r.status_code not in (200, 201): raise RuntimeError(f"ref put {path}: HTTP {r.status_code} {r.text[:150]}")
+
 def cleanup(log=print):
     """Queue empty and not done for 20 h: delete the store branch (frees old video blobs); it is recreated on the next video."""
     st = _state()
@@ -279,6 +291,9 @@ def _handle(m, log):
         base_h = {1: 7, 2: 22, 3: 9}[c]
         hs = sorted({(base_h + i * 24 // n) % 24 for i in range(n)})
         st[CH[c]["sk"]] = hs; _save_state(st); _say(chat, f"🔢 {CH[c]['name']}: kuniga {n} ta. Soatlar (Toshkent): {_hs(hs)}. Dreamy Earth"); return
+    if cmd == "/ref":
+        st["refmode"] = not st.get("refmode"); _save_state(st)
+        _say(chat, "📎 Namuna rejimi YOQILDI: endi yuborgan videolar faqat tahlil uchun saqlanadi, YouTube'ga chiqmaydi. O'chirish: /ref" if st["refmode"] else "▶️ Namuna rejimi O'CHIRILDI: videolar yana YouTube navbatiga tushadi."); return
     if cmd in ("/status", "/start", "/holat"):
         tg = int(st.get("target", 0)); tg = tg if (tg == 0 or tg in chs) else 0
         lines = [f"📊 Navbatdagi videolar: {len(pending())} ta (har bir kanal hammasini o'zi boshidan oladi)"]
@@ -315,6 +330,19 @@ def _handle(m, log):
         if cmd == "/skip" and aw:
             aw.pop(0); st["awaiting"] = aw; _save_state(st); _say(chat, "Yaxshi, bu video uchun joyni o'zim aniqlayman."); return
         _say(chat, "Video yuboring (izohga joy nomi). /status - navbat."); return
+    capl = (m.get("caption") or "").strip().lower()
+    if st.get("refmode") or capl.startswith("ref") or capl.startswith("#ref"):
+        try:
+            g = _api("getFile", file_id=v["file_id"]); fp = (g.get("result") or {}).get("file_path")
+            if not fp: _say(chat, "Namuna videoni olib bo'lmadi (20 MB dan katta bo'lishi mumkin)."); return
+            data = requests.get(f"{TG}/file/bot{_tok()}/{fp}", timeout=120).content
+            rb = f"{int(time.time())}_{v.get('file_unique_id', 'x')}"
+            _put_ref(f"refs/{rb}.mp4", data, f"ref video {rb}")
+            _put_ref(f"refs/{rb}.json", json.dumps({"caption": (m.get("caption") or "")[:300], "dur": v.get("duration", 0), "added": time.time()}).encode(), f"ref meta {rb}")
+            _say(chat, f"📎 Namuna saqlandi ({len(data) // 1024} KB). YouTube'ga chiqmaydi.")
+        except Exception as e:
+            log("REF save failed:", str(e)[:150]); _say(chat, "Namunani saqlab bo'lmadi: " + str(e)[:80])
+        return
     if v.get("file_size", 0) > MAX_BYTES:
         _say(chat, "Video 20 MB dan katta, Telegram bot uni ololmaydi. Kichikroq (siqilgan) yuboring."); return
     dur, w, h, sz = int(v.get("duration", 0) or 0), int(v.get("width", 0) or 0), int(v.get("height", 0) or 0), int(v.get("file_size", 0) or 0)
