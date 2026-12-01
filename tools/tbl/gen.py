@@ -2584,3 +2584,73 @@ def sim_merge(name, p):
 
 
 MECH['merge'] = _fx_wrap(sim_merge)
+
+
+# ---- tubes: color-sort puzzle solved automatically
+def _tubes_solve(seed, ncol=5, cap=4, empty=2):
+    import collections
+    rng = np.random.RandomState(seed)
+    while True:
+        pool = [c for c in range(ncol) for _ in range(cap)]; rng.shuffle(pool)
+        st = tuple(tuple(pool[i * cap:(i + 1) * cap]) for i in range(ncol)) + tuple(() for _ in range(empty))
+        # BFS for shortest solution
+        goal = lambda s: all(len(t) == 0 or (len(t) == cap and len(set(t)) == 1) for t in s)
+        q = collections.deque([(st, [])]); seen = {st}; sol = None
+        while q and len(seen) < 300000:
+            s, mv = q.popleft()
+            if goal(s): sol = mv; break
+            for i in range(len(s)):
+                if not s[i]: continue
+                top = s[i][-1]; k = 1
+                while k < len(s[i]) and s[i][-1 - k] == top: k += 1
+                for j in range(len(s)):
+                    if i == j or len(s[j]) >= cap or (s[j] and s[j][-1] != top): continue
+                    if not s[j] and k == len(s[i]): continue
+                    n = min(k, cap - len(s[j]))
+                    ns = list(s); ns[i] = s[i][:-n]; ns[j] = s[j] + (top,) * n; ns = tuple(ns)
+                    if ns not in seen: seen.add(ns); q.append((ns, mv + [(i, j, n)]))
+        if sol and 14 <= len(sol) <= 26: return st, sol
+
+
+def sim_tubes(name, p):
+    st0, sol = _tubes_solve(p['seed'], p.get('ncol', 5), 4, 2); cap = 4
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["color sort", "water sort", "puzzle", "asmr"])
+    bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []
+    nt = len(st0); TW, TH = 100, 520; gap = 28; x0 = 540 - (nt * TW + (nt - 1) * gap) // 2; ty = 900
+    xs = [x0 + i * (TW + gap) + TW // 2 for i in range(nt)]; BH = TH // cap
+    hues = p.get('hues', [170, 10, 60, 100, 130, 30, 80])
+    def col(c): return _cfs(hues[c], 200)
+    state = [list(t) for t in st0]; MV = 24; hold = 20; frames_state = []
+    def draw_tube(fr, i, content, lift=0):
+        xa = xs[i] - TW // 2; yb = ty + TH - lift
+        for k, c in enumerate(content):
+            y1 = yb - k * BH; cv2.rectangle(fr, (xa + 6, y1 - BH + 3), (xa + TW - 6, y1 - 3), col(c), -1, cv2.LINE_AA)
+        cv2.rectangle(fr, (xa, yb - TH), (xa + TW, yb), (235, 240, 255), 3, cv2.LINE_AA)
+    def base(extra=None):
+        fr = bg.copy(); lay = np.zeros_like(fr)
+        for i in range(nt): draw_tube(lay, i, state[i])
+        return lay
+    total = len(sol); n_done = 0
+    for _ in range(hold): w.write(text_frame(cv2.add(bg, base()), _title_items(p, [("MOVES: 0", 540, 1680, 70, (255, 255, 255)), (p['ask'], 540, 1775, 40, (255, 255, 255))])))
+    for mi, (i, j, n) in enumerate(sol):
+        c = state[i][-1]; src_top = (xs[i], ty + TH - len(state[i]) * BH); dst_top = (xs[j], ty + TH - (len(state[j]) + n) * BH)
+        for f in range(MV):
+            u = f / (MV - 1); lay = np.zeros_like(bg)
+            tmp = [list(t) for t in state]; tmp[i] = tmp[i][:-n]
+            for k in range(nt): draw_tube(lay, k, tmp[k])
+            ax, ay = src_top[0] + (dst_top[0] - src_top[0]) * u, src_top[1] + (dst_top[1] - src_top[1]) * u - 260 * np.sin(np.pi * u)
+            for q in range(n): cv2.rectangle(lay, (int(ax - TW // 2 + 6), int(ay + q * BH - BH + 3)), (int(ax + TW // 2 - 6), int(ay + q * BH - 3)), col(c), -1, cv2.LINE_AA)
+            fr = cv2.add(bg, lay); fr = cv2.add(fr, cv2.GaussianBlur(lay, (0, 0), 6) // 2)
+            w.write(text_frame(fr, _title_items(p, [(f"MOVES: {mi + 1}", 540, 1680, 70, (255, 255, 255)), (p['ask'], 540, 1775, 40, (255, 255, 255))])))
+        state[i] = state[i][:-n]; state[j] = state[j] + [c] * n
+        ev.append(((20 + (mi + 1) * MV) / FPS, note(mi % 12 + 2, 261.63), 0.25))
+    conf = Confetti(seed=12)
+    for f in range(int(3 * FPS)):
+        lay = base(); fr = cv2.add(bg, lay); fr = cv2.add(fr, cv2.GaussianBlur(lay, (0, 0), 6) // 2); conf.draw(fr)
+        its = _title_items(p, [("SORTED!", 540, 1680, 80, (255, 235, 150)), (f"{total} moves", 540, 1775, 50, (255, 255, 255))])
+        if p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+    _tail(w, ev, meta, name, None)
+
+
+MECH['tubes'] = _fx_wrap(sim_tubes)
