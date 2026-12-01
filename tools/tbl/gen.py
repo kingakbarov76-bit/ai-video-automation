@@ -3433,12 +3433,14 @@ def sim_press(name, p):
     et = np.array(evs)
     for q_ in range(0, len(et), 3): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 3)), 261.63), 0.28))
     ZF = 60
+    tc_ = 0.32 * T
+    while tc_ < len(frames) / FPS: ev.append((tc_, 62.0, 0.45)); ev.append((tc_, 124.0, 0.25)); tc_ += T
 
     def render(fi, zoom=1.0, fin=False):
         ps, gp, g, nb = frames[min(fi, len(frames) - 1)]
         fr = bg.copy()
         cv2.circle(fr, C, int(R), (0, 0, 0), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (245, 245, 250), 4, cv2.LINE_AA)
-        [cv2.circle(fr, (int(C[0] + x), int(C[1] + y)), int(r), _cfs(hues[gg], 235, 255), -1, cv2.LINE_AA) for (x, y), gg in zip(ps, gp)]
+        [(cv2.circle(fr, (int(C[0] + x), int(C[1] + y)), int(r), _cfs(hues[gg], 235, 255), -1, cv2.LINE_AA), cv2.circle(fr, (int(C[0] + x - r * 0.3), int(C[1] + y - r * 0.32)), max(2, int(r * 0.32)), _cfs(hues[gg], 90, 255), -1, cv2.LINE_AA)) for (x, y), gg in zip(ps, gp)]
         GR, GL, GD = (150, 155, 166), (190, 195, 205), (95, 99, 110)
         for sg in (-1, 1):
             xo = int(C[0] + sg * (g + th))                      # outer face of the plate
