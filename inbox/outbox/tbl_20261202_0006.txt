@@ -1,5 +1,0 @@
-🌍 Tiny Bounce Lab: xato yo'q — 00:00 dagi video (Hamburger, https://youtube.com/shorts/QPgeHla4Ye0) chiqdi, 18:00 dagisi (Heart) ham chiqqan.
-Ko'rish/layk (23:42 holati): Heart ~5,7 soatda 1 169/8, Donut ~3,3 soatda 774/9; eski formatlar: marmar poygasi ~11,6 soatda 1 359/6, Egg Merge ~4,8 soatda 1 048/3 (~16,7 soatda 1 489/5); yangilarida avg_pct ma'lumoti yo'q (-1).
-Shakl-formatda hozircha 2 barobar ustunlik ko'rinmayapti (hali erta, videolar yoshi har xil), shuning uchun navbatga tegmadim va yangi video qilmadim.
-Trend: eskilarining ko'pi 1,3–2,2 ming atrofida, Pendulum Wave ertalabki 43 dan 1 363 ga chiqdi, Pick A Color 5 ko'rishda qolgan; navbatda 33 ta video.
-Eslatma: stats3 sahifasini ochish so'rovim ruxsat javobsiz qolib o'tmadi, lekin Render logida 23:42 dagi yangi statistika bor edi, shundan foydalandim.
