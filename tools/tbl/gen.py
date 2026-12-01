@@ -2654,3 +2654,56 @@ def sim_tubes(name, p):
 
 
 MECH['tubes'] = _fx_wrap(sim_tubes)
+
+
+# ---- spiral: balls race along a spiral track to the center
+def _spiral_sim(seed, nb, turns=4.0, R0=430.0, rin=40.0, tmax=24.0):
+    rng = np.random.RandomState(seed)
+    # arc length parametrisation
+    th = np.linspace(0, turns * 2 * np.pi, 4000); r = R0 - (R0 - rin) * th / th[-1]
+    ds = np.hypot(np.diff(r * np.cos(th)), np.diff(r * np.sin(th))); S = np.concatenate([[0], np.cumsum(ds)]); L = S[-1]
+    s = np.zeros(nb); v = np.full(nb, 300.0); tgt = np.full(nb, 300.0); done = [None] * nb; frames = []; laps = []
+    prev_turn = np.zeros(nb, int); dt = 1 / FPS
+    for f in range(int(tmax * FPS)):
+        for i in range(nb):
+            if done[i] is not None: continue
+            if f % 20 == 0: tgt[i] = rng.uniform(170, 470)     # speed bursts and slow-downs
+            v[i] += (tgt[i] - v[i]) * 0.08; s[i] += v[i] * dt
+            tn = int(np.interp(s[i], S, th) / (2 * np.pi))
+            if tn > prev_turn[i]: laps.append((f, i, tn)); prev_turn[i] = tn
+            if s[i] >= L: s[i] = L; done[i] = f
+        thv = np.interp(s, S, th); rv = R0 - (R0 - rin) * thv / th[-1]
+        frames.append((rv * np.cos(thv), rv * np.sin(thv), s / L))
+        if all(d is not None for d in done): break
+    if any(d is None for d in done): return _spiral_sim(seed + 1, nb, turns, R0, rin, tmax)
+    win = int(np.argmin(done)); return frames, laps, win, done, (th, R0, rin)
+
+
+def sim_spiral(name, p):
+    nb = len(p['names']); frames, laps, win, done, (TH, R0, RIN) = _spiral_sim(p['seed'], nb); n = len(frames)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["spiral race", "ball race", "which color wins", "asmr"])
+    bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy = 540, 960
+    for (f, i, tn) in laps: ev.append((f / FPS, note((tn * 2 + i) % 12 + 2, 261.63), 0.2))
+    ev.append((done[win] / FPS, 60.0, 0.9))
+    cols = [_cfs(p['hues'][i], 200) for i in range(nb)]
+    tr = np.zeros((H, W, 3), np.uint8); r = R0 - (R0 - RIN) * TH / TH[-1]
+    pts = np.stack([cx + r * np.cos(TH), cy + r * np.sin(TH)], 1).astype(np.int32)
+    cv2.polylines(tr, [pts.reshape(-1, 1, 2)], False, (200, 120, 255), 12, cv2.LINE_AA)
+    glow = cv2.GaussianBlur(tr, (0, 0), 14); trk = cv2.add(tr // 2, glow)
+    conf = None; end_f = n - 1; fin_f = done[win]
+    for fi in range(n):
+        xs, ys, prog = frames[fi]; fr = cv2.add(bg, trk)
+        items = [(cx + xs[i], cy + ys[i], 22, cols[i]) for i in range(nb)]
+        draw_spheres(fr, items, shadow=0.0)
+        lead = int(np.argmax(prog)); fin = fi >= fin_f
+        if fin and conf is None: conf = Confetti(seed=12); end_f = min(n - 1, fi + int(3 * FPS))
+        if conf: conf.draw(fr)
+        txt = f"{p['names'][win]} WINS!" if fin else f"1st: {p['names'][lead]}"
+        its = _title_items(p, [(txt, 540, 1700, 70, cols[win] if fin else (255, 255, 255)), (p['ask'], 540, 1790, 40, (255, 255, 255))])
+        if fin and p.get('next'): its.append((p['next'], 540, 1850, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+        if fi >= end_f: break
+    _tail(w, ev, meta, name, None)
+
+
+MECH['spiral'] = _fx_wrap(sim_spiral)
