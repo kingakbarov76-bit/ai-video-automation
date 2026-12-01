@@ -3014,3 +3014,97 @@ def sim_mobj(name, p):
 
 
 MECH['mobj'] = _fx_wrap(sim_mobj)
+
+
+# ---------------------------------------------------------------- boss: one giant ball vs 100 tiny balls (instant action from frame 0)
+def _boss_sim(seed, nt=100, hp0=70, pk=0.45, pd=0.30, R=430.0, tmax=13.0):
+    rnd = np.random.default_rng(seed); sub = 3; dt = 1.0 / (FPS * sub)
+    ang = rnd.uniform(0, 6.283, nt); rad = R * 0.85 * np.sqrt(rnd.uniform(0, 1, nt)); tp = np.stack([rad * np.cos(ang), rad * np.sin(ang)], 1)
+    va = rnd.uniform(0, 6.283, nt); tv = np.stack([np.cos(va), np.sin(va)], 1) * 380.0; alive = np.ones(nt, bool)
+    bp = np.array([-250.0, 200.0]); ba = rnd.uniform(0, 6.283); bv = np.array([math.cos(ba), math.sin(ba)]) * 520.0; hp = hp0
+    frames = []; hits = []; t = 0.0; rt = 12.0; cool = np.zeros(nt)
+    while True:
+        evs = []
+        for _ in range(sub):
+            rb = 40 + 70.0 * max(hp, 0) / hp0
+            idx = np.where(alive)[0]
+            if len(idx):  # boss gently homes on the nearest tiny ball
+                d = tp[idx] - bp; j = idx[np.argmin((d ** 2).sum(1))]; want = tp[j] - bp; wl = math.hypot(*want) or 1
+                a0 = math.atan2(bv[1], bv[0]); a1 = math.atan2(want[1], want[0]); da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+                a0 += max(-1.3 * dt, min(1.3 * dt, da)); bv = np.array([math.cos(a0), math.sin(a0)]) * 520.0
+            bp = bp + bv * dt
+            dl = math.hypot(*bp)
+            if dl > R - rb: n_ = bp / dl; bp = n_ * (R - rb); bv = bv - 2 * (bv @ n_) * n_
+            tp[idx] += tv[idx] * dt
+            dd = np.hypot(tp[:, 0], tp[:, 1])
+            out = alive & (dd > R - 12)
+            for i in np.where(out)[0]:
+                n_ = tp[i] / dd[i]; tp[i] = n_ * (R - 12); tv[i] = tv[i] - 2 * (tv[i] @ n_) * n_
+            cool = np.maximum(cool - dt, 0)
+            dist = np.hypot(tp[:, 0] - bp[0], tp[:, 1] - bp[1])
+            for i in np.where(alive & (dist < rb + 12) & (cool <= 0))[0]:
+                evs.append((float(tp[i, 0]), float(tp[i, 1])))
+                if rnd.uniform() < pd: hp -= 1
+                if rnd.uniform() < pk: alive[i] = False
+                else:
+                    n_ = (tp[i] - bp) / (dist[i] or 1); tv[i] = n_ * 380.0; tp[i] = bp + n_ * (rb + 14); cool[i] = 0.25
+            t += dt
+            if hp <= 0 or not alive.any(): break
+        frames.append((bp.copy(), 40 + 70.0 * max(hp, 0) / hp0, max(hp, 0), tp[alive].copy(), evs, t))
+        if hp <= 0 or not alive.any() or t > tmax: break
+    boss_wins = (hp > 0 and not alive.any()) or (hp > 0 and alive.sum() * 1.0 / nt < hp * 1.0 / hp0 and t > tmax)
+    return frames, boss_wins, int(alive.sum()), max(hp, 0)
+
+
+def sim_boss(name, p):
+    nt = p.get('nt', 100); hp0 = p.get('hp', 70); seed = p['seed']
+    while True:
+        frames, bw, left, hpl = _boss_sim(seed, nt, hp0)
+        secs = len(frames) / FPS
+        close = (left <= 10 if not bw else hpl <= 10)
+        if 9.0 <= secs <= 14.0 and close and (p.get('winner') in (None, 'boss' if bw else 'balls')): break
+        seed += 1
+        if seed - p['seed'] > 4000: break
+    print('seed', seed, 'secs', secs, 'boss_wins', bw, 'left', left, 'hp', hpl, flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["boss ball", "ball battle", "100 balls", "who wins"])
+    bg = make_bg2('black', grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); C = (540, 1010); R = 430.0; ev = []; sparks = []; rnd = random.Random(4); first = None; last = None
+    kk = 0
+    for fi, (bp, br, hp, tp, evs, t) in enumerate(frames):
+        fr = bg.copy(); lay = np.zeros((H, W, 3), np.uint8)
+        cv2.circle(fr, C, int(R), (0, 0, 0), -1, cv2.LINE_AA)
+        cv2.circle(lay, C, int(R + 6), _cfs((fi * 2) % 180, 140), 6, cv2.LINE_AA)
+        fr = cv2.add(fr, cv2.add(lay, cv2.GaussianBlur(lay, (0, 0), 10)))
+        items = []
+        for k_, (x, y) in enumerate(tp): items.append((C[0] + x, C[1] + y, 12, _cfs((k_ * 11 + fi) % 180, 190)))
+        items.append((C[0] + bp[0], C[1] + bp[1], br, (235, 50, 60)))
+        draw_spheres(fr, items, shadow=0.0)
+        bx, by = int(C[0] + bp[0]), int(C[1] + bp[1]); e = br * 0.34
+        for s_ in (-1, 1):
+            cv2.circle(fr, (int(bx + s_ * e), int(by - br * 0.1)), int(br * 0.2), (255, 255, 255), -1, cv2.LINE_AA)
+            cv2.circle(fr, (int(bx + s_ * e), int(by - br * 0.06)), int(br * 0.09), (20, 10, 20), -1, cv2.LINE_AA)
+            cv2.line(fr, (int(bx + s_ * e * 1.7), int(by - br * 0.42 + s_ * 0)), (int(bx + s_ * e * 0.35), int(by - br * 0.27)), (30, 10, 20), max(3, int(br * 0.07)), cv2.LINE_AA)
+        for (x, y) in evs:
+            sparks.extend([[C[0] + x, C[1] + y, rnd.uniform(-380, 380), rnd.uniform(-380, 380), 1.0] for _ in range(6)])
+            ev.append((t, note(kk % 10 + 2, 261.63), 0.22)); kk += 1
+        for q_ in sparks:
+            q_[0] += q_[2] / FPS; q_[1] += q_[3] / FPS; q_[4] -= 0.07
+            if q_[4] > 0: cv2.circle(fr, (int(q_[0]), int(q_[1])), 4, (255, 255, 255), -1, cv2.LINE_AA)
+        sparks = [q_ for q_ in sparks if q_[4] > 0]
+        frac = hp / float(hp0); bx0, bx1, by0 = 140, 940, 345
+        cv2.rectangle(fr, (bx0, by0 - 16), (bx1, by0 + 16), (40, 44, 70), -1, cv2.LINE_AA)
+        cv2.rectangle(fr, (bx0, by0 - 16), (int(bx0 + (bx1 - bx0) * frac), by0 + 16), (235, 50, 60), -1, cv2.LINE_AA)
+        cv2.rectangle(fr, (bx0, by0 - 16), (bx1, by0 + 16), (230, 235, 255), 2, cv2.LINE_AA)
+        its = [("ONE BOSS vs 100 BALLS", 540, 220, 70, (255, 255, 255)), ("Who wins? Stay to the end!", 540, 285, 40, (255, 220, 120)),
+               (f"BOSS HP: {hp}", 540, 1620, 80, (255, 110, 120)), (f"BALLS LEFT: {len(tp)}", 540, 1725, 56, (255, 255, 255)), ("Comment: BOSS or BALLS?", 540, 1815, 40, (255, 255, 255))]
+        img = text_frame(fr, its); first = img if first is None else first; last = img; w.write(img)
+    msg = "THE BOSS WINS!" if bw else "THE BALLS WIN!"
+    for j in range(45):
+        fr = np.array(last).copy(); fr = (fr * (0.55 if j > 3 else 1.0)).astype(np.uint8)
+        w.write(text_frame(fr, [(msg, 540, 960, 120 if bw else 130, (90, 255, 160) if not bw else (255, 90, 100)), ("Follow for the next battle!", 540, 1110, 48, (255, 220, 120))]))
+    for j in range(1, 10): w.write(cv2.addWeighted(last, 1 - j / 10.0, first, j / 10.0, 0))
+    tot = len(frames) + 45 + 9
+    ev += [(len(frames) / FPS + q * 0.05, 400 + q * 70, 0.5) for q in range(8)]
+    _tail(w, ev, meta, name, (len(frames) + 2) / FPS)
+
+
+MECH['boss'] = sim_boss
