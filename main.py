@@ -484,14 +484,14 @@ def do_brand(only=None, banner=True):
         except Exception as e: log(f"brand[{ch}] failed:", str(e)[:200])
     return "; ".join(out)
 INBOX_SLOTS_T = [7, 19]   # Tashkent hours = 11 AM, 4 PM, 9 PM US Eastern (3 per day, US audience prime times)
-def inbox_slot_age(now=None, slots=None):
+def inbox_slot_age(now=None, slots=None, window=90):
     """Minutes since the start of the current upload slot (window 90 min), else None."""
     now = now or (datetime.datetime.utcnow() + datetime.timedelta(hours=5)); best = None
     for h in (slots or INBOX_SLOTS_T):
         st = now.replace(hour=h, minute=0, second=0, microsecond=0)
         if st > now: st -= datetime.timedelta(days=1)
         age = (now - st).total_seconds() / 60
-        if age < 90 and (best is None or age < best): best = age
+        if age < window and (best is None or age < best): best = age
     return best
 def _yt2():
     return yt.access_token(env("GOOGLE_CLIENT_ID"), env("GOOGLE_CLIENT_SECRET"), os.environ["YT_REFRESH_TOKEN_2"].strip())
@@ -506,7 +506,7 @@ def do_sim(force=False):
     try: slots = [int(x) for x in (st.get(C["sk"]) or [])] or None
     except Exception: slots = None
     slots = slots or C["slots"]
-    age = inbox_slot_age(slots=slots)
+    age = inbox_slot_age(slots=slots, window=235)   # pings come every ~4h, so a slot stays open for 235 min
     if force: age = 0.0
     if age is None: log(f"SKIP[3]: not an upload slot (slots Tashkent {slots})"); return
     guard = "/tmp/last_upload_ts3"
