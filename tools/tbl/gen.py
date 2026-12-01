@@ -2754,10 +2754,12 @@ def _shape_field(kind, R, S):
     sdf = cv2.GaussianBlur(ins - out, (0, 0), 2.5); gy, gx = np.gradient(sdf); return m, sdf, gx, gy, pts
 
 
-def _mshape_sim(seed, kind, cap, speed, tmax=24.0, R=440, S=960, tail=2.6):
+def _mshape_sim(seed, kind, cap, speed, tmax=24.0, R=440, S=960, tail=2.6, n0=1):
     rnd = np.random.default_rng(seed); m, sdf, gx, gy, pts = _shape_field(kind, R, S); n = int(tmax * FPS); r0 = 15.0
     cx0 = S // 2; ys, xs = np.where(sdf > 60); k = rnd.integers(len(xs)); pos = np.array([[xs[k] - cx0, ys[k] - cx0]], float)
-    va = rnd.uniform(0, 6.283); vel = np.array([[np.cos(va), np.sin(va)]]) * speed; cool = np.zeros(1); out = []; hits = []; full_f = None; sub = 4
+    if n0 > 1:
+        kk = rnd.integers(len(xs), size=n0); pos = np.stack([xs[kk] - cx0, ys[kk] - cx0], 1).astype(float)
+    va = rnd.uniform(0, 6.283, len(pos)); vel = np.stack([np.cos(va), np.sin(va)], 1) * speed; cool = np.zeros(len(pos)); out = []; hits = []; full_f = None; sub = 4
     def samp(a, p):
         ix = np.clip((p[:, 0] + cx0).astype(int), 0, S - 1); iy = np.clip((p[:, 1] + cx0).astype(int), 0, S - 1); return a[iy, ix]
     for f in range(n):
@@ -2955,7 +2957,7 @@ MECH['soft'] = sim_soft
 # ---------------------------------------------------------------- mobj: multiplying balls inside an OBJECT (emoji), then a mosaic wave reveals the picture
 def sim_mobj(name, p):
     cap = p.get('cap', 260); kind = 'emo:' + p['emoji']; R, S = 440, 960
-    frames, hits, full_f, (mask, sdf, pts) = _mshape_sim(p['seed'], kind, cap, p.get('speed', 520.0), R=R, S=S, tail=3.4); n = len(frames); print('frames', n, 'full', full_f, 'secs', n / FPS, flush=True)
+    frames, hits, full_f, (mask, sdf, pts) = _mshape_sim(p['seed'], kind, cap, p.get('speed', 520.0), R=R, S=S, tail=3.4, n0=p.get('n0', 1)); n = len(frames); print('frames', n, 'full', full_f, 'secs', n / FPS, flush=True)
     rgb, al = _EMO[kind]; meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["multiplying balls", "mosaic", "ball simulation", "wait for the end", p['label'].lower()])
     bg = make_bg2(p.get('pal', 'black'), grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy = 540, 960; conf = None; y0, x0 = cy - S // 2, cx - S // 2; hit_f = {}
     for (f, i, d) in hits: hit_f.setdefault(f, []).append(i)
@@ -2985,11 +2987,16 @@ def sim_mobj(name, p):
         draw_spheres(fr, items, shadow=0.0)
         rim = np.zeros((S, S, 3), np.uint8); cv2.polylines(rim, [pts.reshape(-1, 1, 2)], True, _cfs((fi * 2) % 180, 120), 5, cv2.LINE_AA)
         fr[y0:y0 + S, x0:x0 + S] = cv2.add(fr[y0:y0 + S, x0:x0 + S], cv2.add(rim, cv2.GaussianBlur(rim, (0, 0), 10)))
+        if p.get('bar'):
+            frac = min(1.0, m / cap); bx0, bx1, by = 140, 940, 345
+            cv2.rectangle(fr, (bx0, by - 16), (bx1, by + 16), (40, 44, 70), -1, cv2.LINE_AA)
+            cv2.rectangle(fr, (bx0, by - 16), (int(bx0 + (bx1 - bx0) * frac), by + 16), _cfs(int(20 + 90 * frac), 200), -1, cv2.LINE_AA)
+            cv2.rectangle(fr, (bx0, by - 16), (bx1, by + 16), (230, 235, 255), 2, cv2.LINE_AA)
         done = q >= 1.0
         if q > 0.6 and conf is None: conf = Confetti(seed=12)
         if conf: conf.draw(fr)
         top = p['q']; its = [(top, 540, 170, int(min(56, 1000 / (0.64 * len(top)))), (255, 255, 255)), (("Wait for the mosaic wave!" if fi >= 16 or not p.get('teaser') else "Can they fill it?") if not done else p['reveal'], 540, 262, 40 if not done else 52, (255, 235, 150))]
-        its += [(f"BALLS: {m}", 540, 1680, 70, (255, 255, 255)), (p['ask'] if not done else "Comment what is next!", 540, 1775, 40, (255, 255, 255))]
+        its += [((f"FILLED {int(100 * min(1.0, m / cap))}%" if p.get('bar') else f"BALLS: {m}"), 540, 1680, 70, (255, 255, 255)), (p['ask'] if not done else "Comment what is next!", 540, 1775, 40, (255, 255, 255))]
         if done and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
         w.write(text_frame(fr, its))
     _tail(w, ev, meta, name, (full_f or n - 1) / FPS)
