@@ -3362,3 +3362,92 @@ def sim_crusher2(name, p):
 
 
 MECH['crusher2'] = sim_crusher2
+
+
+# ---------------------------------------------------------------- press: two C-jaws close in the middle; ONLY crushed balls duplicate
+def sim_press(name, p):
+    from scipy.spatial import cKDTree
+    r = p.get('r', 8.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2600); spd = p.get('spd', 330.0)
+    hues = p.get('hues', [18, 105, 140, 60, 0, 125, 95, 150]); T = p.get('T', 1.3); Gmax, Gmin, Gc = 175.0, 8.0, 34.0; PH = 150.0; th = 34.0; FL = 70.0; cd = 0.9; wave = p.get('wave', 3.0); k = p.get('k', 2)
+    pos = rng.uniform(-170, 170, (5, 2)); va = rng.uniform(0, 6.283, 5); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(5); grp = np.zeros(5, int)
+    sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []
+
+    def gap(tt): return Gmin + (Gmax - Gmin) * (0.5 + 0.5 * math.cos(2 * math.pi * tt / T))
+    def segs_g(g):
+        s = []
+        for sg in (-1, 1):
+            xc = sg * (g + th / 2)
+            s.append((np.array([xc, -PH]), np.array([xc, PH])))
+            s.append((np.array([xc, -PH]), np.array([xc - sg * FL, -PH])))
+            s.append((np.array([xc, PH]), np.array([xc - sg * FL, PH])))
+        return s
+
+    def step():
+        nonlocal pos, vel, cool, grp, t
+        pos = pos + vel * dt; t += dt; cool = np.maximum(cool - dt, 0); g = gap(t)
+        d = np.hypot(pos[:, 0], pos[:, 1]); o = d > R - r
+        if o.any():
+            nn = pos[o] / d[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 2.0 * np.maximum(vn, 0) * nn
+        for (a, b) in segs_g(g):
+            ab = b - a; tt = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1); cp = a[None, :] + tt[:, None] * ab[None, :]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th / 2
+            if hit.any():
+                nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th / 2 + 1)
+                ra = rng.uniform(-0.8, 0.8, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1)
+                vel[hit] = nr * spd
+        if g < Gc:      # jaws closed: every ball caught inside is crushed once and duplicates
+            ins = np.where((np.abs(pos[:, 0]) < g + th / 2 + r) & (np.abs(pos[:, 1]) < PH) & (cool <= 0))[0]
+            room = cap - len(pos)
+            if len(ins) and room > 0:
+                ins = ins[:max(1, room // k)]; cool[ins] = cd
+                src = np.repeat(ins, k); a2 = rng.uniform(0, 6.283, len(src)); nv = np.stack([np.cos(a2), np.sin(a2)], 1) * spd
+                ng = np.where(rng.uniform(size=len(src)) < 0.88, grp[src], int(t / wave) % len(hues))
+                np_ = pos[src] + np.stack([rng.uniform(-3, 3, len(src)), np.sign(rng.uniform(-1, 1, len(src))) * (PH + r + 6) * 0 + rng.uniform(-3, 3, len(src))], 1)
+                pos[ins, 1] = np.sign(pos[ins, 1] + 1e-3) * (PH + r + th / 2 + 4)      # crushed ball is squirted out of the open end
+                vel[ins] = np.stack([rng.uniform(-0.5, 0.5, len(ins)), np.sign(pos[ins, 1])], 1) * spd
+                pos = np.vstack([pos, np_]); vel = np.vstack([vel, nv]); cool = np.concatenate([cool, np.full(len(src), cd)]); grp = np.concatenate([grp, ng])
+                evs.extend([t] * len(ins))
+        pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+        if len(pr):
+            i, j = pr[:, 0], pr[:, 1]; dv = pos[i] - pos[j]; dl = np.maximum(np.hypot(dv[:, 0], dv[:, 1]), 1e-6); nn = dv / dl[:, None]; ov = (2 * r - dl)[:, None] * 0.5
+            np.add.at(pos, i, nn * ov); np.add.at(pos, j, -nn * ov)
+            rv = ((vel[i] - vel[j]) * nn).sum(1, keepdims=True); imp = np.minimum(rv, 0)
+            np.add.at(vel, i, -imp * nn); np.add.at(vel, j, imp * nn)
+        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= (spd / np.maximum(sp, 1.0))[:, None] ** 0.08
+
+    full_at = None
+    while t < tmax:
+        for _ in range(sub): step()
+        frames.append((pos.copy(), grp.copy(), gap(t), len(pos)))
+        if len(pos) >= cap and full_at is None: full_at = len(frames)
+        if full_at is not None and len(frames) - full_at > 30: break
+    print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["hydraulic press", "ball crusher", "duplication", "satisfying", "oddly satisfying"])
+    bg = make_bg2('black', grain=1.0); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
+    et = np.array(evs)
+    for q_ in range(0, len(et), 3): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 3)), 261.63), 0.28))
+    ZF = 60
+
+    def render(fi, zoom=1.0, fin=False):
+        ps, gp, g, nb = frames[min(fi, len(frames) - 1)]
+        fr = bg.copy(); cv2.line(fr, (0, C[1]), (W, C[1]), (110, 114, 128), 10, cv2.LINE_AA)
+        cv2.circle(fr, C, int(R), (5, 5, 10), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (235, 235, 245), 3, cv2.LINE_AA)
+        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 215, 255)) for (x, y), gg in zip(ps, gp)], shadow=0.0)
+        for (a, b) in segs_g(g):
+            pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
+            cv2.line(fr, pa, pb, (110, 114, 128), int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, (175, 180, 192), 4, cv2.LINE_AA)
+        if zoom != 1.0:
+            M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
+        its = [(p.get('title', "ONLY CRUSHED BALLS MULTIPLY"), 540, 230, 64, (255, 255, 255)), (p.get('sub', "How many at the end?"), 540, 300, 40, (255, 220, 120)),
+               (f"BALLS: {nb}", 540, 1620, 96, (255, 255, 255)), ("Guess the final number!", 540, 1725, 42, (255, 255, 255))]
+        if fin: its = [(f"{nb} BALLS!", 540, 1620, 110, (90, 255, 160)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
+        return text_frame(fr, its)
+    for fi in range(len(frames)):
+        img = render(fi); first = img if first is None else first; w.write(img)
+    for j in range(ZF): w.write(render(len(frames) - 1, zoom=1.0 + 1.6 * (j / float(ZF)) ** 1.5, fin=True))
+    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, zoom=2.6, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
+    tl = len(frames) / FPS
+    ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
+    _tail(w, ev, meta, name, tl)
+
+
+MECH['press'] = sim_press
