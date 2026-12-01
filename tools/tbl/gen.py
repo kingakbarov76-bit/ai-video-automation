@@ -3237,7 +3237,7 @@ def sim_crusher(name, p):
         if full_at is not None and len(frames) - full_at > 45: break
     print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball crusher", "multiplying balls", "every hit splits", "thousands of balls"])
-    bg = make_bg2('black', grain=1.0); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None; last = None
+    bg = np.zeros((H, W, 3), np.uint8); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None; last = None
     et = np.array(evs); 
     for q_ in range(0, len(et), 3):
         ev.append((float(et[q_]), note(min(14, 2 + int(len(et[:q_]) ** 0.5 / 4)), 261.63), 0.3))
@@ -3321,7 +3321,7 @@ def sim_crusher2(name, p):
         if full_at is not None and len(frames) - full_at > 40: break
     nf = len(pos); print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', nf, flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball crusher", "multiplying balls", "every hit splits", "thousands of balls", "satisfying"])
-    bg = make_bg2('black', grain=1.0); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None; last = None
+    bg = np.zeros((H, W, 3), np.uint8); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None; last = None
     et = np.array(evs)
     for q_ in range(0, len(et), 4): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 3)), 261.63), 0.28))
     ZF = 60
@@ -3368,7 +3368,7 @@ MECH['crusher2'] = sim_crusher2
 def sim_press(name, p):
     from scipy.spatial import cKDTree
     r = p.get('r', 15.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1100); spd = p.get('spd', 300.0)
-    hues = p.get('hues', [335, 200, 55, 280, 8, 145, 320, 215]); T = p.get('T', 1.3); Gmax, Gmin, Gc = 175.0, 8.0, 34.0; PH = 190.0; th = 30.0; FL = 70.0; cd = 0.9; wave = p.get('wave', 3.6); k = p.get('k', 2)
+    hues = p.get('hues', [335, 200, 55, 280, 8, 145, 320, 215]); T = p.get('T', 1.6); Gmax, Gmin, Gc = 250.0, 8.0, 40.0; PH = 155.0; th = 43.0; FL = 125.0; cd = 0.9; wave = p.get('wave', 3.6); k = p.get('k', 2)
     pos = rng.uniform(-170, 170, (5, 2)); va = rng.uniform(0, 6.283, 5); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(5); grp = np.zeros(5, int)
     sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []
 
@@ -3422,22 +3422,35 @@ def sim_press(name, p):
         if full_at is not None and len(frames) - full_at > 30: break
     print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["hydraulic press", "ball crusher", "duplication", "satisfying", "oddly satisfying"])
-    bg = make_bg2('black', grain=1.0); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
+    bg = np.zeros((H, W, 3), np.uint8); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
     et = np.array(evs)
     for q_ in range(0, len(et), 3): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 3)), 261.63), 0.28))
     ZF = 60
 
     def render(fi, zoom=1.0, fin=False):
         ps, gp, g, nb = frames[min(fi, len(frames) - 1)]
-        fr = bg.copy(); cv2.line(fr, (0, C[1]), (W, C[1]), (120, 124, 138), 14, cv2.LINE_AA)
-        cv2.circle(fr, C, int(R), (5, 5, 10), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (235, 235, 245), 3, cv2.LINE_AA)
+        fr = bg.copy()
+        cv2.circle(fr, C, int(R), (0, 0, 0), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (245, 245, 250), 4, cv2.LINE_AA)
         [cv2.circle(fr, (int(C[0] + x), int(C[1] + y)), int(r), _cfs(hues[gg], 235, 255), -1, cv2.LINE_AA) for (x, y), gg in zip(ps, gp)]
-        for (a, b) in segs_g(g):
-            pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
-            cv2.line(fr, pa, pb, (110, 114, 128), int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, (175, 180, 192), 4, cv2.LINE_AA)
+        GR, GL, GD = (150, 155, 166), (190, 195, 205), (95, 99, 110)
+        for sg in (-1, 1):
+            xo = int(C[0] + sg * (g + th))                      # outer face of the plate
+            xe = 6 if sg < 0 else W - 6                          # pole runs to the screen edge, ends in a knob
+            cv2.rectangle(fr, (min(xo, xe), C[1] - 9), (max(xo, xe), C[1] + 9), GR, -1); cv2.rectangle(fr, (min(xo, xe), C[1] - 9), (max(xo, xe), C[1] - 4), GL, -1)
+            cv2.rectangle(fr, (xe - 9, C[1] - 24), (xe + 9, C[1] + 24), GR, -1, cv2.LINE_AA)
+            for fy in (-1, 1):                                   # flanges toward the centre
+                x0 = int(C[0] + sg * (g + th)); x1 = int(C[0] + sg * (g + th - FL)) if False else int(C[0] + sg * (g - FL + th))
+                y0 = int(C[1] + fy * PH - 20); y1 = int(C[1] + fy * PH + 20)
+                cv2.rectangle(fr, (min(x0, x1), y0), (max(x0, x1), y1), GR, -1, cv2.LINE_AA); cv2.rectangle(fr, (min(x0, x1), y0), (max(x0, x1), y0 + 6), GL, -1)
+            xa, xb = int(C[0] + sg * g), xo
+            cv2.rectangle(fr, (min(xa, xb), int(C[1] - PH - 20)), (max(xa, xb), int(C[1] + PH + 20)), GR, -1, cv2.LINE_AA)
+            cv2.rectangle(fr, (min(xa, xb), int(C[1] - PH - 20)), (max(xa, xb), int(C[1] - PH - 14)), GL, -1)
+            xs = int(C[0] + sg * (g - 2)); cv2.line(fr, (xs, int(C[1] - PH + 6)), (xs, int(C[1] + PH - 6)), (255, 190, 90), 4, cv2.LINE_AA)
+            xr = int(C[0] + sg * (g + th * 0.55))
+            for ry in (-PH + 24, 0, PH - 24): cv2.circle(fr, (xr, int(C[1] + ry)), 4, GD, -1, cv2.LINE_AA)
         if zoom != 1.0:
             M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
-        its = [(p.get('title', "ONLY CRUSHED BALLS MULTIPLY"), 540, 250, 56, (255, 255, 255)), (f"BALLS: {nb}", 540, 1650, 90, (255, 255, 255))]
+        its = []
         if fin: its = [(f"{nb} BALLS!", 540, 1620, 110, (90, 255, 160)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
         return text_frame(fr, its)
     for fi in range(len(frames)):
