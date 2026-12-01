@@ -3367,8 +3367,8 @@ MECH['crusher2'] = sim_crusher2
 # ---------------------------------------------------------------- press: two C-jaws close in the middle; ONLY crushed balls duplicate
 def sim_press(name, p):
     from scipy.spatial import cKDTree
-    r = p.get('r', 8.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2600); spd = p.get('spd', 330.0)
-    hues = p.get('hues', [18, 105, 140, 60, 0, 125, 95, 150]); T = p.get('T', 1.3); Gmax, Gmin, Gc = 175.0, 8.0, 34.0; PH = 150.0; th = 34.0; FL = 70.0; cd = 0.9; wave = p.get('wave', 3.0); k = p.get('k', 2)
+    r = p.get('r', 15.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1100); spd = p.get('spd', 300.0)
+    hues = p.get('hues', [335, 200, 55, 280, 8, 145, 320, 215]); T = p.get('T', 1.3); Gmax, Gmin, Gc = 175.0, 8.0, 34.0; PH = 190.0; th = 30.0; FL = 70.0; cd = 0.9; wave = p.get('wave', 3.6); k = p.get('k', 2)
     pos = rng.uniform(-170, 170, (5, 2)); va = rng.uniform(0, 6.283, 5); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(5); grp = np.zeros(5, int)
     sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []
 
@@ -3400,7 +3400,7 @@ def sim_press(name, p):
             if len(ins) and room > 0:
                 ins = ins[:max(1, room // k)]; cool[ins] = cd
                 src = np.repeat(ins, k); a2 = rng.uniform(0, 6.283, len(src)); nv = np.stack([np.cos(a2), np.sin(a2)], 1) * spd
-                ng = np.where(rng.uniform(size=len(src)) < 0.88, grp[src], int(t / wave) % len(hues))
+                ng = np.full(len(src), int(t / wave) % len(hues))
                 np_ = pos[src] + np.stack([rng.uniform(-3, 3, len(src)), np.sign(rng.uniform(-1, 1, len(src))) * (PH + r + 6) * 0 + rng.uniform(-3, 3, len(src))], 1)
                 pos[ins, 1] = np.sign(pos[ins, 1] + 1e-3) * (PH + r + th / 2 + 4)      # crushed ball is squirted out of the open end
                 vel[ins] = np.stack([rng.uniform(-0.5, 0.5, len(ins)), np.sign(pos[ins, 1])], 1) * spd
@@ -3429,16 +3429,15 @@ def sim_press(name, p):
 
     def render(fi, zoom=1.0, fin=False):
         ps, gp, g, nb = frames[min(fi, len(frames) - 1)]
-        fr = bg.copy(); cv2.line(fr, (0, C[1]), (W, C[1]), (110, 114, 128), 10, cv2.LINE_AA)
+        fr = bg.copy(); cv2.line(fr, (0, C[1]), (W, C[1]), (120, 124, 138), 14, cv2.LINE_AA)
         cv2.circle(fr, C, int(R), (5, 5, 10), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (235, 235, 245), 3, cv2.LINE_AA)
-        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 215, 255)) for (x, y), gg in zip(ps, gp)], shadow=0.0)
+        [cv2.circle(fr, (int(C[0] + x), int(C[1] + y)), int(r), _cfs(hues[gg], 235, 255), -1, cv2.LINE_AA) for (x, y), gg in zip(ps, gp)]
         for (a, b) in segs_g(g):
             pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
             cv2.line(fr, pa, pb, (110, 114, 128), int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, (175, 180, 192), 4, cv2.LINE_AA)
         if zoom != 1.0:
             M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
-        its = [(p.get('title', "ONLY CRUSHED BALLS MULTIPLY"), 540, 230, 64, (255, 255, 255)), (p.get('sub', "How many at the end?"), 540, 300, 40, (255, 220, 120)),
-               (f"BALLS: {nb}", 540, 1620, 96, (255, 255, 255)), ("Guess the final number!", 540, 1725, 42, (255, 255, 255))]
+        its = [(p.get('title', "ONLY CRUSHED BALLS MULTIPLY"), 540, 250, 56, (255, 255, 255)), (f"BALLS: {nb}", 540, 1650, 90, (255, 255, 255))]
         if fin: its = [(f"{nb} BALLS!", 540, 1620, 110, (90, 255, 160)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
         return text_frame(fr, its)
     for fi in range(len(frames)):
