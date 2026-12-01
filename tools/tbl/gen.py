@@ -2707,3 +2707,230 @@ def sim_spiral(name, p):
 
 
 MECH['spiral'] = _fx_wrap(sim_spiral)
+
+
+# ================================================================ v4: multiplying balls inside a SHAPE (competitor top format)
+def _shape_pts(kind, R):
+    t = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    if kind == 'heart':
+        x = 16 * np.sin(t) ** 3; y = -(13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)); s = R / 17.5; return np.stack([x * s, y * s + R * 0.05], 1)
+    if kind == 'star':
+        k = np.arange(10); a = -np.pi / 2 + k * np.pi / 5; rr = np.where(k % 2 == 0, R, R * 0.46); return np.stack([rr * np.cos(a), rr * np.sin(a) + R * 0.05], 1)
+    if kind == 'flower':
+        rr = R * (0.62 + 0.38 * np.cos(6 * t)) ; return np.stack([rr * np.cos(t), rr * np.sin(t)], 1)
+    if kind == 'clover':
+        rr = R * (0.55 + 0.45 * np.abs(np.cos(2 * t))); return np.stack([rr * np.cos(t), rr * np.sin(t)], 1)
+    if kind == 'drop':
+        rr = R * 0.5 * (1 - np.sin(t)) ; x = R * 0.78 * np.sin(t) * np.cos(t / 2) ** 2 * 1.0; y = -R * np.cos(t) * 0.95 + R * 0.05; return np.stack([x * 1.0, y], 1)
+    if kind == 'diamond':
+        return np.array([[0, -R], [R * 0.8, 0], [0, R], [-R * 0.8, 0]], float)
+    if kind == 'hexagon':
+        a = np.arange(6) * np.pi / 3; return np.stack([R * np.cos(a), R * np.sin(a)], 1)
+    if kind == 'moon':
+        a = np.linspace(-np.pi * 0.85, np.pi * 0.85, 200); outer = np.stack([R * np.cos(a), R * np.sin(a)], 1)
+        b = np.linspace(np.pi * 0.7, -np.pi * 0.7, 200); inner = np.stack([R * 0.42 + R * 0.78 * np.cos(b) * 0.9, R * 0.78 * np.sin(b)], 1); return np.vstack([outer, inner])
+    return np.stack([R * np.cos(t), R * np.sin(t)], 1)
+
+
+def _shape_field(kind, R, S):
+    m = np.zeros((S, S), np.uint8); pts = (_shape_pts(kind, R) + S / 2).astype(np.int32); cv2.fillPoly(m, [pts], 255, cv2.LINE_AA)
+    ins = cv2.distanceTransform((m > 127).astype(np.uint8), cv2.DIST_L2, 5); out = cv2.distanceTransform((m <= 127).astype(np.uint8), cv2.DIST_L2, 5)
+    sdf = cv2.GaussianBlur(ins - out, (0, 0), 2.5); gy, gx = np.gradient(sdf); return m, sdf, gx, gy, pts
+
+
+def _mshape_sim(seed, kind, cap, speed, tmax=24.0, R=440, S=960):
+    rnd = np.random.default_rng(seed); m, sdf, gx, gy, pts = _shape_field(kind, R, S); n = int(tmax * FPS); r0 = 15.0
+    cx0 = S // 2; ys, xs = np.where(sdf > 60); k = rnd.integers(len(xs)); pos = np.array([[xs[k] - cx0, ys[k] - cx0]], float)
+    va = rnd.uniform(0, 6.283); vel = np.array([[np.cos(va), np.sin(va)]]) * speed; cool = np.zeros(1); out = []; hits = []; full_f = None; sub = 4
+    def samp(a, p):
+        ix = np.clip((p[:, 0] + cx0).astype(int), 0, S - 1); iy = np.clip((p[:, 1] + cx0).astype(int), 0, S - 1); return a[iy, ix]
+    for f in range(n):
+        r = max(7.0, r0 - 8.0 * len(pos) / cap)
+        for _ in range(sub):
+            pos += vel / FPS / sub; cool -= 1.0 / FPS / sub
+            d = samp(sdf, pos); o = d < r
+            if o.any():
+                gxx = samp(gx, pos); gyy = samp(gy, pos); nl = np.hypot(gxx, gyy) + 1e-9
+                for i in np.where(o)[0]:
+                    nrm = np.array([gxx[i], gyy[i]]) / nl[i]; vn = np.dot(vel[i], nrm)
+                    if vn < 0: vel[i] -= 2 * vn * nrm
+                    pos[i] += nrm * min(r - d[i] + 0.5, 12); hits.append((f, i, 0))
+                    if len(pos) < cap and cool[i] <= 0 and rnd.random() < SPAWN_P:
+                        a = rnd.uniform(0, 6.283); pos = np.vstack([pos, pos[i] + nrm * 2 * r]); vel = np.vstack([vel, [np.cos(a) * speed, np.sin(a) * speed]]); cool = np.append(cool, 0.0); cool[i] = 0.12
+            if len(pos) > 1:
+                dx = pos[:, None, :] - pos[None, :, :]; dd = np.hypot(dx[..., 0], dx[..., 1]) + np.eye(len(pos)) * 1e9; ii, jj = np.where((dd < 2 * r) & (np.arange(len(pos))[:, None] < np.arange(len(pos))[None, :]))
+                for a_, b_ in zip(ii, jj):
+                    nrm = dx[a_, b_] / dd[a_, b_]; rel = np.dot(vel[a_] - vel[b_], nrm)
+                    if rel < 0: vel[a_] -= rel * nrm; vel[b_] += rel * nrm
+                    ov = 2 * r - dd[a_, b_]; pos[a_] += nrm * ov / 2; pos[b_] -= nrm * ov / 2
+        vel *= (speed / np.maximum(np.hypot(vel[:, 0], vel[:, 1]), 1e-6))[:, None]
+        out.append(pos.copy())
+        if full_f is None and len(pos) >= cap: full_f = f
+        if full_f is not None and f > full_f + int(2.6 * FPS): break
+    return out, hits, full_f, (m, sdf, pts)
+
+
+def sim_mshape(name, p):
+    cap = p.get('cap', 110); seed = p['seed']; kind = p['shape']; R, S = 440, 960
+    frames, hits, full_f, (mask, sdf, pts) = _mshape_sim(seed, kind, cap, p.get('speed', 700.0), R=R, S=S); n = len(frames); print('frames', n, 'full', full_f, 'secs', n / FPS, flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["multiplying balls", "ball simulation", kind, "wait for the end"])
+    bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy = 540, 960; conf = None; hit_f = {}
+    for (f, i, d) in hits: hit_f.setdefault(f, []).append(i)
+    for f_, ii in hit_f.items(): ev.append((f_ / FPS, note(len(ev) % 9 + 2, 261.63), 0.35))
+    trails = {}; y0, x0 = cy - S // 2, cx - S // 2
+    for fi in range(n):
+        ps = frames[fi]; m = len(ps); r = max(7.0, 15.0 - 8.0 * m / cap)
+        fr = bg.copy(); reg = fr[y0:y0 + S, x0:x0 + S]
+        reg[:] = np.where(mask[..., None] > 127, (reg * 0.15).astype(np.uint8), reg)
+        lay = np.zeros((S, S, 3), np.uint8); items = []
+        for i in range(m):
+            hue = (i * 7 + fi * 0.5) % 180; c = _cfs(hue, 190)
+            tr = trails.setdefault(i, []); tr.append((ps[i][0] + S // 2, ps[i][1] + S // 2)); trails[i] = tr[-10:]
+            for j in range(1, len(trails[i])): cv2.line(lay, tuple(int(v) for v in trails[i][j - 1]), tuple(int(v) for v in trails[i][j]), tuple(int(cc * j / len(trails[i]) * 0.55) for cc in c), max(2, int(r * 1.2 * j / len(trails[i]))), cv2.LINE_AA)
+            items.append((ps[i][0] + cx, ps[i][1] + cy, r, c))
+        reg[:] = cv2.add(reg, cv2.GaussianBlur(lay, (0, 0), 2)); fr[y0:y0 + S, x0:x0 + S] = reg
+        draw_spheres(fr, items, shadow=0.0)
+        rim = np.zeros((S, S, 3), np.uint8); hotc = _cfs((fi * 2) % 180, 120); cv2.polylines(rim, [pts], True, hotc, 5, cv2.LINE_AA)
+        fr[y0:y0 + S, x0:x0 + S] = cv2.add(fr[y0:y0 + S, x0:x0 + S], cv2.add(rim, cv2.GaussianBlur(rim, (0, 0), 10)))
+        done = full_f is not None and fi >= full_f
+        if done and conf is None: conf = Confetti(seed=12)
+        if conf: conf.draw(fr)
+        its = _title_items(p, [(f"BALLS: {m}", 540, 1680, 70, (255, 255, 255)), ("FULL!" if done else p['ask'], 540, 1775, 60 if done else 40, (255, 235, 150) if done else (255, 255, 255))])
+        if done and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+    _tail(w, ev, meta, name, (full_f or n - 1) / FPS)
+
+
+MECH['mshape'] = _fx_wrap(sim_mshape)
+
+
+# ---------------------------------------------------------------- soft: shiny marble/gold/chrome blobs squeeze through a hole ("X% SOFT")
+_soft_cache = {}
+YH, PWID, PHT, HWID, HHT = 1250, 400, 100, 150, 38
+
+
+def _marble_tex():
+    if 'tex' not in _soft_cache:
+        r = np.random.default_rng(3); n = cv2.resize(r.random((10, 10)).astype(np.float32), (512, 512), interpolation=cv2.INTER_CUBIC)
+        n2 = cv2.resize(r.random((24, 24)).astype(np.float32), (512, 512), interpolation=cv2.INTER_CUBIC)
+        u = np.linspace(0, 12.0, 512, dtype=np.float32)[None, :] + n * 5 + n2 * 1.5
+        v = np.abs(np.sin(u * 1.3 + np.linspace(0, 3, 512, dtype=np.float32)[:, None]))
+        _soft_cache['tex'] = np.clip(0.93 - 0.30 * (1 - v) ** 6 - 0.10 * (1 - np.abs(np.sin(u * 3.1 + n2 * 4))) ** 10 - 0.05 * n2, 0.5, 1.0)
+    return _soft_cache['tex']
+
+
+def _soft_bg():
+    if 'bg' in _soft_cache: return _soft_cache['bg'].copy()
+    yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]; xx = np.linspace(0, 1, W, dtype=np.float32)[None, :]
+    g = 150 + 80 * (1 - yy) ** 1.2 + 26 * np.exp(-((xx - 0.62 - 0.55 * (yy - 0.25)) / 0.10) ** 2) + 18 * np.exp(-((xx - 0.30 - 0.55 * (yy - 0.25)) / 0.07) ** 2)
+    g = g * (1 - 0.25 * np.clip(np.hypot((xx - 0.5) * 1.5, (yy - 0.45)) - 0.45, 0, 1))
+    img = np.stack([g, g + 3, g + 8], -1).astype(np.float32); tex = _marble_tex()
+    # pedestal body (cylinder)
+    X = np.arange(W, dtype=np.float32)[None, :]; Y = np.arange(H, dtype=np.float32)[:, None]
+    ux = (X - 540) / PWID; inb = np.abs(ux) <= 1
+    ytop = YH + PHT * np.sqrt(np.clip(1 - ux ** 2, 0, 1))
+    body = inb & (Y >= ytop)
+    shade = 0.50 + 0.50 * np.clip(0.55 - 0.75 * ux + 0.25 * np.sqrt(np.clip(1 - ux ** 2, 0, 1)), 0, 1.2)
+    mt = tex[(Y.astype(int) % 512), ((X + 100).astype(int) % 512)]
+    col = np.stack([220 * mt, 222 * mt, 228 * mt], -1) * shade[..., None]
+    img = np.where(body[..., None], col, img)
+    # gold bands
+    for off, th in ((130, 26), (300, 12)):
+        band = inb & (Y >= ytop + off) & (Y < ytop + off + th)
+        gs = np.clip(0.4 + 0.9 * (1 - np.abs(ux + 0.35)) ** 2, 0.25, 1.3)
+        gold = np.stack([235 * gs, 190 * gs, 70 * gs], -1) * (0.75 + 0.25 * np.sin((Y - ytop - off) / th * np.pi))[..., None]
+        img = np.where(band[..., None], gold, img)
+    # top surface
+    top = (((X - 540) / PWID) ** 2 + ((Y - YH) / PHT) ** 2) <= 1
+    ts = 0.92 + 0.08 * (1 - ux)
+    img = np.where(top[..., None], np.stack([236 * ts * mt, 238 * ts * mt, 242 * ts * mt], -1), img)
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    # hole + rims
+    hole = np.zeros((H, W), np.uint8); cv2.ellipse(hole, (540, YH), (HWID, HHT), 0, 0, 360, 255, -1, cv2.LINE_AA)
+    dark = np.clip(30 + 25 * (1 - np.linspace(0, 1, H, dtype=np.float32)[:, None] * 0), 0, 255)
+    img = np.where(hole[..., None] > 0, np.stack([np.full((H, W), 14), np.full((H, W), 14), np.full((H, W), 18)], -1).astype(np.uint8), img)
+    cv2.ellipse(img, (540, YH), (HWID + 8, HHT + 5), 0, 0, 360, (205, 150, 50), 9, cv2.LINE_AA)
+    cv2.ellipse(img, (540, YH), (HWID + 8, HHT + 5), 0, 0, 360, (255, 225, 140), 3, cv2.LINE_AA)
+    cv2.ellipse(img, (540, YH), (PWID, PHT), 0, 0, 180, (205, 150, 50), 6, cv2.LINE_AA)
+    _soft_cache['bg'] = img
+    _soft_cache['rim'] = None
+    return img.copy()
+
+
+def _soft_obj(fr, cx, cy, a, b, mat, pe=2.0, clipy=None, rot=0.0):
+    a = max(8.0, a); b = max(8.0, b)
+    x0, x1 = int(max(0, cx - a - 4)), int(min(W, cx + a + 5)); y0, y1 = int(max(0, cy - b - 4)), int(min(H, cy + b + 5))
+    if clipy is not None: y1 = int(min(y1, clipy))
+    if x1 <= x0 or y1 <= y0: return
+    X = np.arange(x0, x1, dtype=np.float32)[None, :]; Y = np.arange(y0, y1, dtype=np.float32)[:, None]
+    ux = (X - cx) / a; uy = (Y - cy) / b; r = np.abs(ux) ** pe + np.abs(uy) ** pe
+    rr = np.clip(r, 0, 1); z = np.clip(1 - rr, 0, 1) ** (1 / pe)
+    nx = np.sign(ux) * np.abs(ux) ** (pe - 1); ny = np.sign(uy) * np.abs(uy) ** (pe - 1); nz = np.maximum(z, 1e-3) ** (pe - 1)
+    nn = np.sqrt(nx ** 2 + ny ** 2 + nz ** 2) + 1e-6; nx, ny, nz = nx / nn, ny / nn, nz / nn
+    L = np.array([-0.45, -0.62, 0.64], np.float32); L /= np.linalg.norm(L)
+    dif = np.clip(nx * L[0] + ny * L[1] + nz * L[2], 0, 1); Hh = L + np.array([0, 0, 1], np.float32); Hh /= np.linalg.norm(Hh)
+    nh = np.clip(nx * Hh[0] + ny * Hh[1] + nz * Hh[2], 0, 1)
+    rfy = 2 * nz * ny; env = 0.30 + 0.70 / (1 + np.exp(-(-rfy) * 5)); env = env + 0.10 * np.sin(rfy * 7)
+    if mat == 'gold':
+        tint = np.array([235, 182, 70], np.float32); c = tint[None, None, :] * (0.25 + 0.55 * dif[..., None] + 0.55 * env[..., None] * 0.9) + 255 * (nh ** 60)[..., None] * 0.95
+    elif mat == 'chrome':
+        tint = np.array([222, 228, 240], np.float32); c = tint[None, None, :] * (0.15 + 0.35 * dif[..., None] + 0.85 * env[..., None]) + 255 * (nh ** 70)[..., None] * 0.9
+    elif mat == 'rose':
+        tint = np.array([236, 150, 128], np.float32); c = tint[None, None, :] * (0.25 + 0.55 * dif[..., None] + 0.55 * env[..., None] * 0.9) + 255 * (nh ** 60)[..., None] * 0.9
+    else:
+        tex = _marble_tex(); mt = tex[((Y - cy + 256).astype(int) % 512), ((X - cx + 256).astype(int) % 512)]
+        tint = np.array([226, 229, 238], np.float32); c = tint[None, None, :] * (0.22 + 0.80 * dif[..., None]) * mt[..., None] + 255 * (nh ** 40)[..., None] * 0.35 + 22 * env[..., None]
+    edge = np.clip((1 - r ** (1 / pe)) * min(a, b) / 2.0, 0, 1)
+    c = c * (0.55 + 0.45 * np.clip(z * 3, 0, 1))[..., None]
+    reg = fr[y0:y1, x0:x1].astype(np.float32); al = edge[..., None]
+    fr[y0:y1, x0:x1] = np.clip(reg * (1 - al) + np.clip(c, 0, 255) * al, 0, 255).astype(np.uint8)
+
+
+def _sstep(u): u = min(1.0, max(0.0, u)); return u * u * (3 - 2 * u)
+
+
+def sim_soft(name, p):
+    soft = p['soft'] / 100.0; objs = p['objs']; passes = soft >= 0.45
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["soft", "squishy", "3d", "satisfying", "asmr", "oddly satisfying", "squeeze"])
+    bg = _soft_bg(); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []
+    Tf = 0.55; Tsq = 0.28; Tq = 2.7 - 1.5 * soft if passes else 0.0; Tb = 1.25 if not passes else 0.0; Tout = 0.7 if not passes else 0.5
+    seg = Tf + Tsq + Tq + Tb + Tout + 0.35; t0 = 0.6
+    total = t0 + seg * len(objs) + 1.4; nF = int(total * FPS)
+    for fi in range(nF):
+        t = fi / FPS; fr = bg.copy(); k = int((t - t0) // seg) if t >= t0 else -1
+        if 0 <= k < len(objs):
+            o = objs[k]; tl = t - t0 - k * seg; a0, b0, pe, mat = o['a'], o['b'], o.get('pe', 2.0), o['mat']
+            cxo = 540.0; clip = YH + HHT * 0.55; cyo = None
+            ycon = YH - b0 + 6
+            if tl < Tf:
+                s = tl / Tf; cyo = -b0 - 60 + (ycon + b0 + 60) * s * s; a, b = a0, b0
+                if tl + 1 / FPS >= Tf: ev.append((t + 0.02, note(14 + k, 261.63), 0.30))
+            elif tl < Tf + Tsq:
+                tau = (tl - Tf) / Tsq; sq = 0.20 * (0.35 + 0.65 * soft) * math.sin(math.pi * tau)
+                a, b = a0 * (1 + sq * 0.9), b0 * (1 - sq); cyo = YH + 6 - b
+            elif passes and tl < Tf + Tsq + Tq:
+                tau = (tl - Tf - Tsq) / Tq; u = _sstep(tau); wv = min(1.0, math.sin(math.pi * u) * 1.7)
+                ax = a0 - (a0 - 0.97 * HWID) * wv; ax *= 1 + 0.03 * math.sin(28 * tl) * math.exp(-3 * tau) * 0; b = a0 * b0 / ax
+                wob = 1 + 0.025 * math.sin(40 * tau) * wv; a, b = ax * wob, b / wob
+                cyo = YH - b + 6 + u * (2 * b + 40)
+                if int(tl * 9) != int((tl - 1 / FPS) * 9): ev.append((t, note(3 + int(8 * u), 261.63), 0.07))
+                if tau > 0.97: ev.append((t + 0.02, 60.0, 0.8))
+            elif not passes and tl < Tf + Tsq + Tb:
+                tau = (tl - Tf - Tsq) / Tb; hgt = 330 * (1 - tau) ** 1.6 * abs(math.sin(math.pi * tau * 2.6)); a, b = a0, b0
+                cyo = ycon - hgt
+                if abs(math.sin(math.pi * tau * 2.6)) < 0.06 and int(tl * 10) != int((tl - 1 / FPS) * 10): ev.append((t, note(12 + k, 261.63), 0.2))
+            elif not passes and tl < Tf + Tsq + Tb + Tout:
+                tau = (tl - Tf - Tsq - Tb) / Tout; cxo = 540 + (900 * tau * tau); cyo = ycon; a, b = a0, b0; clip = None
+            else:
+                cyo = None
+            if cyo is not None:
+                _soft_obj(fr, cxo, cyo, a, b, mat, pe, clipy=clip)
+                cv2.ellipse(fr, (540, YH), (HWID + 8, HHT + 5), 0, 0, 180, (205, 150, 50), 9, cv2.LINE_AA)
+                cv2.ellipse(fr, (540, YH), (HWID + 8, HHT + 5), 0, 0, 180, (255, 225, 140), 3, cv2.LINE_AA)
+        its = [(f"{p['soft']}% SOFT", 540, 330, 130, (28, 28, 36)), (p['ask'], 540, 470, 44, (60, 60, 72))]
+        if t > total - 1.3 and p.get('next'): its.append((p['next'], 540, 1800, 36, (40, 40, 52)))
+        w.write(text_frame(fr, its))
+    _tail(w, ev, meta, name, None)
+
+
+MECH['soft'] = sim_soft
