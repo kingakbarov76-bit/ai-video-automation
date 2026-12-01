@@ -1,5 +1,0 @@
-Tiny Bounce Lab: MUAMMO — server navbatida 0 ta video, vidIQ'da ham rejalashtirilgani ko'rinmadi; GitHub avtoyuklash esa oxirgi 2 marta token yo'qligi sabab yiqildi (ikkalasi 30-noy, Toshkent vaqti).
-Yaxshi xabar: 11 videodan 9 tasi 1 048–2 053 ko'rish oldi (#1: 165 → 1 955), eng yangisi (Egg) ~5 soatda 1 048; Analytics'da (kechikadi) ko'rishlarning ~97% Shorts lentasidan, o'rtacha tomosha ~90%.
-Sust 2 ta: Pendulum Wave 43 va Pick A Color 3 ko'rish (sababi noma'lum); trend hozircha tekis-yaxshi (~1–2 ming), har video bo'yicha o'sish va avg_pct'ni baholashga ma'lumot yetarli emas.
-Manba vidIQ, chunki stats3 ni ochish ruxsati javobsiz qoldi; #7 va #8 kanalda ham, vidIQ rejasida ham ko'rinmadi.
-Bitta taklif (o'zim qilmadim): GitHub'dagi "tiny-bounce-lab-upload" avtoyuklashni o'chiring — navbat ko'rsatkichi hali #4 da, token qo'shilsa chiqqan videolar qayta yuklanishi mumkin.
