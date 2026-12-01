@@ -2519,3 +2519,68 @@ def sim_press(name, p):
 
 
 MECH['press'] = _fx_wrap(sim_press)
+
+
+# ---- merge: 2048-style ball merging in a glass box
+def _merge_sim(seed, tmax=26.0, top=9):
+    rng = np.random.RandomState(seed); BW, BH = 720.0, 1000.0
+    RAD = [20 * 1.42 ** k for k in range(top + 1)]
+    P = []   # [x, y, vx, vy, lvl]
+    frames = []; mer = []; best = 0; spawn_t = 0.0; dt = 1 / 30 / 6; step = 0
+    for f in range(int(tmax * FPS)):
+        for sub in range(6):
+            t = (f * 6 + sub) * dt
+            if t >= spawn_t and len(P) < 200:
+                lv = int(rng.choice([0, 0, 0, 1, 1, 2])); P.append([rng.uniform(-BW / 2 + 60, BW / 2 - 60), -BH / 2 + 40, 0.0, 0.0, lv]); spawn_t = t + 0.11
+            for p in P:
+                p[3] += 1500 * dt; p[0] += p[2] * dt; p[1] += p[3] * dt
+                r = RAD[p[4]]
+                if p[0] < -BW / 2 + r: p[0] = -BW / 2 + r; p[2] *= -0.2
+                if p[0] > BW / 2 - r: p[0] = BW / 2 - r; p[2] *= -0.2
+                if p[1] > BH / 2 - r: p[1] = BH / 2 - r; p[3] *= -0.2; p[2] *= 0.98
+            dead = set(); new = []
+            for _ in range(2):
+                for i in range(len(P)):
+                    if i in dead: continue
+                    for j in range(i + 1, len(P)):
+                        if j in dead: continue
+                        a, b = P[i], P[j]; dx, dy = b[0] - a[0], b[1] - a[1]; d = (dx * dx + dy * dy) ** 0.5; rr = RAD[a[4]] + RAD[b[4]]
+                        if d < rr and d > 1e-6:
+                            if a[4] == b[4] and a[4] < top and d < rr * 0.98:
+                                dead.add(i); dead.add(j); new.append([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.0, 0.0, a[4] + 1]); mer.append((f, a[4] + 1)); best = max(best, a[4] + 1); break
+                            nx, ny = dx / d, dy / d; o = (rr - d) / 2; ma, mb = RAD[a[4]] ** 2, RAD[b[4]] ** 2; wa, wb = mb / (ma + mb), ma / (ma + mb)
+                            a[0] -= nx * o * 2 * wa; a[1] -= ny * o * 2 * wa; b[0] += nx * o * 2 * wb; b[1] += ny * o * 2 * wb
+                            rv = (b[2] - a[2]) * nx + (b[3] - a[3]) * ny
+                            if rv < 0: a[2] += nx * rv * wa; a[3] += ny * rv * wa; b[2] -= nx * rv * wb; b[3] -= ny * rv * wb
+            if dead: P = [p for k, p in enumerate(P) if k not in dead] + new
+        frames.append(([(p[0], p[1], p[4]) for p in P], best))
+        if best >= top: 
+            for _ in range(int(3 * FPS)): frames.append((frames[-1][0], best))
+            break
+    return frames, mer, RAD
+
+
+def sim_merge(name, p):
+    top = p.get('top', 9); frames, mer, RAD = _merge_sim(p['seed'], top=top); n = len(frames)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["merge", "2048", "ball merge", "asmr"])
+    bg = make_bg2(p['pal'], grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy, BW, BH = 540, 1000, 720, 1000
+    for (f, lv) in mer: ev.append((f / FPS, note(lv % 12 + 2, 261.63), 0.2))
+    conf = None; end_f = n - 1
+    for fi in range(n):
+        ps, best = frames[fi]; fr = bg.copy()
+        x0, y0 = cx - BW // 2 - 6, cy - BH // 2 - 6
+        box = np.zeros((H, W, 3), np.uint8); cv2.rectangle(box, (x0, y0), (x0 + BW + 12, y0 + BH + 12), (235, 240, 255), 4, cv2.LINE_AA)
+        fr = cv2.add(fr, cv2.add(box, cv2.GaussianBlur(box, (0, 0), 8)))
+        items = [(px + cx, py + cy, RAD[l], _cfs((l * 22 + 10) % 180, 200)) for (px, py, l) in ps]
+        draw_spheres(fr, items, shadow=0.0)
+        full = best >= top
+        if full and conf is None: conf = Confetti(seed=12); end_f = min(end_f, fi + int(3 * FPS))
+        if conf: conf.draw(fr)
+        its = _title_items(p, [(f"LEVEL: {best + 1}/{top + 1}", 540, 1680, 70, (255, 255, 255)), ("MAX LEVEL!" if full else p['ask'], 540, 1775, 60 if full else 40, (255, 235, 150) if full else (255, 255, 255))])
+        if full and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+        if fi >= end_f: break
+    _tail(w, ev, meta, name, None)
+
+
+MECH['merge'] = _fx_wrap(sim_merge)
