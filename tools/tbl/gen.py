@@ -3127,18 +3127,19 @@ def sim_mixer(name, p):
         break
     n = len(xs); pos = np.stack([xs, ys], 1).astype(float); vel = np.zeros((n, 2))
     band = np.clip(((pos[:, 0] + R) / (2 * R) * K).astype(int), 0, K - 1); ccol = [_cfs(cols_h[b], 200) for b in band]
-    sub = 5; dt = 1.0 / (FPS * sub); ang = 0.0; Lb = R * 0.9; th = 15.0
+    sub = 5; dt = 1.0 / (FPS * sub); ang = 0.3; Lb = R * p.get('arm', 0.66); th = 22.0; NA = p.get('arms', 3)
 
     def step():
         nonlocal pos, vel, ang
         vel[:, 1] += g * dt; pos += vel * dt; ang += omega * dt
         d = np.hypot(pos[:, 0], pos[:, 1]); o = d > R - r
         if o.any():
-            nn = pos[o] / d[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= (1.4) * np.minimum(vn, 0) * nn
-        a = np.array([math.cos(ang), math.sin(ang)]); t_ = np.clip(pos @ a, -Lb, Lb); cp = a[None, :] * t_[:, None]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th / 2
-        if hit.any():
-            nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th / 2)
-            vb = omega * np.stack([-pos[hit, 1], pos[hit, 0]], 1) * 0.45; sp_ = np.hypot(vb[:, 0], vb[:, 1]); vb = vb * np.minimum(1.0, 330.0 / np.maximum(sp_, 1e-6))[:, None]; vel[hit] = 0.4 * vel[hit] + 0.6 * vb
+            nn = pos[o] / d[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 1.3 * np.maximum(vn, 0) * nn
+        for k_ in range(NA):
+            aa = ang + 2 * math.pi * k_ / NA; a = np.array([math.cos(aa), math.sin(aa)]); t_ = np.clip(pos @ a, 0, Lb); cp = a[None, :] * t_[:, None]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th / 2
+            if hit.any():
+                nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th / 2)
+                vb = omega * np.stack([-pos[hit, 1], pos[hit, 0]], 1) * 0.6; sp_ = np.hypot(vb[:, 0], vb[:, 1]); vb = vb * np.minimum(1.0, 380.0 / np.maximum(sp_, 1e-6))[:, None]; vel[hit] = 0.3 * vel[hit] + 0.7 * vb
         for _ in range(2):
             pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
             if len(pr):
@@ -3159,6 +3160,8 @@ def sim_mixer(name, p):
         m = mixed(); mv.append(m); frames.append((pos.copy(), ang))
         if fi > 60 and m >= 0.97: break
     base = m0; mx = [min(1.0, max(0.0, (x - base) / (0.97 - base))) for x in mv]
+    for q_ in range(1, 31):
+        if len(mx) - q_ >= 0: mx[-q_] = mx[-q_] + (1.0 - mx[-q_]) * (1 - (q_ - 1) / 30.0)
     print('frames', len(frames), 'secs', len(frames) / FPS, 'mix0', round(m0, 2), 'mixend', round(mv[-1], 2), flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["color mixing", "satisfying mixer", "balls", "ball simulation"])
     bg = make_bg2('black', grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None; last = None; steps = 0
@@ -3166,15 +3169,16 @@ def sim_mixer(name, p):
         fr = bg.copy(); lay = np.zeros((H, W, 3), np.uint8)
         cv2.circle(fr, C, int(R), (6, 6, 12), -1, cv2.LINE_AA); cv2.circle(lay, C, int(R + 6), _cfs((fi * 2) % 180, 120), 6, cv2.LINE_AA)
         fr = cv2.add(fr, cv2.add(lay, cv2.GaussianBlur(lay, (0, 0), 10)))
-        a = np.array([math.cos(an), math.sin(an)]); p1 = (int(C[0] - a[0] * Lb), int(C[1] - a[1] * Lb)); p2 = (int(C[0] + a[0] * Lb), int(C[1] + a[1] * Lb))
         draw_spheres(fr, [(C[0] + x, C[1] + y, r, ccol[k]) for k, (x, y) in enumerate(ps)], shadow=0.0)
-        cv2.line(fr, p1, p2, (70, 74, 96), int(th), cv2.LINE_AA); cv2.line(fr, p1, p2, (200, 205, 225), 3, cv2.LINE_AA)
-        cv2.circle(fr, C, 26, (200, 205, 225), -1, cv2.LINE_AA); cv2.circle(fr, C, 12, (60, 64, 90), -1, cv2.LINE_AA)
+        for k_ in range(NA):
+            aa = an + 2 * math.pi * k_ / NA; p2 = (int(C[0] + math.cos(aa) * Lb), int(C[1] + math.sin(aa) * Lb))
+            cv2.line(fr, C, p2, (70, 74, 96), int(th), cv2.LINE_AA); cv2.line(fr, C, p2, (200, 205, 225), 3, cv2.LINE_AA); cv2.circle(fr, p2, int(th / 2), (200, 205, 225), -1, cv2.LINE_AA)
+        cv2.circle(fr, C, 30, (200, 205, 225), -1, cv2.LINE_AA); cv2.circle(fr, C, 14, (60, 64, 90), -1, cv2.LINE_AA)
         frac = mx[fi]; bx0, bx1, by0 = 140, 940, 345
         cv2.rectangle(fr, (bx0, by0 - 16), (bx1, by0 + 16), (40, 44, 70), -1, cv2.LINE_AA)
         cv2.rectangle(fr, (bx0, by0 - 16), (int(bx0 + (bx1 - bx0) * frac), by0 + 16), _cfs(int(20 + 90 * frac), 200), -1, cv2.LINE_AA)
         cv2.rectangle(fr, (bx0, by0 - 16), (bx1, by0 + 16), (230, 235, 255), 2, cv2.LINE_AA)
-        its = [(p.get('title', "WILL THEY MIX?"), 540, 220, 76, (255, 255, 255)), (p.get('sub', "3 colors. 1 spinning arm."), 540, 285, 40, (255, 220, 120)),
+        its = [(p.get('title', "WILL THEY MIX?"), 540, 220, 76, (255, 255, 255)), (p.get('sub', "3 colors. 1 spinning wheel."), 540, 285, 40, (255, 220, 120)),
                (f"MIXED {int(100 * frac)}%", 540, 1620, 90, (255, 255, 255)), ("Guess the time before the end!", 540, 1725, 42, (255, 255, 255))]
         img = text_frame(fr, its); first = img if first is None else first; last = img; w.write(img)
         for lv in range(1, 10):
