@@ -666,6 +666,17 @@ def sim_face(name, p):
             w.write(img)
         tf += dup - 1
 
+    if p.get('teaser'):   # cold open: 0.5 s flash of the happy ending, then the real attempt starts
+        hue0 = (p.get('hues') or [95])[0]
+        for j in range(14):
+            fr = canvas.copy(); draw_ring(fr, 0.4 + omega * j / FPS, j / FPS)
+            face(fr, 540, 1010, 'scared', (0, 1), hue0)
+            rr = random.Random(3)
+            for _ in range(70):
+                cv2.circle(fr, (int(rr.uniform(80, 1000)), int(rr.uniform(500, 1500))), 8, hsv(rr.randint(0, 179), 220, 255), -1, cv2.LINE_AA)
+            items = [(p['title'], 540, 250, int(min(84, 1000 / (0.68 * len(p['title'])))), (255, 255, 255)), ("WILL HE SURVIVE?", 540, 345, 56, (255, 220, 120)),
+                     ("1 TRY. 3 LIVES.", 540, 1620, 90, (255, 90, 100)), ("Stay to the end!", 540, 1715, 46, (255, 255, 255))]
+            emit(tf, items, fr, shake=10 if j < 8 else 0); tf += 1
     fails = 0
     for k, (frames, evs, end) in enumerate(atts):
         hue = (p.get('hues') or [95, 20, 150, 60, 120])[k % 5]; hit_f = set(evs); bn = 0; last = (k == len(atts) - 1); nfr = len(frames)
