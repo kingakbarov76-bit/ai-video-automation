@@ -3370,9 +3370,16 @@ def sim_press(name, p):
     r = p.get('r', 15.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1100); spd = p.get('spd', 300.0)
     hues = p.get('hues', [335, 200, 55, 280, 8, 145, 320, 215]); T = p.get('T', 1.6); Gmax, Gmin, Gc = 250.0, 8.0, 40.0; PH = 155.0; th = 43.0; FL = 125.0; cd = 0.9; wave = p.get('wave', 3.6); k = p.get('k', 2)
     pos = rng.uniform(-170, 170, (5, 2)); va = rng.uniform(0, 6.283, 5); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(5); grp = np.zeros(5, int)
-    sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []
+    sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []; cev = []
 
-    def gap(tt): return Gmin + (Gmax - Gmin) * (0.5 + 0.5 * math.cos(2 * math.pi * tt / T))
+    def _sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+    def gap(tt):
+        ph = (tt / T) % 1.0
+        if ph < 0.32: u = 1.0 - _sm(ph / 0.32)            # fast close
+        elif ph < 0.44: u = 0.0                            # held shut: crush
+        elif ph < 0.80: u = _sm((ph - 0.44) / 0.36)        # slower open
+        else: u = 1.0
+        return Gmin + (Gmax - Gmin) * u
     def segs_g(g):
         s = []
         for sg in (-1, 1):
@@ -3405,7 +3412,7 @@ def sim_press(name, p):
                 pos[ins, 1] = np.sign(pos[ins, 1] + 1e-3) * (PH + r + th / 2 + 4)      # crushed ball is squirted out of the open end
                 vel[ins] = np.stack([rng.uniform(-0.5, 0.5, len(ins)), np.sign(pos[ins, 1])], 1) * spd
                 pos = np.vstack([pos, np_]); vel = np.vstack([vel, nv]); cool = np.concatenate([cool, np.full(len(src), cd)]); grp = np.concatenate([grp, ng])
-                evs.extend([t] * len(ins))
+                evs.extend([t] * len(ins)); cev.extend([(t, float(pos[q_, 0]), float(pos[q_, 1]), int(grp[q_])) for q_ in ins])
         pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
         if len(pr):
             i, j = pr[:, 0], pr[:, 1]; dv = pos[i] - pos[j]; dl = np.maximum(np.hypot(dv[:, 0], dv[:, 1]), 1e-6); nn = dv / dl[:, None]; ov = (2 * r - dl)[:, None] * 0.5
@@ -3422,7 +3429,7 @@ def sim_press(name, p):
         if full_at is not None and len(frames) - full_at > 30: break
     print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["hydraulic press", "ball crusher", "duplication", "satisfying", "oddly satisfying"])
-    bg = np.zeros((H, W, 3), np.uint8); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
+    cev_t = np.array([c_[0] for c_ in cev]) if cev else np.zeros(0); prs = np.random.default_rng(11).uniform(0, 6.283, (len(cev), 7)); bg = np.zeros((H, W, 3), np.uint8); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
     et = np.array(evs)
     for q_ in range(0, len(et), 3): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 3)), 261.63), 0.28))
     ZF = 60
@@ -3448,6 +3455,19 @@ def sim_press(name, p):
             xs = int(C[0] + sg * (g - 2)); cv2.line(fr, (xs, int(C[1] - PH + 6)), (xs, int(C[1] + PH - 6)), (255, 190, 90), 4, cv2.LINE_AA)
             xr = int(C[0] + sg * (g + th * 0.55))
             for ry in (-PH + 24, 0, PH - 24): cv2.circle(fr, (xr, int(C[1] + ry)), 4, GD, -1, cv2.LINE_AA)
+        ft = (fi + 1) / float(FPS)
+        if len(cev_t) and not fin:
+            lo, hi = np.searchsorted(cev_t, ft - 0.5), np.searchsorted(cev_t, ft)
+            for q_ in range(lo, hi):
+                te, ex, ey, eg = cev[q_]; age = ft - te; f_ = age / 0.5
+                for k_ in range(7):
+                    dd = 95.0 * (0.5 + 0.5 * math.sin(prs[q_, k_] * 3.1)) * (1 - (1 - f_) ** 2) + 12
+                    px_, py_ = C[0] + ex + math.cos(prs[q_, k_]) * dd, C[1] + ey + math.sin(prs[q_, k_]) * dd
+                    cv2.circle(fr, (int(px_), int(py_)), max(1, int(5 * (1 - f_))), _cfs(hues[eg], 120, 255), -1, cv2.LINE_AA)
+            sh = float(np.sum(np.exp(-(ft - cev_t[max(0, hi - 40):hi]) / 0.07))) if hi else 0.0
+            sa = min(9.0, 0.35 * sh)
+            if sa > 0.4:
+                M = np.float32([[1, 0, sa * math.sin(fi * 2.3)], [0, 1, sa * math.cos(fi * 3.1)]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
         if zoom != 1.0:
             M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
         its = []
