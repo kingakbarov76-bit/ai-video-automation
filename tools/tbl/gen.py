@@ -2732,13 +2732,29 @@ def _shape_pts(kind, R):
     return np.stack([R * np.cos(t), R * np.sin(t)], 1)
 
 
+_EMO = {}
+
+
+def _emoji_rgba(ch, size):
+    from PIL import Image as _I, ImageDraw as _D, ImageFont as _F
+    f = _F.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109); im = _I.new('RGBA', (136, 128), (0, 0, 0, 0)); _D.Draw(im).text((0, 0), ch, font=f, embedded_color=True)
+    bb = im.getbbox(); im = im.crop(bb); sc = size / max(im.size); im = im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), _I.LANCZOS); return np.asarray(im)
+
+
 def _shape_field(kind, R, S):
+    if kind.startswith('emo:'):
+        im = _emoji_rgba(kind[4:], int(2 * R * 0.98)); h, w_ = im.shape[:2]; rgb = np.zeros((S, S, 3), np.uint8); al = np.zeros((S, S), np.uint8)
+        y0, x0 = (S - h) // 2, (S - w_) // 2; rgb[y0:y0 + h, x0:x0 + w_] = im[..., :3]; al[y0:y0 + h, x0:x0 + w_] = im[..., 3]; _EMO[kind] = (rgb, al)
+        m = (cv2.GaussianBlur(al, (0, 0), 2.0) > 110).astype(np.uint8) * 255; m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); pts = max(cs, key=cv2.contourArea)[:, 0, :].astype(np.int32)
+        ins = cv2.distanceTransform((m > 127).astype(np.uint8), cv2.DIST_L2, 5); out = cv2.distanceTransform((m <= 127).astype(np.uint8), cv2.DIST_L2, 5)
+        sdf = cv2.GaussianBlur(ins - out, (0, 0), 2.5); gy, gx = np.gradient(sdf); return m, sdf, gx, gy, pts
     m = np.zeros((S, S), np.uint8); pts = (_shape_pts(kind, R) + S / 2).astype(np.int32); cv2.fillPoly(m, [pts], 255, cv2.LINE_AA)
     ins = cv2.distanceTransform((m > 127).astype(np.uint8), cv2.DIST_L2, 5); out = cv2.distanceTransform((m <= 127).astype(np.uint8), cv2.DIST_L2, 5)
     sdf = cv2.GaussianBlur(ins - out, (0, 0), 2.5); gy, gx = np.gradient(sdf); return m, sdf, gx, gy, pts
 
 
-def _mshape_sim(seed, kind, cap, speed, tmax=24.0, R=440, S=960):
+def _mshape_sim(seed, kind, cap, speed, tmax=24.0, R=440, S=960, tail=2.6):
     rnd = np.random.default_rng(seed); m, sdf, gx, gy, pts = _shape_field(kind, R, S); n = int(tmax * FPS); r0 = 15.0
     cx0 = S // 2; ys, xs = np.where(sdf > 60); k = rnd.integers(len(xs)); pos = np.array([[xs[k] - cx0, ys[k] - cx0]], float)
     va = rnd.uniform(0, 6.283); vel = np.array([[np.cos(va), np.sin(va)]]) * speed; cool = np.zeros(1); out = []; hits = []; full_f = None; sub = 4
@@ -2766,7 +2782,7 @@ def _mshape_sim(seed, kind, cap, speed, tmax=24.0, R=440, S=960):
         vel *= (speed / np.maximum(np.hypot(vel[:, 0], vel[:, 1]), 1e-6))[:, None]
         out.append(pos.copy())
         if full_f is None and len(pos) >= cap: full_f = f
-        if full_f is not None and f > full_f + int(2.6 * FPS): break
+        if full_f is not None and f > full_f + int(tail * FPS): break
     return out, hits, full_f, (m, sdf, pts)
 
 
@@ -2934,3 +2950,47 @@ def sim_soft(name, p):
 
 
 MECH['soft'] = sim_soft
+
+
+# ---------------------------------------------------------------- mobj: multiplying balls inside an OBJECT (emoji), then a mosaic wave reveals the picture
+def sim_mobj(name, p):
+    cap = p.get('cap', 260); kind = 'emo:' + p['emoji']; R, S = 440, 960
+    frames, hits, full_f, (mask, sdf, pts) = _mshape_sim(p['seed'], kind, cap, p.get('speed', 520.0), R=R, S=S, tail=3.4); n = len(frames); print('frames', n, 'full', full_f, 'secs', n / FPS, flush=True)
+    rgb, al = _EMO[kind]; meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["multiplying balls", "mosaic", "ball simulation", "wait for the end", p['label'].lower()])
+    bg = make_bg2(p.get('pal', 'black'), grain=1.5); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; cx, cy = 540, 960; conf = None; y0, x0 = cy - S // 2, cx - S // 2; hit_f = {}
+    for (f, i, d) in hits: hit_f.setdefault(f, []).append(i)
+    for f_, ii in hit_f.items(): ev.append((f_ / FPS, note(len(ev) % 9 + 2, 261.63), 0.35))
+    trails = {}; WAVE = 2.0 * FPS
+    for fi in range(n):
+        ps = frames[fi]; m = len(ps); r = max(7.0, 15.0 - 8.0 * m / cap)
+        q = 0.0 if full_f is None or fi < full_f else min(1.0, (fi - full_f) / WAVE)
+        fr = bg.copy(); reg = fr[y0:y0 + S, x0:x0 + S]
+        reg[:] = np.where(mask[..., None] > 127, (reg * 0.15).astype(np.uint8), reg)
+        if q > 0:
+            a_ = (np.clip((q - 0.35) / 0.65, 0, 1) * 0.85 * (al.astype(np.float32) / 255))[..., None]; reg[:] = np.clip(reg * (1 - a_) + rgb * a_, 0, 255).astype(np.uint8)
+        lay = np.zeros((S, S, 3), np.uint8); items = []
+        for i in range(m):
+            hue = (i * 7 + fi * 0.5) % 180; c = _cfs(hue, 190); px, py = ps[i][0] + S // 2, ps[i][1] + S // 2; rr_ = r
+            if q > 0:
+                front = (q * 1.5 - 0.25) * 1.4 * S; proj = (px + py) - 0.2 * S
+                if proj < front:
+                    ix, iy = int(np.clip(px, 0, S - 1)), int(np.clip(py, 0, S - 1)); c = tuple(int(v) for v in rgb[iy, ix]) if al[iy, ix] > 60 else c; rr_ = r + min(10.0, (front - proj) / 40.0)
+            tr = trails.setdefault(i, []); tr.append((px, py)); trails[i] = tr[-10:]
+            if q == 0:
+                for j in range(1, len(trails[i])): cv2.line(lay, tuple(int(v) for v in trails[i][j - 1]), tuple(int(v) for v in trails[i][j]), tuple(int(cc * j / len(trails[i]) * 0.55) for cc in c), max(2, int(r * 1.2 * j / len(trails[i]))), cv2.LINE_AA)
+            items.append((ps[i][0] + cx, ps[i][1] + cy, rr_, c))
+        reg[:] = cv2.add(reg, cv2.GaussianBlur(lay, (0, 0), 2)); fr[y0:y0 + S, x0:x0 + S] = reg
+        draw_spheres(fr, items, shadow=0.0)
+        rim = np.zeros((S, S, 3), np.uint8); cv2.polylines(rim, [pts.reshape(-1, 1, 2)], True, _cfs((fi * 2) % 180, 120), 5, cv2.LINE_AA)
+        fr[y0:y0 + S, x0:x0 + S] = cv2.add(fr[y0:y0 + S, x0:x0 + S], cv2.add(rim, cv2.GaussianBlur(rim, (0, 0), 10)))
+        done = q >= 1.0
+        if q > 0.6 and conf is None: conf = Confetti(seed=12)
+        if conf: conf.draw(fr)
+        top = p['q']; its = [(top, 540, 170, int(min(56, 1000 / (0.64 * len(top)))), (255, 255, 255)), ("Wait for the mosaic wave!" if not done else p['reveal'], 540, 262, 40 if not done else 52, (255, 235, 150))]
+        its += [(f"BALLS: {m}", 540, 1680, 70, (255, 255, 255)), (p['ask'] if not done else "Comment what is next!", 540, 1775, 40, (255, 255, 255))]
+        if done and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
+        w.write(text_frame(fr, its))
+    _tail(w, ev, meta, name, (full_f or n - 1) / FPS)
+
+
+MECH['mobj'] = _fx_wrap(sim_mobj)
