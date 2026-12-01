@@ -2968,6 +2968,8 @@ def sim_mobj(name, p):
         reg[:] = np.where(mask[..., None] > 127, (reg * 0.15).astype(np.uint8), reg)
         if q > 0:
             a_ = (np.clip((q - 0.35) / 0.65, 0, 1) * 0.85 * (al.astype(np.float32) / 255))[..., None]; reg[:] = np.clip(reg * (1 - a_) + rgb * a_, 0, 255).astype(np.uint8)
+        if p.get('teaser') and fi < 16:
+            a_ = ((1 - fi / 16.0) * (al.astype(np.float32) / 255))[..., None]; reg[:] = np.clip(reg * (1 - a_) + rgb * a_, 0, 255).astype(np.uint8)
         lay = np.zeros((S, S, 3), np.uint8); items = []
         for i in range(m):
             hue = (i * 7 + fi * 0.5) % 180; c = _cfs(hue, 190); px, py = ps[i][0] + S // 2, ps[i][1] + S // 2; rr_ = r
@@ -2986,7 +2988,7 @@ def sim_mobj(name, p):
         done = q >= 1.0
         if q > 0.6 and conf is None: conf = Confetti(seed=12)
         if conf: conf.draw(fr)
-        top = p['q']; its = [(top, 540, 170, int(min(56, 1000 / (0.64 * len(top)))), (255, 255, 255)), ("Wait for the mosaic wave!" if not done else p['reveal'], 540, 262, 40 if not done else 52, (255, 235, 150))]
+        top = p['q']; its = [(top, 540, 170, int(min(56, 1000 / (0.64 * len(top)))), (255, 255, 255)), (("Wait for the mosaic wave!" if fi >= 16 or not p.get('teaser') else "Can they fill it?") if not done else p['reveal'], 540, 262, 40 if not done else 52, (255, 235, 150))]
         its += [(f"BALLS: {m}", 540, 1680, 70, (255, 255, 255)), (p['ask'] if not done else "Comment what is next!", 540, 1775, 40, (255, 255, 255))]
         if done and p.get('next'): its.append((p['next'], 540, 1845, 32, (255, 255, 255, 220)))
         w.write(text_frame(fr, its))
