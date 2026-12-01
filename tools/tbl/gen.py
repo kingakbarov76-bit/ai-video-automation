@@ -3192,3 +3192,79 @@ def sim_mixer(name, p):
 
 
 MECH['mixer'] = sim_mixer
+
+
+# ---------------------------------------------------------------- crusher: a machine hits balls, every hit splits the ball -> thousands, colour waves
+def sim_crusher(name, p):
+    from scipy.spatial import cKDTree
+    r = p.get('r', 9.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1300); spd = p.get("spd", 430.0)
+    hues = p.get('hues', [105, 25, 150, 60, 0, 120]); omega = p.get('omega', 1.5); NA = p.get('arms', 2); Lb = R * 0.8; th = 20.0
+    pos = rng.uniform(-150, 150, (5, 2)); va = rng.uniform(0, 6.283, 5); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(5); grp = np.zeros(5, int)
+    sub = 4; dt = 1.0 / (FPS * sub); ang = 0.4; t = 0.0; tmax = p.get('tmax', 24.0); wave = p.get('wave', 3.5); frames = []; evs = []
+
+    def step():
+        nonlocal pos, vel, cool, grp, ang, t
+        pos = pos + vel * dt; ang += omega * dt; t += dt; cool = np.maximum(cool - dt, 0)
+        d = np.hypot(pos[:, 0], pos[:, 1]); o = d > R - r
+        if o.any():
+            nn = pos[o] / d[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 2.0 * np.maximum(vn, 0) * nn
+        born = []
+        for k_ in range(NA):
+            aa = ang + 2 * math.pi * k_ / NA; a = np.array([math.cos(aa), math.sin(aa)]); t_ = np.clip(pos @ a, -Lb, Lb); cp = a[None, :] * t_[:, None]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th / 2
+            if hit.any():
+                nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th / 2 + 1)
+                vb = omega * np.stack([-pos[hit, 1], pos[hit, 0]], 1); ra = rng.uniform(-1.2, 1.2, len(nn)); c_, s_ = np.cos(ra), np.sin(ra)
+                nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1); vel[hit] = nr * spd + 0.15 * vb
+                for i in np.where(hit)[0] if False else np.where(np.isin(np.arange(len(pos)), np.where(hit)[0]))[0]:
+                    if cool[i] <= 0 and len(pos) + len(born) < cap: born.append(i); cool[i] = 0.12
+        if born:
+            bi = np.array(born); ang2 = rng.uniform(0, 6.283, len(bi)); nv = np.stack([np.cos(ang2), np.sin(ang2)], 1) * spd
+            pos = np.vstack([pos, pos[bi] + nv * 0.02 * 0 + rng.uniform(-2, 2, (len(bi), 2))]); vel = np.vstack([vel, nv]); cool = np.concatenate([cool, np.full(len(bi), 0.12)]); grp = np.concatenate([grp, np.full(len(bi), int(t / wave) % len(hues))])
+            evs.extend([t] * len(bi))
+        pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+        if len(pr):
+            i, j = pr[:, 0], pr[:, 1]; dv = pos[i] - pos[j]; dl = np.maximum(np.hypot(dv[:, 0], dv[:, 1]), 1e-6); nn = dv / dl[:, None]; ov = (2 * r - dl)[:, None] * 0.5
+            np.add.at(pos, i, nn * ov); np.add.at(pos, j, -nn * ov)
+            rv = ((vel[i] - vel[j]) * nn).sum(1, keepdims=True); imp = np.minimum(rv, 0) * 1.0
+            np.add.at(vel, i, -imp * nn); np.add.at(vel, j, imp * nn)
+        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= (spd / np.maximum(sp, 1.0))[:, None] ** 0.08
+
+    full_at = None
+    while t < tmax:
+        for _ in range(sub): step()
+        frames.append((pos.copy(), grp.copy(), ang, len(pos), t))
+        if len(pos) >= cap and full_at is None: full_at = len(frames)
+        if full_at is not None and len(frames) - full_at > 45: break
+    print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball crusher", "multiplying balls", "every hit splits", "thousands of balls"])
+    bg = make_bg2('black', grain=1.0); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None; last = None
+    et = np.array(evs); 
+    for q_ in range(0, len(et), 3):
+        ev.append((float(et[q_]), note(min(14, 2 + int(len(et[:q_]) ** 0.5 / 4)), 261.63), 0.3))
+    for fi, (ps, gp, an, nb, tt) in enumerate(frames):
+        fr = bg.copy(); cv2.circle(fr, C, int(R), (5, 5, 10), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (235, 235, 245), 3, cv2.LINE_AA)
+        # newest balls wave: balls of the current group get the group colour, older keep theirs
+        items = [(C[0] + x, C[1] + y, r, _cfs(hues[g], 215, 255)) for (x, y), g in zip(ps, gp)]
+        draw_spheres(fr, items, shadow=0.0)
+        for k_ in range(NA):
+            aa = an + 2 * math.pi * k_ / NA; p1 = (int(C[0] - math.cos(aa) * Lb), int(C[1] - math.sin(aa) * Lb)); p2 = (int(C[0] + math.cos(aa) * Lb), int(C[1] + math.sin(aa) * Lb))
+        for k_ in range(NA):
+            aa = an + 2 * math.pi * k_ / NA; a_ = (math.cos(aa), math.sin(aa)); p1 = (int(C[0] - a_[0] * Lb), int(C[1] - a_[1] * Lb)); p2 = (int(C[0] + a_[0] * Lb), int(C[1] + a_[1] * Lb))
+            cv2.line(fr, p1, p2, (90, 94, 112), int(th), cv2.LINE_AA); cv2.line(fr, p1, p2, (190, 195, 210), 3, cv2.LINE_AA)
+        cv2.circle(fr, C, 34, (190, 195, 210), -1, cv2.LINE_AA); cv2.circle(fr, C, 16, (60, 64, 90), -1, cv2.LINE_AA)
+        frac = min(1.0, nb / cap); bx0, bx1, by0 = 140, 940, 345
+        cv2.rectangle(fr, (bx0, by0 - 16), (bx1, by0 + 16), (40, 44, 70), -1, cv2.LINE_AA)
+        cv2.rectangle(fr, (bx0, by0 - 16), (int(bx0 + (bx1 - bx0) * frac), by0 + 16), _cfs(int(20 + 90 * frac), 200), -1, cv2.LINE_AA)
+        cv2.rectangle(fr, (bx0, by0 - 16), (bx1, by0 + 16), (230, 235, 255), 2, cv2.LINE_AA)
+        its = [(p.get('title', "EVERY HIT = 2 BALLS"), 540, 220, 72, (255, 255, 255)), (p.get('sub', "How many balls at the end?"), 540, 285, 40, (255, 220, 120)),
+               (f"BALLS: {nb}", 540, 1620, 96, (255, 255, 255)), ("Guess the final number!", 540, 1725, 42, (255, 255, 255))]
+        img = text_frame(fr, its); first = img if first is None else first; last = img; w.write(img)
+    for j in range(36):
+        fr = (np.array(last) * (0.6 if j > 3 else 1.0)).astype(np.uint8)
+        w.write(text_frame(fr, [(f"{len(pos)} BALLS!", 540, 960, 140, (90, 255, 160)), ("Follow for the next one!", 540, 1110, 48, (255, 220, 120))]))
+    for j in range(1, 10): w.write(cv2.addWeighted(last, 1 - j / 10.0, first, j / 10.0, 0))
+    ev += [(len(frames) / FPS + q * 0.05, 400 + q * 70, 0.5) for q in range(8)]
+    _tail(w, ev, meta, name, (len(frames) + 2) / FPS)
+
+
+MECH['crusher'] = sim_crusher
