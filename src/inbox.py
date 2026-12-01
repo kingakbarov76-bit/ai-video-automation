@@ -10,7 +10,7 @@ CH = {1: {"name": "Dreamy Earth", "handle": "@dreamyearthh", "env": "YT_REFRESH_
       2: {"name": "Natural Wonders Now", "handle": "@WildHorizonW", "env": "YT_REFRESH_TOKEN_2", "slots": [22, 3], "tkey": "titles2", "hold": "hold2", "sk": "slots2", "log": "uploaded2:"},
       3: {"name": "Tiny Bounce Lab", "handle": "@TinyBounceLab", "env": "YT_REFRESH_TOKEN_3", "slots": [9, 21], "tkey": "titles3", "hold": "hold3", "sk": "slots3", "log": "uploaded3:"}}
 def sub_url(ch=1): return f"https://www.youtube.com/{CH[ch]['handle']}?sub_confirmation=1"
-def ch_enabled(ch): return ch == 1 or bool(os.environ.get(CH[ch]["env"], "").strip())
+def ch_enabled(ch): return ch == 3 and bool(os.environ.get(CH[3]["env"], "").strip())      # only Tiny Bounce Lab is active; channels 1 and 2 are retired
 BASE_TAGS = ["shorts", "nature", "travel", "beautiful places", "places on earth", "relaxing", "calm nature", "scenery"]
 
 
@@ -311,7 +311,7 @@ def _handle(m, log):
         try:
             from src import yt as _y
             import main as _m
-            for c in (owner_targets() or [chat]): _say(c, stats_text(_y, _m._yt()) + ("\n\n" + stats_text(_y, _m._yt2(), 2) if ch_enabled(2) else "") + ("\n\n" + stats_text(_y, _m._yt3(), 3) if ch_enabled(3) else ""))
+            for c in (owner_targets() or [chat]): _say(c, stats_text(_y, _m._yt3(), 3))
         except Exception as e: _say(chat, "Statistikani olib bo'lmadi: " + str(e)[:100])
         return
     v = m.get("video") or (m.get("document") if str((m.get("document") or {}).get("mime_type", "")).startswith("video/") else None)
@@ -507,7 +507,7 @@ def stats_text(yt_mod, access, chn=1):
     cs = requests.get("https://www.googleapis.com/youtube/v3/channels", headers=h, params={"part": "statistics", "mine": "true"}, timeout=30).json()["items"][0]["statistics"]
     vids = yt_mod.my_videos_stats(access, limit=50)
     vids.sort(key=lambda v: v["published"], reverse=True)
-    lines = [f"\U0001F30D Dreamy Earth | {CH[chn]['name']}\n\U0001F4CA YouTube statistikasi", f"Obunachilar: {cs.get('subscriberCount', '?')} | Jami ko'rish: {cs.get('viewCount', '?')} | Videolar: {cs.get('videoCount', '?')}",
+    lines = [f"\U0001F30D {CH[chn]['name']}\n\U0001F4CA YouTube statistikasi", f"Obunachilar: {cs.get('subscriberCount', '?')} | Jami ko'rish: {cs.get('viewCount', '?')} | Videolar: {cs.get('videoCount', '?')}",
              f"Navbatda: {_q(chn)} ta video", "", "So'nggi videolar:"]
     for v in vids[:6]:
         lines.append(f"- {v['title'][:45]}: {v['views']} ko'rish, {v['likes']} layk ({v['published'][5:10]})")
@@ -523,13 +523,9 @@ def maybe_report(yt_mod, access, log=print, every_h=20, force=False, access2=Non
     st = _state()
     hour = (time.gmtime(time.time() + 5 * 3600)).tm_hour
     if not force and (hour != 9 or time.time() - st.get("last_report", 0) < every_h * 3600): return
-    txt = stats_text(yt_mod, access)
-    if access2:
-        try: txt += "\n\n" + stats_text(yt_mod, access2, 2)
-        except Exception as e: log("INBOX stats ch2 failed:", str(e)[:100])
-    if access3:
-        try: txt += "\n\n" + stats_text(yt_mod, access3, 3)
-        except Exception as e: log("INBOX stats ch3 failed:", str(e)[:100])
+    if not access3: return
+    try: txt = stats_text(yt_mod, access3, 3)
+    except Exception as e: log("INBOX stats ch3 failed:", str(e)[:100]); return
     for c in owner_targets(): _say(c, txt)
     st["last_report"] = time.time(); _save_state(st); log("INBOX: stats report sent")
 
