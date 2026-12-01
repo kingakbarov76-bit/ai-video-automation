@@ -331,7 +331,7 @@ def _handle(m, log):
             aw.pop(0); st["awaiting"] = aw; _save_state(st); _say(chat, "Yaxshi, bu video uchun joyni o'zim aniqlayman."); return
         _say(chat, "Video yuboring (izohga joy nomi). /status - navbat."); return
     capl = (m.get("caption") or "").strip().lower()
-    if st.get("refmode") or capl.startswith("ref") or capl.startswith("#ref"):
+    if True:      # every video the owner sends is a reference sample now (the old channels are retired; Tiny Bounce Lab videos are generated)
         try:
             g = _api("getFile", file_id=v["file_id"]); fp = (g.get("result") or {}).get("file_path")
             if not fp: _say(chat, "Namuna videoni olib bo'lmadi (20 MB dan katta bo'lishi mumkin)."); return
