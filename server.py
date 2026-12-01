@@ -13,6 +13,10 @@ def runner(mode):
     threading.Thread(target=keepalive, daemon=True).start()
     r = None
     try: r = job.execute(mode)
+    except Exception as e: print('RUN ERROR', str(e)[:200], flush=True)
+    try:
+        from src import commentbot; commentbot.run(lambda *a: print(*a, flush=True))
+    except Exception as e: print('COMMENTS error', str(e)[:200], flush=True)
     finally:
         if r != "busy": STATE["running"] = False   # a refused duplicate must not mark the real job as finished
 def start(mode):
