@@ -11,9 +11,9 @@ FPS = 30
 W, H = 540, 960
 CX, CY = 270, 480
 R0, RMAX = 128, 570
-BR = 10                     # ball radius
+BR = 11                     # ball radius
 RIN = R0 - BR               # ball centre touches this radius at a bounce
-NB = 96
+NB = 200
 TOT = 2000
 BPM = 150.0
 BEAT = 60.0 / BPM
@@ -39,16 +39,17 @@ T_END = SONG_END
 frames_n = int(DUR * FPS)
 
 # ---- bounce points: constant ball speed, chord length follows the note length (so rhythm == bounces)
-V = 150.0
-pts = []; ang_i = rng.uniform(-math.pi, math.pi)
+V = 300.0
+pts = []; ang_i = rng.uniform(-math.pi, math.pi); direction = 1
 for i, (t_, m_, d_) in enumerate(MEL):
     if i > 0:
         dt = t_ - MEL[i - 1][0]
-        chord = min(max(V * dt, 38.0), 2 * RIN * 0.985)
+        chord = min(max(V * dt, min(130.0, 60.0 + 200.0 * dt)) * rng.uniform(0.9, 1.1), 2 * RIN * 0.985)
         dlt = 2 * math.asin(chord / (2 * RIN))
-        ang_i += dlt * (1 if rng.random() < 0.6 else -1)
-    a = (ang_i + math.pi) % (2 * math.pi) - math.pi
-    pts.append((t_, a, CX + RIN * math.cos(a), CY + RIN * math.sin(a)))
+        if i % 9 == 0: direction = -direction                   # only an occasional change of direction
+        ang_i += dlt * direction
+    a_ = (ang_i + math.pi) % (2 * math.pi) - math.pi
+    pts.append((t_, a_, CX + RIN * math.cos(a_), CY + RIN * math.sin(a_)))
 
 def ball_pos(t):
     if t <= pts[0][0]:
@@ -67,9 +68,9 @@ rad = np.sqrt(dx * dx + dy * dy)
 th = np.arctan2(dy, dx)
 binmap = np.minimum(((th + np.pi) / (2 * np.pi) * NB).astype(np.int32), NB - 1)
 u_ = ((np.arctan2(dx, -dy) % (2 * np.pi)) / (2 * np.pi))
-hue01 = np.interp(u_, [0, .25, .5, .75, 1], [.60, .76, 1.02, 1.12, 1.60]) + (SEED % 5) * 0.02
-hsv = np.stack([(hue01 % 1) * 179, np.full_like(hue01, 235), np.full_like(hue01, 255)], -1).astype(np.uint8)
-base_rgb = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB).astype(np.float32) / 255.0
+_stops = np.array([[0.10, 0.28, 1.0], [0.62, 0.15, 1.0], [1.0, 0.38, 0.12], [1.0, 0.72, 0.15], [0.10, 0.28, 1.0]], np.float32)
+_xs = [0, .25, .5, .75, 1.0]
+base_rgb = np.stack([np.interp(u_, _xs, _stops[:, c]) for c in range(3)], -1).astype(np.float32)
 lines = 0.5 + 0.5 * np.cos(rad / 2.6 * 2 * np.pi)
 lines = np.clip((lines - 0.2) * 2.0, 0, 1) ** 1.1
 shade = np.clip(1.25 - (rad - R0) / 520.0, 0.45, 1.25)
@@ -117,9 +118,9 @@ def render(t, R, cnt, note_i):
         if core:
             sel = (d2 <= core) & orb_in[y0:y1, x0:x1]
             img[y0:y1, x0:x1][sel] = np.clip(col * 0.4 + 0.7, 0, 1)
-    for k in range(14, 0, -1):
+    for k in range(18, 0, -1):
         px, py = ball_pos(t - k * 0.02)
-        glow(px, py, BR * (1 - k / 18.0) * 1.5, (1 - k / 15.0) ** 1.6 * 0.9)
+        glow(px, py, BR * (1 - k / 22.0) * 1.5, (1 - k / 19.0) ** 1.6 * 0.9)
     px, py = ball_pos(t)
     glow(px, py, BR * 2.2, 0.55)
     glow(px, py, BR * 1.2, 0.9, core=BR)
@@ -133,8 +134,8 @@ def render(t, R, cnt, note_i):
     return np.array(pil)
 
 def spectrum():
-    a = rng.uniform(0, 1, NB); k = np.array([1, 2, 3, 2, 1], float); k /= k.sum()
-    a = np.convolve(np.r_[a[-2:], a, a[:2]], k, mode="valid")
+    a = rng.uniform(0, 1, NB); k = np.array([1, 2, 1], float); k /= k.sum()
+    a = np.convolve(np.r_[a[-1:], a, a[:1]], k, mode="valid")
     return ((a - a.min()) / (a.max() - a.min() + 1e-6)) ** 1.4
 
 ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-",
@@ -148,7 +149,7 @@ for fi in range(frames_n):
         while nxt < len(pts) and t >= pts[nxt][0]:
             kb = int((pts[nxt][1] + math.pi) / (2 * math.pi) * NB) % NB
             dd = np.minimum(np.abs(bins_i - kb), NB - np.abs(bins_i - kb))
-            bump = np.maximum(bump, np.exp(-(dd / 4.5) ** 2)); note_i = nxt; nxt += 1
+            bump = np.maximum(bump, np.exp(-(dd / 2.6) ** 2)); note_i = nxt; nxt += 1
         bump *= 0.9; spec_now += (spec_tgt - spec_now) * 0.3
         tt_ = max(0.0, (t - T0) / (T_END - T0)); target = (1 - tt_) ** 1.1
         base = R0 + (RMAX - R0) * math.sqrt(max(target, 0))
