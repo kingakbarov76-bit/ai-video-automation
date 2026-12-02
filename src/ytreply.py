@@ -34,8 +34,9 @@ def run_once(log=print, state={"day": "", "n": 0}):
     if state["day"] != today: state["day"], state["n"] = today, 0
     if state["n"] >= DAILY_MAX: return
     access = yt.access_token(cid, sec, rt)
-    now = datetime.datetime.utcnow()
-    for th in _threads(access):
+    now = datetime.datetime.utcnow(); ths = _threads(access); cand = 0
+    log(f"REPLY scan: {len(ths)} threads, replied today {state['n']}")
+    for th in ths:
         if state["n"] >= DAILY_MAX: break
         sn = th["snippet"]; top = sn["topLevelComment"]["snippet"]
         if sn.get("totalReplyCount", 0) > 0: continue
@@ -45,6 +46,7 @@ def run_once(log=print, state={"day": "", "n": 0}):
         if age > datetime.timedelta(days=3): continue
         msg = pick_reply(top.get("textDisplay") or top.get("textOriginal") or "")
         if not msg: continue
+        cand += 1
         body = {"snippet": {"parentId": th["snippet"]["topLevelComment"]["id"], "textOriginal": msg}}
         r = requests.post(f"{API}/comments?part=snippet", headers={"Authorization": f"Bearer {access}", "Content-Type": "application/json"}, data=json.dumps(body), timeout=30)
         if r.status_code != 200: log("REPLY failed:", r.status_code, r.text[:200]); return
