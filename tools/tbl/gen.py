@@ -3491,3 +3491,118 @@ def sim_press(name, p):
 
 
 MECH['press'] = sim_press
+
+
+# ---------------------------------------------------------------- rams: 4 diagonal plates close into a diamond; only crushed balls multiply
+def sim_rams(name, p):
+    from scipy.spatial import cKDTree
+    r = p.get('r', 9.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1600); spd = p.get('spd', 300.0)
+    hues = p.get('hues', [88, 12, 110, 60, 160, 28]); T = p.get('T', 1.7); L = 170.0; th = 34.0; Dmax, Dmin, Dc = 330.0, 62.0, 100.0; wave = p.get('wave', 3.4); k = p.get('k', 2); off = p.get('off', 0.14)
+    n0 = p.get('n0', 40); ang0 = rng.uniform(0, 6.283, n0); rad0 = 380 * np.sqrt(rng.uniform(0, 1, n0))
+    pos = np.stack([np.cos(ang0) * rad0, np.sin(ang0) * rad0], 1); va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(n0); grp = np.zeros(n0, int)
+    UD = [np.array([math.cos(math.radians(a_)), math.sin(math.radians(a_))]) for a_ in (45, 135, 225, 315)]
+    sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []; cev = []
+
+    def _sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+    def dist(tt):
+        ph = ((tt + off) / T) % 1.0
+        if ph < 0.32: u = 1.0 - _sm(ph / 0.32)
+        elif ph < 0.46: u = 0.0
+        elif ph < 0.82: u = _sm((ph - 0.46) / 0.36)
+        else: u = 1.0
+        return Dmin + (Dmax - Dmin) * u
+    def segs_d(d):
+        s = []
+        for u in UD:
+            tg = np.array([-u[1], u[0]]); c = u * d; s.append((c - tg * L / 2, c + tg * L / 2))
+        return s
+
+    def step():
+        nonlocal pos, vel, cool, grp, t
+        pos = pos + vel * dt; t += dt; cool = np.maximum(cool - dt, 0); d = dist(t)
+        dd = np.hypot(pos[:, 0], pos[:, 1]); o = dd > R - r
+        if o.any():
+            nn = pos[o] / dd[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 2.0 * np.maximum(vn, 0) * nn
+        for (a, b) in segs_d(d):
+            ab = b - a; tt = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1); cp = a[None, :] + tt[:, None] * ab[None, :]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th / 2
+            if hit.any():
+                nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th / 2 + 1)
+                ra = rng.uniform(-0.8, 0.8, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1)
+                vel[hit] = nr * spd
+        if d < Dc:      # plates shut: balls caught in the diamond are crushed once and duplicate
+            ins = np.where((np.abs(pos[:, 0]) + np.abs(pos[:, 1]) < d * 1.414 + 6) & (cool <= 0))[0]
+            room = cap - len(pos)
+            if len(ins) and room > 0:
+                ins = ins[:max(1, room // k)]; cool[ins] = 0.9
+                src = np.repeat(ins, k); a2 = rng.uniform(0, 6.283, len(src)); nv = np.stack([np.cos(a2), np.sin(a2)], 1) * spd
+                gcur = int(t / wave) % len(hues); ng = np.full(len(src), gcur)
+                cev.extend([(t, float(pos[q_, 0]), float(pos[q_, 1]), gcur) for q_ in ins])
+                ax = np.where(np.abs(pos[ins, 0]) >= np.abs(pos[ins, 1]), 0, 1); sgn = np.sign(pos[ins, ax] + 1e-3)
+                new = np.zeros((len(ins), 2)); new[np.arange(len(ins)), ax] = sgn * (L * 0.62 + th); new[np.arange(len(ins)), 1 - ax] = rng.uniform(-8, 8, len(ins))
+                vv = np.zeros((len(ins), 2)); vv[np.arange(len(ins)), ax] = sgn * spd; vv[np.arange(len(ins)), 1 - ax] = rng.uniform(-0.4, 0.4, len(ins)) * spd
+                np_ = pos[src] + rng.uniform(-3, 3, (len(src), 2)); pos[ins] = new; vel[ins] = vv
+                pos = np.vstack([pos, np_]); vel = np.vstack([vel, nv]); cool = np.concatenate([cool, np.full(len(src), 0.9)]); grp = np.concatenate([grp, ng]); evs.extend([t] * len(ins))
+        pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+        if len(pr):
+            i, j = pr[:, 0], pr[:, 1]; dv = pos[i] - pos[j]; dl = np.maximum(np.hypot(dv[:, 0], dv[:, 1]), 1e-6); nn = dv / dl[:, None]; ov = (2 * r - dl)[:, None] * 0.5
+            np.add.at(pos, i, nn * ov); np.add.at(pos, j, -nn * ov)
+            rv = ((vel[i] - vel[j]) * nn).sum(1, keepdims=True); imp = np.minimum(rv, 0)
+            np.add.at(vel, i, -imp * nn); np.add.at(vel, j, imp * nn)
+        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= (spd / np.maximum(sp, 1.0))[:, None] ** 0.08
+
+    full_at = None
+    while t < tmax:
+        for _ in range(sub): step()
+        frames.append((pos.copy(), grp.copy(), dist(t), len(pos)))
+        if len(pos) >= cap and full_at is None: full_at = len(frames)
+        if full_at is not None and len(frames) - full_at > 25: break
+    print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["hydraulic press", "ball crusher", "duplication", "satisfying", "oddly satisfying", "asmr"])
+    bg = np.zeros((H, W, 3), np.uint8); bg[:] = (6, 6, 14); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
+    cev_t = np.array([c_[0] for c_ in cev]) if cev else np.zeros(0); prs = np.random.default_rng(11).uniform(0, 6.283, (len(cev), 7))
+    et = np.array(evs)
+    for q_ in range(0, len(et), 3): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 4)), 261.63), 0.26))
+    tc_ = 0.32 * T - off
+    while tc_ < 0.0: tc_ += T
+    while tc_ < len(frames) / FPS: ev.append((tc_, 55.0, 0.6)); ev.append((tc_, 110.0, 0.32)); ev.append((tc_, 196.0, 0.2)); tc_ += T
+    ZF = 70
+    GR, GL, GD = (150, 155, 166), (200, 205, 215), (95, 99, 110)
+
+    def render(fi, zoom=1.0, fin=False, flash=0.0):
+        ps, gp, d, nb = frames[min(fi, len(frames) - 1)]
+        fr = bg.copy(); cv2.circle(fr, C, int(R), (0, 0, 0), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (245, 245, 250), 4, cv2.LINE_AA)
+        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 225, 255)) for (x, y), gg in zip(ps, gp)], shadow=0.0)
+        for u in UD:       # arms to the screen edge, then the plate
+            c0 = (int(C[0] + u[0] * (d + th / 2)), int(C[1] + u[1] * (d + th / 2))); c1 = (int(C[0] + u[0] * 1500), int(C[1] + u[1] * 1500))
+            cv2.line(fr, c0, c1, GR, 14, cv2.LINE_AA); cv2.line(fr, c0, c1, GL, 3, cv2.LINE_AA)
+        for (a, b) in segs_d(d):
+            pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
+            cv2.line(fr, pa, pb, GR, int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, GL, 4, cv2.LINE_AA)
+        ft = (fi + 1) / float(FPS)
+        if len(cev_t) and not fin:
+            lo, hi = np.searchsorted(cev_t, ft - 0.5), np.searchsorted(cev_t, ft)
+            for q_ in range(lo, hi):
+                te, ex, ey, eg = cev[q_]; f_ = (ft - te) / 0.5
+                for k_ in range(7):
+                    dd2 = 95.0 * (0.5 + 0.5 * math.sin(prs[q_, k_] * 3.1)) * (1 - (1 - f_) ** 2) + 12
+                    cv2.circle(fr, (int(C[0] + ex + math.cos(prs[q_, k_]) * dd2), int(C[1] + ey + math.sin(prs[q_, k_]) * dd2)), max(1, int(5 * (1 - f_))), _cfs(hues[eg], 110, 255), -1, cv2.LINE_AA)
+            sh = float(np.sum(np.exp(-(ft - cev_t[max(0, hi - 40):hi]) / 0.07))) if hi else 0.0; sa = min(9.0, 0.3 * sh)
+            if sa > 0.4:
+                M = np.float32([[1, 0, sa * math.sin(fi * 2.3)], [0, 1, sa * math.cos(fi * 3.1)]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
+        if zoom != 1.0:
+            M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
+        its = [(p.get('title', "HOW MANY BALLS?"), 540, 250, p.get('tsize', 100), (255, 255, 255)), (f"{nb}", 540, 1680, 110, (255, 255, 255))]
+        if fin: its = [(f"{nb} BALLS!", 540, 1650, 120, (90, 255, 160)), ("Follow for the next one!", 540, 1765, 46, (255, 220, 120))]
+        fr = text_frame(fr, its)
+        if flash > 0: fr = cv2.addWeighted(fr, 1 - flash, np.full_like(fr, 255), flash, 0)
+        return fr
+    for fi in range(len(frames)):
+        img = render(fi); first = img if first is None else first; w.write(img)
+    for j in range(ZF): w.write(render(len(frames) - 1, zoom=1.0 + 1.5 * (j / float(ZF)) ** 1.5, fin=True, flash=max(0.0, 0.7 * (1 - j / 10.0)) if j < 10 else 0.0))
+    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, zoom=2.5, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
+    tl = len(frames) / FPS
+    ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
+    _tail(w, ev, meta, name, tl)
+
+
+MECH['rams'] = sim_rams
