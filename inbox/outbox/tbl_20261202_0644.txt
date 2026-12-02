@@ -1,4 +1,0 @@
-Xato yo'q: uploaded3 slotlari (19:00, 01:00 UTC) o'z vaqtida chiqqan, hold=False, kvota/token muammosi yo'q.
-Ko'rishlar: yangi shakl-videolar (Heart 1266/10 layk, Donut 1065/5, Hamburger 975/6 — 6-17 soatda) eski formatlar (1300-2300 ko'rish, 5-23 layk) dan yaxshi emas, balki biroz past. avg_pct: -1 (ma'lumot yo'q) yangi videolarda.
-Trend: shakl formati >=2x emas, shuning uchun yangi shakllar qo'shilmadi, hech narsa o'zgartirilmadi. Eng yaxshi: "Will This Ball Fill The Whole Circle?" 2314/22.
-Navbat: 31 video (sim #15 keyingi), yetarli. Eslatma: Dec 1 08:11 dagi 3 video 0 ko'rish; "Boss Ball" 5 soatda 4 ko'rish — kuzatuvda.
