@@ -3369,12 +3369,12 @@ def sim_press(name, p):
     from scipy.spatial import cKDTree
     r = p.get('r', 15.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1100); spd = p.get('spd', 300.0)
     hues = p.get('hues', [335, 200, 55, 280, 8, 145, 320, 215]); T = p.get('T', 1.6); Gmax, Gmin, Gc = 250.0, 8.0, 40.0; PH = 155.0; th = 43.0; FL = 125.0; cd = 0.9; wave = p.get('wave', 3.6); k = p.get('k', 2)
-    n0 = p.get('n0', 5); race = p.get('race', False); pos = rng.uniform(-170, 170, (n0, 2)); va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(n0); grp = (np.arange(n0) % 2) if race else np.zeros(n0, int)
+    n0 = p.get('n0', 5); race = p.get('race', False); pos = rng.uniform(-170, 170, (n0, 2)) if n0 < 20 else (lambda ang_, rad_: np.stack([np.cos(ang_) * rad_, np.sin(ang_) * rad_], 1))(rng.uniform(0, 6.283, n0), 380 * np.sqrt(rng.uniform(0, 1, n0))); va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(n0); grp = (np.arange(n0) % 2) if race else np.zeros(n0, int)
     sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []; cev = []
 
     def _sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
     def gap(tt):
-        ph = (tt / T) % 1.0
+        ph = ((tt + p.get('off', 0.0)) / T) % 1.0
         if ph < 0.32: u = 1.0 - _sm(ph / 0.32)            # fast close
         elif ph < 0.44: u = 0.0                            # held shut: crush
         elif ph < 0.80: u = _sm((ph - 0.44) / 0.36)        # slower open
@@ -3433,8 +3433,9 @@ def sim_press(name, p):
     et = np.array(evs)
     for q_ in range(0, len(et), 3): ev.append((float(et[q_]), note(min(16, 2 + int(math.sqrt(q_) / 3)), 261.63), 0.28))
     ZF = 60
-    tc_ = 0.32 * T
-    while tc_ < len(frames) / FPS: ev.append((tc_, 62.0, 0.45)); ev.append((tc_, 124.0, 0.25)); tc_ += T
+    tc_ = 0.32 * T - p.get('off', 0.0)
+    while tc_ < 0.0: tc_ += T
+    while tc_ < len(frames) / FPS: ev.append((tc_, 62.0, 0.55)); ev.append((tc_, 124.0, 0.3)); ev.append((tc_, 196.0, 0.2)); tc_ += T
 
     def render(fi, zoom=1.0, fin=False):
         ps, gp, g, nb = frames[min(fi, len(frames) - 1)]
@@ -3475,7 +3476,7 @@ def sim_press(name, p):
         its = []
         if race:
             n1 = int(np.sum(gp == 0)); n2 = int(np.sum(gp == 1)); tot = max(1, n1 + n2)
-            its = [(p.get('title', "WHICH COLOR WINS?"), 540, 250, 64, (255, 255, 255)), (f"RED {100 * n1 // tot}%", 340, 1640, 80, _cfs(hues[0], 200, 255)), (f"BLUE {100 * n2 // tot}%", 740, 1640, 80, _cfs(hues[1], 200, 255))]
+            its = [(p.get('title', "WHICH COLOR WINS?"), 540, 250, p.get('tsize', 64), (255, 255, 255)), (f"RED {100 * n1 // tot}%", 340, 1640, 80, _cfs(hues[0], 200, 255)), (f"BLUE {100 * n2 // tot}%", 740, 1640, 80, _cfs(hues[1], 200, 255))]
         if fin: its = [(f"{nb} BALLS!", 540, 1620, 110, (90, 255, 160)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
         if fin and race:
             n1 = int(np.sum(gp == 0)); n2 = int(np.sum(gp == 1)); its = [("RED WINS!" if n1 >= n2 else "BLUE WINS!", 540, 1620, 110, _cfs(hues[0] if n1 >= n2 else hues[1], 200, 255)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
