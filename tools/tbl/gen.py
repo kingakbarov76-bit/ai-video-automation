@@ -3565,7 +3565,7 @@ def sim_rams(name, p):
     tc_ = 0.32 * T - off
     while tc_ < 0.0: tc_ += T
     while tc_ < len(frames) / FPS: ev.append((tc_, 55.0, 0.6)); ev.append((tc_, 110.0, 0.32)); ev.append((tc_, 196.0, 0.2)); tc_ += T
-    ZF = 80; ZC = (C[0] + 130, C[1] - 90)
+    ZF = 36; ZC = (C[0] + 130, C[1] - 90)
     GR, GL, GD = (150, 155, 166), (200, 205, 215), (95, 99, 110)
 
     def render(fi, zoom=1.0, fin=False, flash=0.0):
@@ -3592,15 +3592,14 @@ def sim_rams(name, p):
         if zoom != 1.0:
             M = np.float32([[zoom, 0, ZC[0] - zoom * ZC[0]], [0, zoom, ZC[1] - zoom * ZC[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
         its = [(p.get('title', "HOW MANY BALLS?"), 540, 250, p.get('tsize', 100), (255, 255, 255)), (f"{nb}", 540, 1680, 110, (255, 255, 255))]
-        if fin: fr[1560:1840] = (fr[1560:1840] * 0.4).astype(np.uint8)
-        if fin: its = [(f"{nb} BALLS!", 540, 1650, 120, (90, 255, 160)), ("Follow for the next one!", 540, 1765, 46, (255, 220, 120))]
+        if fin: its = [(f"{nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
         fr = text_frame(fr, its)
         if flash > 0: fr = cv2.addWeighted(fr, 1 - flash, np.full_like(fr, 255), flash, 0)
         return fr
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
-    for j in range(ZF): w.write(render(len(frames) - 1, zoom=1.0 + 2.6 * (j / float(ZF)) ** 1.5, fin=True, flash=max(0.0, 0.7 * (1 - j / 10.0)) if j < 10 else 0.0))
-    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, zoom=3.6, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
+    for j in range(ZF): w.write(render(len(frames) - 1, zoom=1.0 + 0.04 * (j / float(ZF)), fin=True))
+    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, zoom=1.04, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
     tl = len(frames) / FPS
     ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
     _tail(w, ev, meta, name, tl)
