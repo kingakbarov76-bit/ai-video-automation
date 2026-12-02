@@ -119,5 +119,8 @@ if __name__ == "__main__":
     if os.environ.get("TG_BOT_TOKEN"):
         from src import inbox
         threading.Thread(target=inbox.poll_loop, args=(lambda *a: print(*a, flush=True),), daemon=True).start()
+    if os.environ.get("YT_REFRESH_TOKEN_3"):
+        from src import ytreply
+        threading.Thread(target=ytreply.loop, args=(lambda *a: print(*a, flush=True),), daemon=True).start()
     threading.Timer(40, lambda: start("run")).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "10000"))), H).serve_forever()
