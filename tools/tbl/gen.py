@@ -3740,7 +3740,7 @@ def sim_grav(name, p):
     TN = ['RED', 'BLUE', 'GREEN', 'ORANGE']
     a0 = rng.uniform(0, 6.283, n0); r0 = 380 * np.sqrt(rng.uniform(0, 1, n0)); pos = np.stack([np.cos(a0) * r0, np.sin(a0) * r0], 1)
     va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * 120; cool = np.zeros(n0); grp = (np.arange(n0) % 4) if war else np.zeros(n0, int)
-    A = [rng.uniform(0, 6.283), rng.uniform(0, 6.283), rng.uniform(0, 6.283)]
+    A = [rng.uniform(0, 6.283), rng.uniform(0, 6.283), rng.uniform(0, 6.283)]; lv = [0, 0.0]
     sub = sub_; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0) + pre; frames = []; hits = []; cev = []
     U = lambda a_: np.array([math.cos(a_), math.sin(a_)])
     def omegas(nb):
@@ -3770,6 +3770,11 @@ def sim_grav(name, p):
         dd = np.hypot(pos[:, 0], pos[:, 1]); o = dd > R - r
         if o.any():
             nn = pos[o] / dd[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 1.4 * np.maximum(vn, 0) * nn; vel[o] *= 0.985
+        if not war:
+            if t > pre and int((t - pre) / wave) % len(hues) != lv[0] % len(hues) and (t - pre) // wave > lv[1]: lv[0] = int((t - pre) / wave) % len(hues); lv[1] = (t - pre) // wave; lv.append(A[0]) if len(lv) == 2 else lv.__setitem__(2, A[0])
+            if len(lv) > 2:
+                sw = A[0] - lv[2]; ph = np.arctan2(pos[:, 1], pos[:, 0]); beh = np.mod(A[0] - ph, 2 * math.pi)
+                m_ = (beh <= sw) & (grp != lv[0]); grp[m_] = lv[0]
         hitall = np.zeros(len(pos), bool)
         for (a, b, th) in segs():
             ab = b - a; tt = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1); cp = a[None, :] + tt[:, None] * ab[None, :]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th * HW / 2
@@ -3778,8 +3783,8 @@ def sim_grav(name, p):
                 ra = rng.uniform(-0.6, 0.6, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1); cph = cp[hit]; vs = np.stack([-cph[:, 1], cph[:, 0]], 1) * (omegas(len(pos))[0] if mach in ('katana', 'fan', 'war', 'clock') else 1.0) * OM; vel[hit] = vs * 0.9 + nr * 260 + np.array([0.0, -60.0]); hitall |= hit
         room = cap - len(pos); ins = np.where(hitall & (cool <= 0))[0]
         if len(ins) and room > 0:
-            ins = ins[:room]; cool[ins] = CD
-            if not war: gcur = int((t - pre) / wave) % len(hues) if t > pre else 0; grp[ins] = gcur; ng = np.full(len(ins), gcur)
+            ins = ins[:max(1, room // max(1, K - 1))]; cool[ins] = CD
+            if not war: gcur = lv[0]; ng = np.full(len(ins), gcur)
             else: ng = grp[ins].copy()
             ins_ = np.repeat(ins, K - 1); ng = np.repeat(ng, K - 1); a2 = rng.uniform(0, 6.283, len(ins_)); nv = vel[ins_] * 0.5 + np.stack([np.cos(a2), np.sin(a2)], 1) * 140; np_ = pos[ins_] + rng.uniform(-6, 6, (len(ins_), 2))
             if t > pre:
@@ -3794,17 +3799,20 @@ def sim_grav(name, p):
             if war:
                 df = grp[i] != grp[j]
                 if df.any():
-                    ii, jj = i[df], j[df]; fl = rng.random(len(ii)) < 0.02; sw = rng.random(len(ii)) < 0.5
-                    gi_, gj_ = grp[ii].copy(), grp[jj].copy()
-                    grp[jj[fl & sw]] = gi_[fl & sw]; grp[ii[fl & ~sw]] = gj_[fl & ~sw]
-        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= np.minimum(1.0, 1500.0 / np.maximum(sp, 1.0))[:, None]
+                    ii, jj = i[df], j[df]; cn_ = np.bincount(grp, minlength=4) + 1.0
+                    gi_, gj_ = grp[ii].copy(), grp[jj].copy(); ri = 1.0; rj = 1.0
+                    fi_ = rng.random(len(ii)) < 0.006 * ri; fj_ = rng.random(len(ii)) < 0.006 * rj
+                    grp[ii[fi_]] = gj_[fi_]; grp[jj[fj_ & ~fi_]] = gi_[fj_ & ~fi_]
+        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= np.minimum(1.0, 1500.0 / np.maximum(sp, 1.0))[:, None]; vel[sp < 30] *= 0.5
 
     full_at = None; steps = 0
     while t < tmax:
         for _ in range(sub): step()
         if t >= pre: frames.append((pos.copy(), grp.copy(), segs(), len(pos), np.bincount(grp, minlength=4) if war else None))
         if len(pos) >= cap and full_at is None: full_at = len(frames)
-        if full_at is not None and len(frames) - full_at > 20: break
+        if full_at is not None:
+            if not war and len(frames) - full_at > 20: break
+            if war and (len(frames) - full_at > 20) and (np.bincount(grp, minlength=4).max() >= 0.8 * len(pos) or len(frames) - full_at > 6 * FPS): break
     cnt = frames[-1][4]; print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), cnt, flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball simulation", "multiplying balls", "satisfying", "oddly satisfying", "asmr"] + p.get('tags', []))
     yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32); f_ = np.exp(-((xx_ - 540) ** 2 + (yy_ - 1000) ** 2) / (2 * 520.0 ** 2))[..., None]
@@ -3832,9 +3840,9 @@ def sim_grav(name, p):
                     fr = cv2.addWeighted(ov, 0.10, fr, 0.90, 0); ov = fr.copy()
                 hb = P(a - u_ * 95); hf = P(a + u_ * 36)
                 cv2.line(fr, tuple(hb.astype(int)), tuple(hf.astype(int)), (28, 18, 30), 15, cv2.LINE_AA)
-                for q3 in range(1, 8): cc_ = hb + (hf - hb) * q3 / 8.0; cv2.circle(fr, (int(cc_[0]), int(cc_[1])), 4, (40, 40, 210), -1, cv2.LINE_AA)
-                cv2.circle(fr, tuple(hf.astype(int)), 13, (60, 190, 230), -1, cv2.LINE_AA); cv2.circle(fr, tuple(hf.astype(int)), 13, (30, 120, 170), 2, cv2.LINE_AA)
-                poly = np.array([P(a + u_ * 36 + n_ * 7), P(b), P(a + u_ * 36 - n_ * 5)], np.int32); cv2.fillPoly(fr, [poly], (236, 238, 246), cv2.LINE_AA)
+                for q3 in range(1, 8): cc_ = hb + (hf - hb) * q3 / 8.0; cv2.circle(fr, (int(cc_[0]), int(cc_[1])), 4, (215, 45, 45), -1, cv2.LINE_AA)
+                cv2.circle(fr, tuple(hf.astype(int)), 13, (235, 190, 70), -1, cv2.LINE_AA); cv2.circle(fr, tuple(hf.astype(int)), 13, (150, 110, 30), 2, cv2.LINE_AA)
+                poly = np.array([P(a + u_ * 36 + n_ * 5), P(b), P(a + u_ * 36 - n_ * 3.5)], np.int32); cv2.fillPoly(fr, [poly], (236, 238, 246), cv2.LINE_AA)
                 cv2.line(fr, tuple(P(a + u_ * 36 + n_ * 7).astype(int)), tuple(P(b).astype(int)), (255, 255, 255), 2, cv2.LINE_AA)
             else: cv2.line(fr, pa, pb, GR, int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, GL, 3, cv2.LINE_AA)
         cv2.circle(fr, C, 22, (70, 72, 82), -1, cv2.LINE_AA); cv2.circle(fr, C, 22, GL, 3, cv2.LINE_AA)
@@ -3850,15 +3858,14 @@ def sim_grav(name, p):
         if war:
             xs = [180, 400, 640, 880]
             for k_ in range(4): its.append((f"{int(cn[k_])}", xs[k_], 1640, 62, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[k_], 230, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])))
-        else: its.append((f"{nb}", 540, 1680, 110, (255, 255, 255)))
+        else: its.append((f"{min(nb, cap)}", 540, 1680, 110, (255, 255, 255)))
         if fin:
             if war: wn = int(np.argmax(cn)); its = [(f"{TN[wn]} WINS!", 540, 250, 130, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[wn], 200, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
-            else: its = [(f"{nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
+            else: its = [(f"{cap if nb >= cap - 6 else nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
         return text_frame(fr, its)
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
     for j in range(36): w.write(render(len(frames) - 1, fin=True))
-    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
     tl = len(frames) / FPS
     ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
     _tail(w, ev, meta, name, tl)
