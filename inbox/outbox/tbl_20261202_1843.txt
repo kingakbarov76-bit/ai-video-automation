@@ -1,0 +1,4 @@
+Xato yo'q: uploaded3 muammosi, hold3, kvota, token xabari ko'rinmadi (QUEUE3: hold=False, RESULT: OK).
+Shakl-format (Multiplying Balls Inside) ~30 soatda: Heart 1362 ko'rish/11 layk, Donut 1079/5, Hamburger 976/6. Eski formatlar: 1000-1800 ko'rish (Pip 1655-1827, Plinko 1314, Circle 2347/23 layk).
+Xulosa: shakl-format eskidan yaxshi emas (>=2x yo'q, hatto biroz past); avg_pct yangi videolarda -1 (ma'lumot yo'q). Trafik 96% Shorts feed.
+Navbat: sim #19 dan, 13 ta navbatda (yetarli). Hech narsa o'zgartirilmadi, yangi shakl ishlab chiqarilmadi. Stats tarixi (stats branch) yangilandi.
