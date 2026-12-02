@@ -138,3 +138,10 @@ def feed_stats(access, days=60, limit=200):
                 "sort": "-views", "maxResults": limit})
     if r.status_code != 200: raise RuntimeError(f"feed analytics HTTP {r.status_code}: {r.text[:200]}")
     return {row[0]: {"views": row[1], "avg_s": row[2], "avg_pct": row[3]} for row in r.json().get("rows", [])}
+
+def comment(access, video_id, text):
+    """Top-level comment from the channel owner (needs the youtube.force-ssl scope). ~50 quota units. The API cannot pin it."""
+    body = {"snippet": {"videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": text[:500]}}}}
+    r = requests.post("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", headers={"Authorization": f"Bearer {access}", "Content-Type": "application/json"}, data=json.dumps(body), timeout=30)
+    if r.status_code != 200: raise RuntimeError(f"comment HTTP {r.status_code}: {r.text[:300]}")
+    return r.json().get("id")
