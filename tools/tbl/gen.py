@@ -3535,9 +3535,9 @@ def sim_rams(name, p):
             if len(ins) and room > 0:
                 ins = ins[:max(1, room // k)]; cool[ins] = 0.9
                 src = np.repeat(ins, k); a2 = rng.uniform(0, 6.283, len(src)); nv = np.stack([np.cos(a2), np.sin(a2)], 1) * spd
-                gcur = int(t / wave) % len(hues); ng = np.full(len(src), gcur)
-                cev.extend([(t, float(pos[q_, 0]), float(pos[q_, 1]), gcur) for q_ in ins])
                 ax = np.where(np.abs(pos[ins, 0]) >= np.abs(pos[ins, 1]), 0, 1); sgn = np.sign(pos[ins, ax] + 1e-3)
+                gi = np.full(len(ins), int(t / wave) % len(hues)); ng = np.repeat(gi, k)
+                cev.extend([(t, float(pos[q_, 0]), float(pos[q_, 1]), int(gi[n_])) for n_, q_ in enumerate(ins)]); grp[ins] = gi
                 new = np.zeros((len(ins), 2)); new[np.arange(len(ins)), ax] = sgn * (L * 0.62 + th); new[np.arange(len(ins)), 1 - ax] = rng.uniform(-8, 8, len(ins))
                 vv = np.zeros((len(ins), 2)); vv[np.arange(len(ins)), ax] = sgn * spd; vv[np.arange(len(ins)), 1 - ax] = rng.uniform(-0.4, 0.4, len(ins)) * spd
                 np_ = pos[src] + rng.uniform(-3, 3, (len(src), 2)); pos[ins] = new; vel[ins] = vv
@@ -3548,7 +3548,7 @@ def sim_rams(name, p):
             np.add.at(pos, i, nn * ov); np.add.at(pos, j, -nn * ov)
             rv = ((vel[i] - vel[j]) * nn).sum(1, keepdims=True); imp = np.minimum(rv, 0)
             np.add.at(vel, i, -imp * nn); np.add.at(vel, j, imp * nn)
-        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= (spd / np.maximum(sp, 1.0))[:, None] ** 0.08
+        sp = np.hypot(vel[:, 0], vel[:, 1]); se = spd * max(0.3, 1.0 - 0.7 * len(pos) / cap); vel *= (se / np.maximum(sp, 1.0))[:, None] ** 0.15
 
     full_at = None
     while t < tmax:
@@ -3565,7 +3565,7 @@ def sim_rams(name, p):
     tc_ = 0.32 * T - off
     while tc_ < 0.0: tc_ += T
     while tc_ < len(frames) / FPS: ev.append((tc_, 55.0, 0.6)); ev.append((tc_, 110.0, 0.32)); ev.append((tc_, 196.0, 0.2)); tc_ += T
-    ZF = 70
+    ZF = 80; ZC = (C[0] + 130, C[1] - 90)
     GR, GL, GD = (150, 155, 166), (200, 205, 215), (95, 99, 110)
 
     def render(fi, zoom=1.0, fin=False, flash=0.0):
@@ -3590,16 +3590,17 @@ def sim_rams(name, p):
             if sa > 0.4:
                 M = np.float32([[1, 0, sa * math.sin(fi * 2.3)], [0, 1, sa * math.cos(fi * 3.1)]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
         if zoom != 1.0:
-            M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
+            M = np.float32([[zoom, 0, ZC[0] - zoom * ZC[0]], [0, zoom, ZC[1] - zoom * ZC[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
         its = [(p.get('title', "HOW MANY BALLS?"), 540, 250, p.get('tsize', 100), (255, 255, 255)), (f"{nb}", 540, 1680, 110, (255, 255, 255))]
+        if fin: fr[1560:1840] = (fr[1560:1840] * 0.4).astype(np.uint8)
         if fin: its = [(f"{nb} BALLS!", 540, 1650, 120, (90, 255, 160)), ("Follow for the next one!", 540, 1765, 46, (255, 220, 120))]
         fr = text_frame(fr, its)
         if flash > 0: fr = cv2.addWeighted(fr, 1 - flash, np.full_like(fr, 255), flash, 0)
         return fr
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
-    for j in range(ZF): w.write(render(len(frames) - 1, zoom=1.0 + 1.5 * (j / float(ZF)) ** 1.5, fin=True, flash=max(0.0, 0.7 * (1 - j / 10.0)) if j < 10 else 0.0))
-    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, zoom=2.5, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
+    for j in range(ZF): w.write(render(len(frames) - 1, zoom=1.0 + 2.6 * (j / float(ZF)) ** 1.5, fin=True, flash=max(0.0, 0.7 * (1 - j / 10.0)) if j < 10 else 0.0))
+    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, zoom=3.6, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
     tl = len(frames) / FPS
     ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
     _tail(w, ev, meta, name, tl)
