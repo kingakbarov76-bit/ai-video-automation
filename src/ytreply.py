@@ -59,4 +59,4 @@ def loop(log=print):
     while True:
         try: run_once(log)
         except Exception as e: log("REPLY loop error:", str(e)[:200])
-        time.sleep(1800)
+        time.sleep(600)
