@@ -3369,7 +3369,7 @@ def sim_press(name, p):
     from scipy.spatial import cKDTree
     r = p.get('r', 15.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 1100); spd = p.get('spd', 300.0)
     hues = p.get('hues', [335, 200, 55, 280, 8, 145, 320, 215]); T = p.get('T', 1.6); Gmax, Gmin, Gc = 250.0, 8.0, 40.0; PH = 155.0; th = 43.0; FL = 125.0; cd = 0.9; wave = p.get('wave', 3.6); k = p.get('k', 2)
-    pos = rng.uniform(-170, 170, (5, 2)); va = rng.uniform(0, 6.283, 5); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(5); grp = np.zeros(5, int)
+    n0 = p.get('n0', 5); race = p.get('race', False); pos = rng.uniform(-170, 170, (n0, 2)); va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(n0); grp = (np.arange(n0) % 2) if race else np.zeros(n0, int)
     sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0); frames = []; evs = []; cev = []
 
     def _sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
@@ -3407,7 +3407,7 @@ def sim_press(name, p):
             if len(ins) and room > 0:
                 ins = ins[:max(1, room // k)]; cool[ins] = cd
                 src = np.repeat(ins, k); a2 = rng.uniform(0, 6.283, len(src)); nv = np.stack([np.cos(a2), np.sin(a2)], 1) * spd
-                ng = np.full(len(src), int(t / wave) % len(hues))
+                ng = grp[src].copy() if race else np.full(len(src), int(t / wave) % len(hues))
                 np_ = pos[src] + np.stack([rng.uniform(-3, 3, len(src)), np.sign(rng.uniform(-1, 1, len(src))) * (PH + r + 6) * 0 + rng.uniform(-3, 3, len(src))], 1)
                 pos[ins, 1] = np.sign(pos[ins, 1] + 1e-3) * (PH + r + th / 2 + 4)      # crushed ball is squirted out of the open end
                 vel[ins] = np.stack([rng.uniform(-0.5, 0.5, len(ins)), np.sign(pos[ins, 1])], 1) * spd
@@ -3473,7 +3473,12 @@ def sim_press(name, p):
         if zoom != 1.0:
             M = np.float32([[zoom, 0, C[0] - zoom * C[0]], [0, zoom, C[1] - zoom * C[1]]]); fr = cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR)
         its = []
+        if race:
+            n1 = int(np.sum(gp == 0)); n2 = int(np.sum(gp == 1)); tot = max(1, n1 + n2)
+            its = [(p.get('title', "WHICH COLOR WINS?"), 540, 250, 64, (255, 255, 255)), (f"RED {100 * n1 // tot}%", 340, 1640, 80, _cfs(hues[0], 200, 255)), (f"BLUE {100 * n2 // tot}%", 740, 1640, 80, _cfs(hues[1], 200, 255))]
         if fin: its = [(f"{nb} BALLS!", 540, 1620, 110, (90, 255, 160)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
+        if fin and race:
+            n1 = int(np.sum(gp == 0)); n2 = int(np.sum(gp == 1)); its = [("RED WINS!" if n1 >= n2 else "BLUE WINS!", 540, 1620, 110, _cfs(hues[0] if n1 >= n2 else hues[1], 200, 255)), ("Follow for the next one!", 540, 1735, 46, (255, 220, 120))]
         return text_frame(fr, its)
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
