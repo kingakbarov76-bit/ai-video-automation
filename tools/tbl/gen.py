@@ -3606,3 +3606,265 @@ def sim_rams(name, p):
 
 
 MECH['rams'] = sim_rams
+
+
+def sim_arena(name, p):
+    """Circular arena + one machine (katana/clock/claws/fan/war). Balls touched by the machine multiply."""
+    from scipy.spatial import cKDTree
+    mach = p['machine']; r = p.get('r', 8.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2200); spd = p.get('spd', 300.0)
+    hues = p.get('hues', [88, 12, 110, 60, 160, 28]); wave = p.get('wave', 2.8); n0 = p.get('n0', 6); pre = p.get('pre', 2.0); war = mach == 'war'; CD = p.get('cd', 1.2); OM = p.get('om', 1.0)
+    if war: hues = [175, 120, 60, 18]
+    TN = ['RED', 'BLUE', 'GREEN', 'ORANGE']
+    a0 = rng.uniform(0, 6.283, n0); r0 = 380 * np.sqrt(rng.uniform(0, 1, n0)); pos = np.stack([np.cos(a0) * r0, np.sin(a0) * r0], 1)
+    va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * spd; cool = np.zeros(n0); grp = (np.arange(n0) % 4) if war else np.zeros(n0, int)
+    A = [rng.uniform(0, 6.283), rng.uniform(0, 6.283), rng.uniform(0, 6.283)]
+    sub = 4; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0) + pre; frames = []; hits = []; cev = []
+    U = lambda a_: np.array([math.cos(a_), math.sin(a_)])
+    def omegas(nb):
+        if mach == 'katana': return [2.4, 0, 0]
+        if mach == 'clock': return [0.9, -2.1, 0]
+        if mach == 'claws': return [1.5, -1.1, 0.8]
+        if mach == 'fan': return [0.9 + 0.0016 * nb, 0, 0]
+        return [1.3, 0, 0]
+    def segs():
+        s = []
+        if mach == 'katana': s.append((np.zeros(2), U(A[0]) * R * 0.97, 12.0))
+        elif mach == 'clock': s.append((np.zeros(2), U(A[0]) * R * 0.5, 24.0)); s.append((np.zeros(2), U(A[1]) * R * 0.92, 14.0))
+        elif mach == 'claws':
+            for i_, (rr, sp_) in enumerate([(0.3, 3.5), (0.55, 3.0), (0.8, 2.5)]):
+                for k_ in range(12):
+                    s.append((U(A[i_] + sp_ * k_ / 12.0) * R * rr, U(A[i_] + sp_ * (k_ + 1) / 12.0) * R * rr, 18.0))
+        elif mach == 'fan':
+            for k_ in range(6): s.append((np.zeros(2), U(A[0] + k_ * math.pi / 3) * R * 0.95, 12.0))
+        else:
+            for k_ in range(4): s.append((np.zeros(2), U(A[0] + k_ * math.pi / 2) * R * 0.93, 16.0))
+        return s
+
+    def step():
+        nonlocal pos, vel, cool, grp, t
+        pos = pos + vel * dt; t += dt; cool = np.maximum(cool - dt, 0)
+        for i_, o_ in enumerate(omegas(len(pos))): A[i_] += o_ * OM * dt
+        dd = np.hypot(pos[:, 0], pos[:, 1]); o = dd > R - r
+        if o.any():
+            nn = pos[o] / dd[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 2.0 * np.maximum(vn, 0) * nn
+        hitall = np.zeros(len(pos), bool)
+        for (a, b, th) in segs():
+            ab = b - a; tt = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1); cp = a[None, :] + tt[:, None] * ab[None, :]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th / 2
+            if hit.any():
+                nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th / 2 + 1)
+                ra = rng.uniform(-0.6, 0.6, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1); vel[hit] = nr * spd; hitall |= hit
+        room = cap - len(pos); ins = np.where(hitall & (cool <= 0))[0]
+        if len(ins) and room > 0:
+            ins = ins[:room]; cool[ins] = CD
+            if not war: gcur = int((t - pre) / wave) % len(hues) if t > pre else 0; grp[ins] = gcur; ng = np.full(len(ins), gcur)
+            else: ng = grp[ins].copy()
+            a2 = rng.uniform(0, 6.283, len(ins)); nv = np.stack([np.cos(a2), np.sin(a2)], 1) * spd; np_ = pos[ins] + rng.uniform(-4, 4, (len(ins), 2))
+            if t > pre:
+                hits.extend([t - pre] * len(ins))
+                for q_ in ins[::3][:40]: cev.append((t - pre, float(pos[q_, 0]), float(pos[q_, 1]), int(grp[q_])))
+            pos = np.vstack([pos, np_]); vel = np.vstack([vel, nv]); cool = np.concatenate([cool, np.full(len(ins), CD)]); grp = np.concatenate([grp, ng])
+        pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+        if len(pr):
+            i, j = pr[:, 0], pr[:, 1]; dv = pos[i] - pos[j]; dl = np.maximum(np.hypot(dv[:, 0], dv[:, 1]), 1e-6); nn = dv / dl[:, None]; ov = (2 * r - dl)[:, None] * 0.5
+            np.add.at(pos, i, nn * ov); np.add.at(pos, j, -nn * ov)
+            rv = ((vel[i] - vel[j]) * nn).sum(1, keepdims=True); imp = np.minimum(rv, 0); np.add.at(vel, i, -imp * nn); np.add.at(vel, j, imp * nn)
+            if war:
+                df = grp[i] != grp[j]
+                if df.any():
+                    ii, jj = i[df], j[df]; fl = rng.random(len(ii)) < 0.05; sw = rng.random(len(ii)) < 0.5
+                    gi_, gj_ = grp[ii].copy(), grp[jj].copy()
+                    grp[jj[fl & sw]] = gi_[fl & sw]; grp[ii[fl & ~sw]] = gj_[fl & ~sw]
+        sp = np.hypot(vel[:, 0], vel[:, 1]); se = spd * max(0.3, 1.0 - 0.7 * len(pos) / cap); vel *= (se / np.maximum(sp, 1.0))[:, None] ** 0.15
+
+    full_at = None; steps = 0
+    while t < tmax:
+        for _ in range(sub): step()
+        if t >= pre: frames.append((pos.copy(), grp.copy(), segs(), len(pos), np.bincount(grp, minlength=4) if war else None))
+        if len(pos) >= cap and full_at is None: full_at = len(frames)
+        if full_at is not None and len(frames) - full_at > 20: break
+    cnt = frames[-1][4]; print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), cnt, flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball simulation", "multiplying balls", "satisfying", "oddly satisfying", "asmr"] + p.get('tags', []))
+    bg = np.zeros((H, W, 3), np.uint8); bg[:] = (6, 6, 14); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
+    ct = np.array([c_[0] for c_ in cev]) if cev else np.zeros(0); prs = np.random.default_rng(11).uniform(0, 6.283, (len(cev), 5))
+    last = -1.0; q_ = 0
+    for ti in hits:
+        q_ += 1
+        if ti - last >= 0.11 and q_ % 2 == 0: ev.append((float(ti), note(min(16, 2 + int(math.sqrt(q_) / 4)), 261.63), 0.22)); last = ti
+    dur = len(frames) / FPS; tb = 0.0
+    while tb < dur: ev.append((tb, 55.0, 0.45)); ev.append((tb, 110.0, 0.25)); ev.append((tb + 0.3, 196.0, 0.12)); tb += 0.6
+    GR, GL = (150, 155, 166), (205, 210, 220)
+    def render(fi, fin=False):
+        ps, gp, sg, nb, cn = frames[min(fi, len(frames) - 1)]
+        fr = bg.copy(); cv2.circle(fr, C, int(R), (0, 0, 0), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (245, 245, 250), 4, cv2.LINE_AA)
+        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 225, 255)) for (x, y), gg in zip(ps, gp)], shadow=0.0)
+        for (a, b, th) in sg:
+            pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
+            if mach == 'katana': cv2.line(fr, pa, pb, (230, 230, 235), int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, (255, 255, 255), 4, cv2.LINE_AA)
+            else: cv2.line(fr, pa, pb, GR, int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, GL, 3, cv2.LINE_AA)
+        cv2.circle(fr, C, 22, (70, 72, 82), -1, cv2.LINE_AA); cv2.circle(fr, C, 22, GL, 3, cv2.LINE_AA)
+        ft = (fi + 1) / float(FPS)
+        if len(ct) and not fin:
+            lo, hi = np.searchsorted(ct, ft - 0.45), np.searchsorted(ct, ft)
+            for q2 in range(lo, hi):
+                te, ex, ey, eg = cev[q2]; f_ = (ft - te) / 0.45
+                for k_ in range(5):
+                    dd2 = 70.0 * (0.5 + 0.5 * math.sin(prs[q2, k_] * 3.1)) * (1 - (1 - f_) ** 2) + 10
+                    cv2.circle(fr, (int(C[0] + ex + math.cos(prs[q2, k_]) * dd2), int(C[1] + ey + math.sin(prs[q2, k_]) * dd2)), max(1, int(4 * (1 - f_))), _cfs(hues[eg], 110, 255), -1, cv2.LINE_AA)
+        its = [(p.get('title', "HOW MANY BALLS?"), 540, 250, p.get('tsize', 100), (255, 255, 255))]
+        if war:
+            xs = [180, 400, 640, 880]
+            for k_ in range(4): its.append((f"{int(cn[k_])}", xs[k_], 1640, 62, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[k_], 230, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])))
+        else: its.append((f"{nb}", 540, 1680, 110, (255, 255, 255)))
+        if fin:
+            if war: wn = int(np.argmax(cn)); its = [(f"{TN[wn]} WINS!", 540, 250, 130, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[wn], 200, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
+            else: its = [(f"{nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
+        return text_frame(fr, its)
+    for fi in range(len(frames)):
+        img = render(fi); first = img if first is None else first; w.write(img)
+    for j in range(36): w.write(render(len(frames) - 1, fin=True))
+    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
+    tl = len(frames) / FPS
+    ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
+    _tail(w, ev, meta, name, tl)
+
+
+MECH['arena'] = sim_arena
+
+
+def sim_grav(name, p):
+    """Circular arena + one machine (katana/clock/claws/fan/war). Balls touched by the machine multiply."""
+    from scipy.spatial import cKDTree
+    mach = p['machine']; r = p.get('r', 8.0); R = 470.0; C = (540, 1000); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2200); spd = p.get('spd', 300.0)
+    hues = p.get('hues', [88, 12, 110, 60, 160, 28]); wave = p.get('wave', 2.8); n0 = p.get('n0', 6); pre = p.get('pre', 2.0); war = mach == 'war'; CD = p.get('cd', 0.5); OM = p.get('om', 1.0); G = p.get('g', 1100.0); K = p.get('k', 2); HW = p.get('hw', 1.0); sub_ = p.get('sub', 8)
+    if war: hues = [175, 120, 60, 18]
+    TN = ['RED', 'BLUE', 'GREEN', 'ORANGE']
+    a0 = rng.uniform(0, 6.283, n0); r0 = 380 * np.sqrt(rng.uniform(0, 1, n0)); pos = np.stack([np.cos(a0) * r0, np.sin(a0) * r0], 1)
+    va = rng.uniform(0, 6.283, n0); vel = np.stack([np.cos(va), np.sin(va)], 1) * 120; cool = np.zeros(n0); grp = (np.arange(n0) % 4) if war else np.zeros(n0, int)
+    A = [rng.uniform(0, 6.283), rng.uniform(0, 6.283), rng.uniform(0, 6.283)]
+    sub = sub_; dt = 1.0 / (FPS * sub); t = 0.0; tmax = p.get('tmax', 40.0) + pre; frames = []; hits = []; cev = []
+    U = lambda a_: np.array([math.cos(a_), math.sin(a_)])
+    def omegas(nb):
+        if mach == 'katana': return [2.4, 0, 0]
+        if mach == 'clock': return [0.9, -2.1, 0]
+        if mach == 'claws': return [1.5, -1.1, 0.8]
+        if mach == 'fan': return [0.9 + 0.0016 * nb, 0, 0]
+        return [1.3, 0, 0]
+    def segs():
+        s = []
+        if mach == 'katana': s.append((np.zeros(2), U(A[0]) * R * 0.97, 12.0))
+        elif mach == 'clock': s.append((np.zeros(2), U(A[0]) * R * 0.5, 24.0)); s.append((np.zeros(2), U(A[1]) * R * 0.92, 14.0))
+        elif mach == 'claws':
+            for i_, (rr, sp_) in enumerate([(0.42, 3.6), (0.68, 3.2), (0.93, 2.8)]):
+                for k_ in range(12):
+                    s.append((U(A[i_] + sp_ * k_ / 12.0) * R * rr, U(A[i_] + sp_ * (k_ + 1) / 12.0) * R * rr, 18.0))
+        elif mach == 'fan':
+            for k_ in range(6): s.append((np.zeros(2), U(A[0] + k_ * math.pi / 3) * R * 0.95, 12.0))
+        else:
+            for k_ in range(4): s.append((np.zeros(2), U(A[0] + k_ * math.pi / 2) * R * 0.93, 16.0))
+        return s
+
+    def step():
+        nonlocal pos, vel, cool, grp, t
+        vel[:, 1] += G * dt; pos = pos + vel * dt; t += dt; cool = np.maximum(cool - dt, 0)
+        for i_, o_ in enumerate(omegas(len(pos))): A[i_] += o_ * OM * dt
+        dd = np.hypot(pos[:, 0], pos[:, 1]); o = dd > R - r
+        if o.any():
+            nn = pos[o] / dd[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 1.4 * np.maximum(vn, 0) * nn; vel[o] *= 0.985
+        hitall = np.zeros(len(pos), bool)
+        for (a, b, th) in segs():
+            ab = b - a; tt = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1); cp = a[None, :] + tt[:, None] * ab[None, :]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th * HW / 2
+            if hit.any():
+                nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th * HW / 2 + 1)
+                ra = rng.uniform(-0.6, 0.6, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1); cph = cp[hit]; vs = np.stack([-cph[:, 1], cph[:, 0]], 1) * (omegas(len(pos))[0] if mach in ('katana', 'fan', 'war', 'clock') else 1.0) * OM; vel[hit] = vs * 0.9 + nr * 260 + np.array([0.0, -60.0]); hitall |= hit
+        room = cap - len(pos); ins = np.where(hitall & (cool <= 0))[0]
+        if len(ins) and room > 0:
+            ins = ins[:room]; cool[ins] = CD
+            if not war: gcur = int((t - pre) / wave) % len(hues) if t > pre else 0; grp[ins] = gcur; ng = np.full(len(ins), gcur)
+            else: ng = grp[ins].copy()
+            ins_ = np.repeat(ins, K - 1); ng = np.repeat(ng, K - 1); a2 = rng.uniform(0, 6.283, len(ins_)); nv = vel[ins_] * 0.5 + np.stack([np.cos(a2), np.sin(a2)], 1) * 140; np_ = pos[ins_] + rng.uniform(-6, 6, (len(ins_), 2))
+            if t > pre:
+                hits.extend([t - pre] * len(ins))
+                for q_ in ins[::3][:40]: cev.append((t - pre, float(pos[q_, 0]), float(pos[q_, 1]), int(grp[q_])))
+            pos = np.vstack([pos, np_]); vel = np.vstack([vel, nv]); cool = np.concatenate([cool, np.full(len(ins_), CD)]); grp = np.concatenate([grp, ng])
+        pr = cKDTree(pos).query_pairs(2 * r, output_type='ndarray')
+        if len(pr):
+            i, j = pr[:, 0], pr[:, 1]; dv = pos[i] - pos[j]; dl = np.maximum(np.hypot(dv[:, 0], dv[:, 1]), 1e-6); nn = dv / dl[:, None]; ov = (2 * r - dl)[:, None] * 0.5
+            np.add.at(pos, i, nn * ov); np.add.at(pos, j, -nn * ov)
+            rv = ((vel[i] - vel[j]) * nn).sum(1, keepdims=True); imp = np.minimum(rv, 0) * 0.6; np.add.at(vel, i, -imp * nn); np.add.at(vel, j, imp * nn); vel[np.unique(np.concatenate([i, j]))] *= 0.992
+            if war:
+                df = grp[i] != grp[j]
+                if df.any():
+                    ii, jj = i[df], j[df]; fl = rng.random(len(ii)) < 0.02; sw = rng.random(len(ii)) < 0.5
+                    gi_, gj_ = grp[ii].copy(), grp[jj].copy()
+                    grp[jj[fl & sw]] = gi_[fl & sw]; grp[ii[fl & ~sw]] = gj_[fl & ~sw]
+        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= np.minimum(1.0, 1500.0 / np.maximum(sp, 1.0))[:, None]
+
+    full_at = None; steps = 0
+    while t < tmax:
+        for _ in range(sub): step()
+        if t >= pre: frames.append((pos.copy(), grp.copy(), segs(), len(pos), np.bincount(grp, minlength=4) if war else None))
+        if len(pos) >= cap and full_at is None: full_at = len(frames)
+        if full_at is not None and len(frames) - full_at > 20: break
+    cnt = frames[-1][4]; print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), cnt, flush=True)
+    meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball simulation", "multiplying balls", "satisfying", "oddly satisfying", "asmr"] + p.get('tags', []))
+    yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32); f_ = np.exp(-((xx_ - 540) ** 2 + (yy_ - 1000) ** 2) / (2 * 520.0 ** 2))[..., None]
+    bg = (np.array([5, 3, 8], np.float32) + f_ * np.array([26, 14, 30], np.float32)).astype(np.uint8)
+    gl_ = np.zeros((H, W, 3), np.uint8); cv2.circle(gl_, C, int(R + 3), (255, 255, 255), 10, cv2.LINE_AA); gl_ = cv2.GaussianBlur(gl_, (0, 0), 14); bg = cv2.add(bg, (gl_ * 0.55).astype(np.uint8)); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
+    ct = np.array([c_[0] for c_ in cev]) if cev else np.zeros(0); prs = np.random.default_rng(11).uniform(0, 6.283, (len(cev), 5))
+    last = -1.0; q_ = 0
+    for ti in hits:
+        q_ += 1
+        if ti - last >= 0.11 and q_ % 2 == 0: ev.append((float(ti), note(min(16, 2 + int(math.sqrt(q_) / 4)), 261.63), 0.22)); last = ti
+    dur = len(frames) / FPS; tb = 0.0
+    while tb < dur: ev.append((tb, 55.0, 0.45)); ev.append((tb, 110.0, 0.25)); ev.append((tb + 0.3, 196.0, 0.12)); tb += 0.6
+    GR, GL = (150, 155, 166), (205, 210, 220)
+    def render(fi, fin=False):
+        ps, gp, sg, nb, cn = frames[min(fi, len(frames) - 1)]
+        fr = bg.copy(); cv2.circle(fr, C, int(R), (3, 2, 6), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (245, 245, 250), 4, cv2.LINE_AA)
+        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 225, 255)) for (x, y), gg in zip(ps, gp)], shadow=0.0)
+        for (a, b, th) in sg:
+            pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
+            if mach == 'katana':
+                u_ = (b - a) / np.hypot(*(b - a)); n_ = np.array([-u_[1], u_[0]]); P = lambda v_: np.array([C[0] + v_[0], C[1] + v_[1]])
+                ov = fr.copy()
+                for k_ in range(1, 6):
+                    sa, sb, _t = frames[max(0, fi - k_)][2][0]; cv2.line(ov, (int(C[0] + sa[0]), int(C[1] + sa[1])), (int(C[0] + sb[0] * 0.97), int(C[1] + sb[1] * 0.97)), (255, 255, 255), 5, cv2.LINE_AA)
+                    fr = cv2.addWeighted(ov, 0.10, fr, 0.90, 0); ov = fr.copy()
+                hb = P(a - u_ * 95); hf = P(a + u_ * 36)
+                cv2.line(fr, tuple(hb.astype(int)), tuple(hf.astype(int)), (28, 18, 30), 15, cv2.LINE_AA)
+                for q3 in range(1, 8): cc_ = hb + (hf - hb) * q3 / 8.0; cv2.circle(fr, (int(cc_[0]), int(cc_[1])), 4, (40, 40, 210), -1, cv2.LINE_AA)
+                cv2.circle(fr, tuple(hf.astype(int)), 13, (60, 190, 230), -1, cv2.LINE_AA); cv2.circle(fr, tuple(hf.astype(int)), 13, (30, 120, 170), 2, cv2.LINE_AA)
+                poly = np.array([P(a + u_ * 36 + n_ * 7), P(b), P(a + u_ * 36 - n_ * 5)], np.int32); cv2.fillPoly(fr, [poly], (236, 238, 246), cv2.LINE_AA)
+                cv2.line(fr, tuple(P(a + u_ * 36 + n_ * 7).astype(int)), tuple(P(b).astype(int)), (255, 255, 255), 2, cv2.LINE_AA)
+            else: cv2.line(fr, pa, pb, GR, int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, GL, 3, cv2.LINE_AA)
+        cv2.circle(fr, C, 22, (70, 72, 82), -1, cv2.LINE_AA); cv2.circle(fr, C, 22, GL, 3, cv2.LINE_AA)
+        ft = (fi + 1) / float(FPS)
+        if len(ct) and not fin:
+            lo, hi = np.searchsorted(ct, ft - 0.45), np.searchsorted(ct, ft)
+            for q2 in range(lo, hi):
+                te, ex, ey, eg = cev[q2]; f_ = (ft - te) / 0.45
+                for k_ in range(5):
+                    dd2 = 70.0 * (0.5 + 0.5 * math.sin(prs[q2, k_] * 3.1)) * (1 - (1 - f_) ** 2) + 10
+                    cv2.circle(fr, (int(C[0] + ex + math.cos(prs[q2, k_]) * dd2), int(C[1] + ey + math.sin(prs[q2, k_]) * dd2)), max(1, int(4 * (1 - f_))), _cfs(hues[eg], 110, 255), -1, cv2.LINE_AA)
+        its = [(p.get('title', "HOW MANY BALLS?"), 540, 250, p.get('tsize', 100), (255, 255, 255))]
+        if war:
+            xs = [180, 400, 640, 880]
+            for k_ in range(4): its.append((f"{int(cn[k_])}", xs[k_], 1640, 62, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[k_], 230, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])))
+        else: its.append((f"{nb}", 540, 1680, 110, (255, 255, 255)))
+        if fin:
+            if war: wn = int(np.argmax(cn)); its = [(f"{TN[wn]} WINS!", 540, 250, 130, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[wn], 200, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
+            else: its = [(f"{nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
+        return text_frame(fr, its)
+    for fi in range(len(frames)):
+        img = render(fi); first = img if first is None else first; w.write(img)
+    for j in range(36): w.write(render(len(frames) - 1, fin=True))
+    for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
+    tl = len(frames) / FPS
+    ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
+    _tail(w, ev, meta, name, tl)
+
+
+
+
+MECH['grav'] = sim_grav
+
