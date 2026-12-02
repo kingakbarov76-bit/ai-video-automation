@@ -124,7 +124,26 @@ def _piano(f, v):
     return (w * v).astype(np.float32)
 
 
+AUDIO_OVERRIDE = None
+
+
+def make_audio_hits(times, dur, path, burst_t=None):
+    rng = np.random.default_rng(5); n = int((dur + 0.6) * SR); buf = np.zeros(n, np.float32); L = int(0.22 * SR); tt = np.arange(L) / SR
+    rate = np.histogram(times, bins=np.arange(0, dur + 2, 1.0))[0]
+    for ti in times:
+        i = int(ti * SR); dens = rate[min(len(rate) - 1, int(ti))]; amp = 0.8 / math.sqrt(1.0 + dens / 6.0)
+        f = 150.0 * 2 ** ((SCALE[rng.integers(0, 5)] + 12 * rng.integers(0, 2)) / 12.0)
+        body = np.sin(2 * np.pi * (f * (1 + 2.2 * np.exp(-tt * 70))) * tt) * np.exp(-tt * 38)
+        click = rng.standard_normal(L) * np.exp(-tt * 900) * 0.8
+        w = ((body + click) * amp).astype(np.float32); e = min(n, i + L)
+        if e > i: buf[i:e] += w[:e - i]
+    if burst_t is not None:
+        i = int(burst_t * SR); m = n - i; tb = np.arange(m) / SR; buf[i:] += (rng.standard_normal(m) * np.minimum(1.0, tb / 0.25) * np.exp(-tb * 0.7) * 0.5).astype(np.float32)
+    buf = np.tanh(buf * 1.2); wavfile.write(path, SR, (buf * 30000).astype(np.int16))
+
+
 def make_audio(events, dur, path, chord_at=None):
+    if AUDIO_OVERRIDE is not None: return AUDIO_OVERRIDE(events, dur, path)
     if PIANO: return make_audio_piano(events, dur, path, chord_at)
     return make_audio_sine(events, dur, path, chord_at)
 
@@ -3628,8 +3647,8 @@ def sim_arena(name, p):
         return [1.3, 0, 0]
     def segs():
         s = []
-        if mach == 'katana': s.append((np.zeros(2), U(A[0]) * R * 0.97, 12.0))
-        elif mach == 'clock': s.append((np.zeros(2), U(A[0]) * R * 0.5, 24.0)); s.append((np.zeros(2), U(A[1]) * R * 0.92, 14.0))
+        if mach == 'katana': s.append((np.zeros(2), U(A[0]) * R * p.get('blen', 0.97), 12.0))
+        elif mach == 'clock': s.append((np.zeros(2), U(A[0]) * R * 0.5, 24.0)); s.append((np.zeros(2), U(A[1]) * R * 0.975, 14.0))
         elif mach == 'claws':
             for i_, (rr, sp_) in enumerate([(0.3, 3.5), (0.55, 3.0), (0.8, 2.5)]):
                 for k_ in range(12):
@@ -3735,7 +3754,7 @@ def sim_grav(name, p):
     """Circular arena + one machine (katana/clock/claws/fan/war). Balls touched by the machine multiply."""
     from scipy.spatial import cKDTree
     mach = p['machine']; r = p.get('r', 8.0); R = 470.0; C = (540, 1000); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2200); spd = p.get('spd', 300.0)
-    hues = p.get('hues', [88, 12, 110, 60, 160, 28]); wave = p.get('wave', 2.8); n0 = p.get('n0', 6); pre = p.get('pre', 2.0); war = mach == 'war'; CD = p.get('cd', 0.5); OM = p.get('om', 1.0); G = p.get('g', 1100.0); K = p.get('k', 2); HW = p.get('hw', 1.0); sub_ = p.get('sub', 8)
+    hues = p.get('hues', [88, 12, 110, 60, 160, 28]); wave = p.get('wave', 2.8); n0 = p.get('n0', 6); pre = p.get('pre', 2.0); war = mach == 'war'; CD = p.get('cd', 0.5); OM = p.get('om', 1.0); G = p.get('g', 1100.0); K = p.get('k', 2); HW = p.get('hw', 1.0); sub_ = p.get('sub', 8); OV = p.get('overflow', False); HA = p.get('hit_audio', False); burst = [False, 0.0]; glow = p.get('glow'); NOC = p.get('nocount', False)
     if war: hues = [175, 120, 60, 18]
     TN = ['RED', 'BLUE', 'GREEN', 'ORANGE']
     a0 = rng.uniform(0, 6.283, n0); r0 = 380 * np.sqrt(rng.uniform(0, 1, n0)); pos = np.stack([np.cos(a0) * r0, np.sin(a0) * r0], 1)
@@ -3751,8 +3770,8 @@ def sim_grav(name, p):
         return [1.3, 0, 0]
     def segs():
         s = []
-        if mach == 'katana': s.append((np.zeros(2), U(A[0]) * R * 0.97, 12.0))
-        elif mach == 'clock': s.append((np.zeros(2), U(A[0]) * R * 0.5, 24.0)); s.append((np.zeros(2), U(A[1]) * R * 0.92, 14.0))
+        if mach == 'katana': s.append((np.zeros(2), U(A[0]) * R * p.get('blen', 0.97), 12.0))
+        elif mach == 'clock': s.append((np.zeros(2), U(A[0]) * R * 0.5, 24.0)); s.append((np.zeros(2), U(A[1]) * R * 0.975, 14.0))
         elif mach == 'claws':
             for i_, (rr, sp_) in enumerate([(0.42, 3.6), (0.68, 3.2), (0.93, 2.8)]):
                 for k_ in range(12):
@@ -3765,9 +3784,14 @@ def sim_grav(name, p):
 
     def step():
         nonlocal pos, vel, cool, grp, t
-        vel[:, 1] += G * dt; pos = pos + vel * dt; t += dt; cool = np.maximum(cool - dt, 0)
+        vel[:, 1] += G * (0.45 if burst[0] else 1.0) * dt
+        pos = pos + vel * dt; t += dt; cool = np.maximum(cool - dt, 0)
         for i_, o_ in enumerate(omegas(len(pos))): A[i_] += o_ * OM * dt
-        dd = np.hypot(pos[:, 0], pos[:, 1]); o = dd > R - r
+        dd = np.hypot(pos[:, 0], pos[:, 1]); o = (dd > R - r) & (not burst[0])
+        if burst[0]:
+            bx = np.abs(pos[:, 0]) > 530; pos[bx, 0] = np.sign(pos[bx, 0]) * 530; vel[bx, 0] *= -0.5
+            bf = pos[:, 1] > 905; pos[bf, 1] = 905; vel[bf, 1] *= -0.3; vel[bf, 0] *= 0.9
+            bt = pos[:, 1] < -1000; pos[bt, 1] = -1000; vel[bt, 1] *= -0.3
         if o.any():
             nn = pos[o] / dd[o, None]; pos[o] = nn * (R - r); vn = (vel[o] * nn).sum(1, keepdims=True); vel[o] -= 1.4 * np.maximum(vn, 0) * nn; vel[o] *= 0.985
         if not war:
@@ -3780,7 +3804,7 @@ def sim_grav(name, p):
             ab = b - a; tt = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1); cp = a[None, :] + tt[:, None] * ab[None, :]; dv = pos - cp; dl = np.hypot(dv[:, 0], dv[:, 1]); hit = dl < r + th * HW / 2
             if hit.any():
                 nn = dv[hit] / np.maximum(dl[hit, None], 1e-6); pos[hit] = cp[hit] + nn * (r + th * HW / 2 + 1)
-                ra = rng.uniform(-0.6, 0.6, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1); cph = cp[hit]; vs = np.stack([-cph[:, 1], cph[:, 0]], 1) * (omegas(len(pos))[0] if mach in ('katana', 'fan', 'war', 'clock') else 1.0) * OM; vel[hit] = vs * 0.9 + nr * 260 + np.array([0.0, -60.0]); hitall |= hit
+                ra = rng.uniform(-0.6, 0.6, len(nn)); c_, s_ = np.cos(ra), np.sin(ra); nr = np.stack([nn[:, 0] * c_ - nn[:, 1] * s_, nn[:, 0] * s_ + nn[:, 1] * c_], 1); cph = cp[hit]; vs = np.stack([-cph[:, 1], cph[:, 0]], 1) * (omegas(len(pos))[0] if mach in ('katana', 'fan', 'war', 'clock') else 1.0) * OM; vel[hit] = vel[hit] * p.get('keep', 0.0) + vs * p.get('carry', 0.9) + nr * np.maximum(p.get('kick', 260.0), p.get('push', 0.0) * np.hypot(vs[:, 0], vs[:, 1]))[:, None] + np.array([0.0, -60.0]); hitall |= hit
         room = cap - len(pos); ins = np.where(hitall & (cool <= 0))[0]
         if len(ins) and room > 0:
             ins = ins[:max(1, room // max(1, K - 1))]; cool[ins] = CD
@@ -3803,7 +3827,10 @@ def sim_grav(name, p):
                     gi_, gj_ = grp[ii].copy(), grp[jj].copy(); ri = 1.0; rj = 1.0
                     fi_ = rng.random(len(ii)) < 0.006 * ri; fj_ = rng.random(len(ii)) < 0.006 * rj
                     grp[ii[fi_]] = gj_[fi_]; grp[jj[fj_ & ~fi_]] = gi_[fj_ & ~fi_]
-        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= np.minimum(1.0, 1500.0 / np.maximum(sp, 1.0))[:, None]; vel[sp < 30] *= 0.5
+        if OV and not burst[0] and len(pos) >= cap:
+            burst[0] = True; burst[1] = t - pre; dr_ = pos / np.maximum(np.hypot(pos[:, 0], pos[:, 1]), 1.0)[:, None]; vel = vel * 0.3 + dr_ * rng.uniform(60, 420, (len(pos), 1)) + np.array([0.0, -180.0])
+        sp = np.hypot(vel[:, 0], vel[:, 1]); vel *= np.minimum(1.0, 1500.0 / np.maximum(sp, 1.0))[:, None]
+        if not burst[0]: vel[sp < 30] *= 0.5
 
     full_at = None; steps = 0
     while t < tmax:
@@ -3811,7 +3838,8 @@ def sim_grav(name, p):
         if t >= pre: frames.append((pos.copy(), grp.copy(), segs(), len(pos), np.bincount(grp, minlength=4) if war else None))
         if len(pos) >= cap and full_at is None: full_at = len(frames)
         if full_at is not None:
-            if not war and len(frames) - full_at > 20: break
+            if OV and not war and len(frames) - full_at > 5 * FPS: break
+            if not OV and not war and len(frames) - full_at > 20: break
             if war and (len(frames) - full_at > 20) and (np.bincount(grp, minlength=4).max() >= 0.8 * len(pos) or len(frames) - full_at > 6 * FPS): break
     cnt = frames[-1][4]; print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), cnt, flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball simulation", "multiplying balls", "satisfying", "oddly satisfying", "asmr"] + p.get('tags', []))
@@ -3829,7 +3857,7 @@ def sim_grav(name, p):
     def render(fi, fin=False):
         ps, gp, sg, nb, cn = frames[min(fi, len(frames) - 1)]
         fr = bg.copy(); cv2.circle(fr, C, int(R), (3, 2, 6), -1, cv2.LINE_AA); cv2.circle(fr, C, int(R + 3), (245, 245, 250), 4, cv2.LINE_AA)
-        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 225, 255)) for (x, y), gg in zip(ps, gp)], shadow=0.0)
+        draw_spheres(fr, [(C[0] + x, C[1] + y, r, _cfs(hues[gg], 225, 255)) for (x, y), gg in zip(ps, gp) if -30 < C[0] + x < W + 30 and -30 < C[1] + y < H + 30], shadow=0.0)
         for (a, b, th) in sg:
             pa = (int(C[0] + a[0]), int(C[1] + a[1])); pb = (int(C[0] + b[0]), int(C[1] + b[1]))
             if mach == 'katana':
@@ -3842,8 +3870,11 @@ def sim_grav(name, p):
                 cv2.line(fr, tuple(hb.astype(int)), tuple(hf.astype(int)), (28, 18, 30), 15, cv2.LINE_AA)
                 for q3 in range(1, 8): cc_ = hb + (hf - hb) * q3 / 8.0; cv2.circle(fr, (int(cc_[0]), int(cc_[1])), 4, (215, 45, 45), -1, cv2.LINE_AA)
                 cv2.circle(fr, tuple(hf.astype(int)), 13, (235, 190, 70), -1, cv2.LINE_AA); cv2.circle(fr, tuple(hf.astype(int)), 13, (150, 110, 30), 2, cv2.LINE_AA)
-                poly = np.array([P(a + u_ * 36 + n_ * 5), P(b), P(a + u_ * 36 - n_ * 3.5)], np.int32); cv2.fillPoly(fr, [poly], (236, 238, 246), cv2.LINE_AA)
-                cv2.line(fr, tuple(P(a + u_ * 36 + n_ * 7).astype(int)), tuple(P(b).astype(int)), (255, 255, 255), 2, cv2.LINE_AA)
+                Ln = float(np.hypot(*(b - a))) - 36; ts = np.linspace(0, 1, 14); cen = [a + u_ * (36 + Ln * q_) + n_ * 16 * q_ ** 2 for q_ in ts]; hw_ = [4.2 * (1 - q_) + 0.8 for q_ in ts]
+                left = [P(c_ + n_ * h_) for c_, h_ in zip(cen, hw_)]; right = [P(c_ - n_ * h_ * 0.8) for c_, h_ in zip(cen, hw_)]
+                if glow is not None:
+                    gl2 = np.zeros_like(fr); cv2.polylines(gl2, [np.array([P(c_) for c_ in cen], np.int32)], False, glow, 14, cv2.LINE_AA); gl2 = cv2.GaussianBlur(gl2, (0, 0), 13); fr = cv2.add(fr, gl2)
+                cv2.fillPoly(fr, [np.array(left + right[::-1], np.int32)], (240, 244, 250), cv2.LINE_AA)
             else: cv2.line(fr, pa, pb, GR, int(th), cv2.LINE_AA); cv2.line(fr, pa, pb, GL, 3, cv2.LINE_AA)
         cv2.circle(fr, C, 22, (70, 72, 82), -1, cv2.LINE_AA); cv2.circle(fr, C, 22, GL, 3, cv2.LINE_AA)
         ft = (fi + 1) / float(FPS)
@@ -3858,17 +3889,20 @@ def sim_grav(name, p):
         if war:
             xs = [180, 400, 640, 880]
             for k_ in range(4): its.append((f"{int(cn[k_])}", xs[k_], 1640, 62, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[k_], 230, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])))
-        else: its.append((f"{min(nb, cap)}", 540, 1680, 110, (255, 255, 255)))
+        elif not NOC: its.append((f"{min(nb, cap)}", 540, 1680, 110, (255, 255, 255)))
         if fin:
             if war: wn = int(np.argmax(cn)); its = [(f"{TN[wn]} WINS!", 540, 250, 130, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[wn], 200, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
             else: its = [(f"{cap if nb >= cap - 6 else nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
         return text_frame(fr, its)
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
-    for j in range(36): w.write(render(len(frames) - 1, fin=True))
+    for j in range(0 if OV else 36): w.write(render(len(frames) - 1, fin=True))
     tl = len(frames) / FPS
     ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
-    _tail(w, ev, meta, name, tl)
+    global AUDIO_OVERRIDE
+    if HA: AUDIO_OVERRIDE = lambda e_, d_, p_: make_audio_hits(hits, d_, p_, burst[1] if burst[0] else None)
+    try: _tail(w, ev, meta, name, tl)
+    finally: AUDIO_OVERRIDE = None
 
 
 
