@@ -23,7 +23,7 @@ def build(res,smp,seed):
             else: x=xhi-L/2; rot=-ang
             pl=box((L,0.9,0.16),mat(hsv(0.55+0.04*r,0.35,0.95),0.3,0.3,0.4),0.03)
             pl.location=(x,0,z-math.sin(rot)*0*0); pl.rotation_euler=(0,rot,0); passive(pl,0.08,0.3)
-        b=sphere(0.34,mat(lin(col) if False else tuple((v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4) for v in col),0.1,0.0,1.0,0.5),32)
+        b=sphere(0.46,mat(lin(col) if False else tuple((v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4) for v in col),0.1,0.0,1.0,0.5),32)
         b.location=(cx-1.9+random.uniform(-0.1,0.1),0,14.2)
         bpy.context.view_layer.objects.active=b; bpy.ops.rigidbody.object_add(type='ACTIVE'); rb=b.rigid_body; rb.mass=1; rb.friction=0.08; rb.restitution=0.3; rb.collision_shape='SPHERE'; rb.linear_damping=0.0; rb.angular_damping=0.02; rb.use_deactivation=False
         balls.append(b)
