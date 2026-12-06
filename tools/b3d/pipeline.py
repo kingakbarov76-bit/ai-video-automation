@@ -44,13 +44,22 @@ def plinko(idx,smp,seedbase):
     t=f'{nb} Balls, 5 Bins - Which One Wins? (3D)'
     d=f'{nb} rainbow balls drop through a field of pegs and land in 5 bins. Which bin wins? Every bounce plays a note. 3D physics animation rendered in Blender. #shorts #satisfying #plinko #3d #physics'
     return f'{out}/out/plinko.mp4',t,d
+def rings(idx,smp,seedbase):
+    out=f'{WORK}/rg{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frg',ignore_errors=True)
+    hue=random.Random(seedbase+idx).random()
+    r=sh(f'{PY} {H}/rings.py -- render {smp} 720 1280 {seedbase*37+idx}',out,{'OUTD':out,'HUE0':f'{hue:.3f}'}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'noseed' in r.stdout or 'RESULT' not in r.stdout: return None
+    r=sh(f'{PY} {H}/asm_rings.py',out,{}); print(r.stdout[-100:],r.stderr[-300:])
+    t='Can The Ball Escape Before The Rings Crush It? (3D)'
+    d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
+    return f'{out}/out/rings.mp4',t,d
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=2); ap.add_argument('--smp',type=int,default=12); a=ap.parse_args()
     nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
     while M-a.sim_next+1<a.keep and made<a.max:
-        n=M+1; kinds=['race','dom','plinko']; kind=kinds[n%3]; res=None
+        n=M+1; kinds=['race','rings','dom','plinko']; kind=kinds[n%4]; res=None
         for attempt in range(3):
-            fn={'race':race,'dom':dom,'plinko':plinko}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue

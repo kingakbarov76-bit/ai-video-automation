@@ -527,6 +527,7 @@ def do_sim(force=False):
         except OSError: pass
 def _fmt_kind(title):
     t = title.lower()
+    if "rings" in t or "escape" in t: return "rings"
     if "domino" in t: return "dom"
     if "plinko" in t or "bucket" in t or " bins" in t: return "plinko"
     if "red or blue" in t or "blue or red" in t or "which color" in t or "pick" in t or "race" in t or "marbles" in t: return "race"
