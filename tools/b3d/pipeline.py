@@ -3,7 +3,7 @@ usage: python pipeline.py --store STORE_DIR --sim-next N [--keep 3] [--max 2] [-
 Keeps >= --keep videos queued ahead of sim_next. Each video passes qc.py before it is added."""
 import os, sys, json, glob, re, shutil, subprocess, argparse, random
 H=os.path.dirname(os.path.abspath(__file__)); WORK=os.environ.get('B3D_WORK','/tmp/b3dw')
-PY=sys.executable
+PY=sys.executable; sys.path.insert(0,H); import score as score_mod
 PAIRS=[('RED','BLUE','(1.0,0.12,0.18)','(0.1,0.35,1.0)'),('GREEN','PURPLE','(0.1,0.85,0.3)','(0.6,0.2,1.0)'),('ORANGE','TEAL','(1.0,0.5,0.05)','(0.05,0.8,0.8)'),('PINK','YELLOW','(1.0,0.3,0.7)','(1.0,0.85,0.1)')]
 def sh(cmd,cwd,env=None):
     e=dict(os.environ); e.update(env or {}); print('$',cmd,flush=True)
@@ -53,9 +53,11 @@ def main():
             fn={'race':race,'dom':dom,'plinko':plinko}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
-            if q.returncode==0: res=r; break
+            if q.returncode!=0: continue
+            sc_,pt=score_mod.score(r[0],kind,r[1]); print('SCORE',sc_,pt)
+            if sc_>=60: res=r+(sc_,pt); break
         if not res: print('giving up on',kind); made+=1; M+=0; continue
-        v,t,d=res; shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
-        json.dump({'title':t,'description':d,'tags':['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr']},open(f'{a.store}/sims/{n:03d}.json','w'))
+        v,t,d,scv,pts=res; shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
+        json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr']},open(f'{a.store}/sims/{n:03d}.json','w'))
         print('ADDED',n,t); M=n; made+=1
 if __name__=='__main__': main()
