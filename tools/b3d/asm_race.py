@@ -30,5 +30,5 @@ for i,f in enumerate(files):
         txt(f"{WN} WINS!",8,64,(255,255,255)); txt("FOLLOW FOR MORE",76,38)
     im.save(f'ovr/{i:04d}.png')
 os.makedirs('out',exist_ok=True)
-subprocess.run('ffmpeg -y -loglevel error -framerate 30 -i ovr/%04d.png -i ar.wav -t 11 -c:v libx264 -pix_fmt yuv420p -crf 17 -c:a aac -b:a 160k -shortest out/race3d.mp4',shell=True,check=True)
+subprocess.run(f'ffmpeg -y -loglevel error -framerate 30 -i ovr/%04d.png -i ar.wav -t {min(11.0,max(fin)/30.0+1.7):.2f} -c:v libx264 -pix_fmt yuv420p -crf 17 -c:a aac -b:a 160k -shortest out/race3d.mp4',shell=True,check=True)
 print('WIN',WN)

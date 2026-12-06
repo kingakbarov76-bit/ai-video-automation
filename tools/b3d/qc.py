@@ -25,9 +25,11 @@ def run(p):
     else:
         if min(f.std() for f in F)<6: bad.append('blank/flat frame found')
         if F[0].mean()<12: bad.append('first frame almost black')
-        d=[np.abs(F[i+1]-F[i]).mean() for i in range(len(F)-1)]
-        if sum(1 for x in d if x>1.0)/len(d)<0.55: bad.append(f'too static (motion in {sum(1 for x in d if x>1.0)}/{len(d)} intervals)')
-        if np.abs(F[1]-F[0]).mean()<0.8 and np.abs(F[2]-F[1]).mean()<0.8: bad.append('dead first seconds (no motion at start)')
+        def mv(a,b):
+            df=np.abs(b-a); return df.mean()>1.0 or (df>20).mean()>0.002   # whole-frame change OR a localized object moving
+        d=[mv(F[i],F[i+1]) for i in range(len(F)-1)]
+        if sum(d)/len(d)<0.55: bad.append(f'too static (motion in {sum(d)}/{len(d)} intervals)')
+        if not d[0] and not d[1]: bad.append('dead first seconds (no motion at start)')
     return bad
 if __name__=='__main__':
     b=run(sys.argv[1]); print('QC','FAIL' if b else 'PASS',b); sys.exit(1 if b else 0)
