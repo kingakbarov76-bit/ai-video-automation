@@ -525,6 +525,25 @@ def do_sim(force=False):
     if simchan.upload_next(yt, access, log, st):
         try: open(guard, "w").write(str(time.time()))
         except OSError: pass
+def _fmt_kind(title):
+    t = title.lower()
+    if "domino" in t: return "dom"
+    if "plinko" in t or "bucket" in t or " bins" in t: return "plinko"
+    if "red or blue" in t or "blue or red" in t or "which color" in t or "pick" in t or "race" in t or "marbles" in t: return "race"
+    return "loop"
+def fmt_feedback():
+    """Every ~12 h: measured avg view % per format (YouTube Analytics) -> state.json 'fmt_stats', read by tools/b3d/score.py in CI."""
+    from src import inbox
+    if not inbox.ch_enabled(3): return
+    st = inbox._state()
+    if time.time() - st.get("fmt_ts", 0) < 12 * 3600: return
+    a = _yt3(); vids = yt.my_videos_stats(a, limit=50); ret = yt.retention(a, days=30, limit=100); agg = {}
+    for v in vids:
+        r = ret.get(v["id"])
+        if not r or r.get("avg_pct", 0) <= 0 or v["views"] < 300: continue
+        k = _fmt_kind(v["title"]); x = agg.setdefault(k, [0, 0.0]); x[0] += 1; x[1] += r["avg_pct"]
+    st = inbox._state(); st["fmt_stats"] = {k: {"n": n, "avg_pct": round(t / n, 1)} for k, (n, t) in agg.items()}; st["fmt_ts"] = time.time()
+    inbox._save_state(st); log("FMT3:", json.dumps(st["fmt_stats"]))
 def do_stats3():
     """Tiny Bounce Lab statistics as log lines (read by the monitoring task): STAT3 per video, SOURCES3, QUEUE3."""
     from src import inbox, simchan
@@ -551,6 +570,8 @@ def do_inbox(force=False, only=None):
         try:
             if datetime.datetime.utcnow() < datetime.datetime.fromisoformat(pu.rstrip("Z")): log(f"SKIP: uploads paused until {pu} UTC"); return
         except ValueError: pass
+    try: fmt_feedback()
+    except Exception as ex: log("fmt_feedback failed:", str(ex)[:150])
     if not only or only == 3:
         try: do_sim(force and only == 3)
         except Exception as ex: log("SIM channel failed:", type(ex).__name__, str(ex)[:200])

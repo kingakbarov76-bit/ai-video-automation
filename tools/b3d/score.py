@@ -13,9 +13,16 @@ def frames(p,n=24):
     for f in os.listdir(d): os.remove(f'{d}/{f}')
     subprocess.run(['ffmpeg','-loglevel','error','-i',p,'-vf',f'fps={n}/{probe(p):.3f},scale=180:320',f'{d}/%03d.png'],check=True)
     return [np.asarray(Image.open(f'{d}/{f}').convert('RGB'),dtype=float) for f in sorted(os.listdir(d))]
+def prior(kind):
+    pr=PRIOR.get(kind,50)
+    try:   # measured avg view % per format, written by the server (state.json 'fmt_stats')
+        fs=json.load(open(os.environ.get('STATE_JSON','ml/inbox/state.json'))).get('fmt_stats',{}).get(kind)
+        if fs and fs['n']>=2: pr=0.5*pr+0.5*min(100,fs['avg_pct']*1.0)
+    except Exception: pass
+    return pr
 def score(p,kind='loop',title=''):
     parts={}; dur=probe(p); F=frames(p)
-    parts['format_prior']=PRIOR.get(kind,50)*0.45                       # up to 36
+    parts['format_prior']=prior(kind)*0.45                       # up to 36
     parts['duration']=15 if 7<=dur<=15 else (9 if dur<=22 else 3)         # up to 15
     d=[np.abs(F[i+1]-F[i]).mean(axis=2) for i in range(len(F)-1)]
     mv=[(x.mean()>1.0 or (x>20).mean()>0.002) for x in d]
