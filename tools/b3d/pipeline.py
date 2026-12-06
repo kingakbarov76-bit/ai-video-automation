@@ -1,0 +1,61 @@
+"""Auto-generate 3D physics Shorts into the sim-store queue.
+usage: python pipeline.py --store STORE_DIR --sim-next N [--keep 3] [--max 2] [--smp 12]
+Keeps >= --keep videos queued ahead of sim_next. Each video passes qc.py before it is added."""
+import os, sys, json, glob, re, shutil, subprocess, argparse, random
+H=os.path.dirname(os.path.abspath(__file__)); WORK=os.environ.get('B3D_WORK','/tmp/b3dw')
+PY=sys.executable
+PAIRS=[('RED','BLUE','(1.0,0.12,0.18)','(0.1,0.35,1.0)'),('GREEN','PURPLE','(0.1,0.85,0.3)','(0.6,0.2,1.0)'),('ORANGE','TEAL','(1.0,0.5,0.05)','(0.05,0.8,0.8)'),('PINK','YELLOW','(1.0,0.3,0.7)','(1.0,0.85,0.1)')]
+def sh(cmd,cwd,env=None):
+    e=dict(os.environ); e.update(env or {}); print('$',cmd,flush=True)
+    return subprocess.run(cmd,shell=True,cwd=cwd,env=e,capture_output=True,text=True)
+def race(idx,smp,seedbase):
+    A,B,ca,cb=PAIRS[idx%len(PAIRS)]; out=f'{WORK}/race{idx}'; os.makedirs(out,exist_ok=True)
+    best=None
+    for s in range(seedbase,seedbase+14):
+        r=sh(f'{PY} {H}/race.py -- sim 4 360 640 {s}',out,{'OUTD':out,'CA':ca,'CB':cb}); m=re.search(r'RESULT \d+ \[(\w+), (\w+)\]',r.stdout)
+        if not m or 'None' in m.groups(): continue
+        a,b=int(m.group(1)),int(m.group(2)); diff=abs(a-b)
+        if 8<=diff<=30 and 200<=min(a,b)<=300: best=s; break
+    if best is None: return None
+    shutil.rmtree(f'{out}/frr',ignore_errors=True)
+    r=sh(f'{PY} {H}/race.py -- render {smp} 720 1280 {best}',out,{'OUTD':out,'CA':ca,'CB':cb}); print(r.stdout[-300:],r.stderr[-300:])
+    r=sh(f'{PY} {H}/asm_race.py',out,{'NAMES':f'{A},{B}'}); print(r.stdout[-200:],r.stderr[-300:])
+    t=f'{A.title()} or {B.title()}? Which Ball Reaches The Bottom First? (3D)'
+    d=f'{A.title()} or {B.title()}? Two balls race down the same zig-zag track and physics decides. Comment your pick before the end! 3D physics animation rendered in Blender. #shorts #satisfying #race #3d #physics'
+    return f'{out}/out/race3d.mp4',t,d
+def dom(idx,smp,seedbase):
+    out=f'{WORK}/dom{idx}'; os.makedirs(out,exist_ok=True); rnd=random.Random(seedbase+idx)
+    turns=rnd.choice([13.5,14.5,15.5,16.5]); hue=rnd.random()
+    env={'OUTD':out,'TURNS':str(turns),'HUE0':f'{hue:.3f}'}
+    shutil.rmtree(f'{out}/fr',ignore_errors=True)
+    r=sh(f'{PY} {H}/dom.py -- render {smp} 720 1280',out,env); m=re.search(r'FELL (\d+) of (\d+)',r.stdout); print(r.stdout[-200:],r.stderr[-300:])
+    if not m or int(m.group(1))<0.9*int(m.group(2)): return None
+    n=int(m.group(2)); r=sh(f'{PY} {H}/asm_dom.py',out,{}); print(r.stderr[-300:])
+    t=f'{n} Dominoes, One Perfect Chain Reaction (3D)'
+    d=f'{n} rainbow dominoes fall one by one in a spiral, and every domino plays a note. Watch till the last one! 3D physics animation rendered in Blender. #shorts #satisfying #dominoes #chainreaction #3d'
+    return f'{out}/out/dominoes.mp4',t,d
+def plinko(idx,smp,seedbase):
+    out=f'{WORK}/plk{idx}'; os.makedirs(out,exist_ok=True); rnd=random.Random(seedbase+idx)
+    nb=rnd.choice([120,140,160,180]); env={'OUTD':out,'NB':str(nb),'SEED':str(rnd.randint(1,99)),'HUE0':f'{rnd.random():.3f}'}
+    shutil.rmtree(f'{out}/frp',ignore_errors=True)
+    r=sh(f'{PY} {H}/plinko.py -- render {smp} 720 1280',out,env); m=re.search(r'inbins (\d+) of (\d+)',r.stdout); print(r.stdout[-200:],r.stderr[-300:])
+    if not m or int(m.group(1))<0.95*int(m.group(2)): return None
+    r=sh(f'{PY} {H}/asm_plinko.py',out,{}); print(r.stderr[-300:])
+    t=f'{nb} Balls, 5 Bins - Which One Wins? (3D)'
+    d=f'{nb} rainbow balls drop through a field of pegs and land in 5 bins. Which bin wins? Every bounce plays a note. 3D physics animation rendered in Blender. #shorts #satisfying #plinko #3d #physics'
+    return f'{out}/out/plinko.mp4',t,d
+def main():
+    ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=2); ap.add_argument('--smp',type=int,default=12); a=ap.parse_args()
+    nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
+    while M-a.sim_next+1<a.keep and made<a.max:
+        n=M+1; kinds=['race','dom','plinko']; kind=kinds[n%3]; res=None
+        for attempt in range(3):
+            fn={'race':race,'dom':dom,'plinko':plinko}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            if not r: print('concept failed',kind,attempt); continue
+            q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
+            if q.returncode==0: res=r; break
+        if not res: print('giving up on',kind); made+=1; M+=0; continue
+        v,t,d=res; shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
+        json.dump({'title':t,'description':d,'tags':['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr']},open(f'{a.store}/sims/{n:03d}.json','w'))
+        print('ADDED',n,t); M=n; made+=1
+if __name__=='__main__': main()
