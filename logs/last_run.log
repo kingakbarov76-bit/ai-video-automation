@@ -1,0 +1,68 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_46 2439 0.968
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 0
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_53 2830 0.296
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 1
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_46 2439 0.968
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 0
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_53 2830 0.296
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 1
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_46 2439 0.968
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 0
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_53 2830 0.296
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 1
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_46 2439 0.968
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 0
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_53 2830 0.296
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py", line 79, in render
+    import wave4; from wave3 import mix_audio
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'wave4'
+
+concept failed grow 1
+giving up on grow
