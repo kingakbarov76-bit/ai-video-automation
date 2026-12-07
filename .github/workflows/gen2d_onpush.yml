@@ -1,0 +1,35 @@
+name: gen-2d-queue-onpush
+on:
+  push:
+    branches: [music-library]   # the Render server pushes inbox/state.json here every few hours: reliable trigger (cron on main is often delayed)
+    paths: ['inbox/state.json']
+concurrency: gen2d
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/checkout@v4
+        with: { ref: sim-store, path: store }
+      - uses: actions/checkout@v4
+        with: { ref: music-library, path: ml }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxfixes3 libxxf86vm1 libxkbcommon0 libsm6 libgl1 || true
+      - run: pip install numpy pillow opencv-python-headless scipy
+      - name: generate
+        env: { PUSH_STORE: '1' }
+        run: |
+          N=$(python -c "import json;print(json.load(open('ml/inbox/state.json'))['sim_next'])")
+          python -u tools/b3d/pipeline.py --store store --sim-next $N --keep 12 --max 6 --kinds race2d,grow,race2d 2>&1 | tee gen.log
+      - name: push queue
+        run: |
+          cd store
+          git config user.name "tbl-bot"; git config user.email "noreply@anthropic.com"
+          mkdir -p logs; cp ../gen.log logs/last_run.log 2>/dev/null || true
+          git add sims logs
+          git diff --cached --quiet || (git commit -m "auto: queue update + log" && git pull -q --rebase && git push)
