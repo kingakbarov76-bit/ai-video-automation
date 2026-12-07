@@ -4,7 +4,7 @@ Features follow the reference samples: instant motion, saturated colour, hook qu
 import sys, subprocess, re, json, os
 import numpy as np
 from PIL import Image
-PRIOR={'race2d':72,'race':80,'rings':78,'grow':75,'choice':80,'dom':80,'plinko':52,'loop':45}  # 48h Studio: domino stayed 60%/+7 subs, red-blue 64%, plinko 52%, cube 41%
+PRIOR={'dom2d':74,'race2d':72,'race':80,'rings':78,'grow':75,'choice':80,'dom':80,'plinko':52,'loop':45}  # 48h Studio: domino stayed 60%/+7 subs, red-blue 64%, plinko 52%, cube 41%
 def probe(p):
     o=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
     return float(o['format']['duration'])

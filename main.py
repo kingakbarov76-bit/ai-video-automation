@@ -528,6 +528,7 @@ def do_sim(force=False):
 def _fmt_kind(title):
     t = title.lower()
     if "(2d)" in t and ("red or blue" in t or "race" in t): return "race2d"
+    if "(2d)" in t and "domino" in t: return "dom2d"
     if "gets stuck" in t or "bigger" in t or "too big" in t: return "grow"
     if "rings" in t or "escape" in t: return "rings"
     if "domino" in t: return "dom"

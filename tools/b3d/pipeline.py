@@ -70,13 +70,22 @@ def race2d(idx,smp,seedbase):
     t=f'{A} or {B}? Which Ball Reaches The Bottom First? (2D)'
     d=f'{A} or {B}? Two balls drop through the same zig-zag of ramps and bumpers, and physics decides the winner. Comment your pick before the end! Subscribe for a new race every day. 2D physics simulation. #shorts #satisfying #race #physics #asmr'
     return f'{out}/race2d.mp4',t,d
+def dom2d(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','dom2d.py'); out=f'{WORK}/d2_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    hue=random.Random(seedbase*71+idx).random()
+    r=sh(f'{PY} {G2} {out} {idx*29+seedbase} {hue:.3f}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    m=re.search(r'RESULT \d+ n (\d+)',r.stdout)
+    if not m: return None
+    n=int(m.group(1)); t=f'{n} Dominoes, One Perfect Chain Reaction (2D)'
+    d=f'{n} rainbow dominoes fall one by one in a spiral, and every domino plays a note. Watch till the last one! Subscribe for a new chain reaction every day. 2D animation. #shorts #satisfying #dominoes #chainreaction #asmr'
+    return f'{out}/dom2d.mp4',t,d
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()
     nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'dom2d':dom2d}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
