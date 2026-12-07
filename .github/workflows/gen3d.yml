@@ -1,10 +1,6 @@
 name: gen-3d-queue
 on:
-  schedule:
-    - cron: "40 */6 * * *"
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/gen3d.yml']
 concurrency: gen3d
 permissions:
   contents: write

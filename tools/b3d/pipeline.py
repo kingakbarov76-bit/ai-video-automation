@@ -2,7 +2,7 @@
 usage: python pipeline.py --store STORE_DIR --sim-next N [--keep 3] [--max 2] [--smp 12]
 Keeps >= --keep videos queued ahead of sim_next. Each video passes qc.py before it is added."""
 import os, sys, json, glob, re, shutil, subprocess, argparse, random
-H=os.path.dirname(os.path.abspath(__file__)); WORK=os.environ.get('B3D_WORK','/tmp/b3dw')
+H=os.path.dirname(os.path.abspath(__file__)); WORK=os.environ.get('B3D_WORK','/tmp/b3dw'); os.makedirs(WORK,exist_ok=True)
 PY=sys.executable; sys.path.insert(0,H); import score as score_mod
 PAIRS=[('RED','BLUE','(1.0,0.12,0.18)','(0.1,0.35,1.0)'),('GREEN','PURPLE','(0.1,0.85,0.3)','(0.6,0.2,1.0)'),('ORANGE','TEAL','(1.0,0.5,0.05)','(0.05,0.8,0.8)'),('PINK','YELLOW','(1.0,0.3,0.7)','(1.0,0.85,0.1)')]
 def sh(cmd,cwd,env=None):
@@ -53,13 +53,22 @@ def rings(idx,smp,seedbase):
     t='Can The Ball Escape Before The Rings Crush It? (3D)'
     d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
     return f'{out}/out/rings.mp4',t,d
+def grow(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','grow2d.py'); out=f'{WORK}/g2_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    hue=random.Random(seedbase*131+idx).random()
+    r=sh(f'{PY} {G2} {out} {idx*53+seedbase} {hue:.3f}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
+    T=['How Big Can The Ball Get Before It Gets Stuck?','Each New Ball Is Bigger - When Does It Get Stuck?','Can The Ball Escape? It Grows Every Time','How Many Escapes Before The Ball Is Too Big?']
+    t=random.Random(idx).choice(T)
+    d='A bouncing ball slips through the rotating gap, but every escape makes the next ball bigger. How big can it get before it gets stuck? Comment your guess! Physics simulation. #shorts #satisfying #physics #asmr'
+    return f'{out}/grow2d.mp4',t,d
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()
     nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
     while M-a.sim_next+1<a.keep and made<a.max:
-        n=M+1; kinds=['race','rings','dom','plinko']; kind=kinds[n%4]; res=None
+        n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue

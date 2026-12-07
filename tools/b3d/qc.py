@@ -13,7 +13,7 @@ def frames(p,n=14):
 def run(p):
     bad=[]; v,a,dur=probe(p)
     if not v: return ['no video stream']
-    if (int(v['width']),int(v['height']))!=(720,1280): bad.append(f"resolution {v['width']}x{v['height']}")
+    if (int(v['width']),int(v['height'])) not in ((720,1280),(1080,1920)): bad.append(f"resolution {v['width']}x{v['height']}")
     if not 8<=dur<=20: bad.append(f'duration {dur:.1f}s outside 8-20s')
     if not a: bad.append('no audio')
     else:

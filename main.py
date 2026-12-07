@@ -527,6 +527,7 @@ def do_sim(force=False):
         except OSError: pass
 def _fmt_kind(title):
     t = title.lower()
+    if "gets stuck" in t or "bigger" in t or "too big" in t: return "grow"
     if "rings" in t or "escape" in t: return "rings"
     if "domino" in t: return "dom"
     if "plinko" in t or "bucket" in t or " bins" in t: return "plinko"
