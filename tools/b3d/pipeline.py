@@ -60,15 +60,23 @@ def grow(idx,smp,seedbase):
     if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
     T=['How Big Can The Ball Get Before It Gets Stuck?','Each New Ball Is Bigger - When Does It Get Stuck?','Can The Ball Escape? It Grows Every Time','How Many Escapes Before The Ball Is Too Big?']
     t=random.Random(idx).choice(T)
-    d='A bouncing ball slips through the rotating gap, but every escape makes the next ball bigger. How big can it get before it gets stuck? Comment your guess! Physics simulation. #shorts #satisfying #physics #asmr'
+    d='A bouncing ball slips through the rotating gap, but every escape makes the next ball bigger. How big can it get before it gets stuck? Comment your guess! Subscribe for part 2. 2D physics simulation. #shorts #satisfying #physics #asmr'
     return f'{out}/grow2d.mp4',t,d
+def race2d(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','race2d.py'); out=f'{WORK}/r2_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    r=sh(f'{PY} {G2} {out} {idx*17+seedbase}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
+    A,B=random.Random(idx).choice([('Red','Blue'),('Blue','Red')])
+    t=f'{A} or {B}? Which Ball Reaches The Bottom First? (2D)'
+    d=f'{A} or {B}? Two balls drop through the same zig-zag of ramps and bumpers, and physics decides the winner. Comment your pick before the end! Subscribe for a new race every day. 2D physics simulation. #shorts #satisfying #race #physics #asmr'
+    return f'{out}/race2d.mp4',t,d
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()
     nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
@@ -80,7 +88,7 @@ def main():
             subprocess.run(f'git -C {a.store} pull -q --rebase',shell=True,capture_output=True)
             n=max([int(re.search(r'(\d+)\.mp4',q).group(1)) for q in glob.glob(f'{a.store}/sims/*.mp4')]+[a.sim_next-1])+1
         shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
-        json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr']},open(f'{a.store}/sims/{n:03d}.json','w'))
+        json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':(['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr'] if '(3D)' in t else ['satisfying','oddly satisfying','2d animation','physics','ball race','shorts','asmr'])},open(f'{a.store}/sims/{n:03d}.json','w'))
         print('ADDED',n,t); M=n; made+=1
         if os.environ.get('PUSH_STORE'):   # save each video immediately: a CI timeout must not lose finished work
             for c in (f'git -C {a.store} config user.name tbl-bot',f'git -C {a.store} config user.email noreply@anthropic.com',f'git -C {a.store} add sims',f'git -C {a.store} commit -qm "auto: 3D video {n:03d} (QC+score passed)"',f'git -C {a.store} pull -q --rebase',f'git -C {a.store} push -q'):

@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/checkout@v4
         with: { ref: sim-store, path: store }
       - uses: actions/checkout@v4
@@ -26,7 +27,7 @@ jobs:
         env: { PUSH_STORE: '1' }
         run: |
           N=$(python -c "import json;print(json.load(open('ml/inbox/state.json'))['sim_next'])")
-          python -u tools/b3d/pipeline.py --store store --sim-next $N --keep 8 --max 4 --kinds grow 2>&1 | tee gen.log
+          python -u tools/b3d/pipeline.py --store store --sim-next $N --keep 12 --max 6 --kinds race2d,grow,race2d 2>&1 | tee gen.log
       - name: push queue
         run: |
           cd store
