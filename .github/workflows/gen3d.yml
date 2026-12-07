@@ -22,10 +22,11 @@ jobs:
         env: { PUSH_STORE: '1' }
         run: |
           N=$(python -c "import json;print(json.load(open('ml/inbox/state.json'))['sim_next'])")
-          python tools/b3d/pipeline.py --store store --sim-next $N --keep 3 --max 1 2>&1 | tee gen.log
+          python -u tools/b3d/pipeline.py --store store --sim-next $N --keep 3 --max 1 2>&1 | tee gen.log
       - name: push queue
         run: |
           cd store
           git config user.name "tbl-bot"; git config user.email "noreply@anthropic.com"
-          git add sims
-          git diff --cached --quiet || (git commit -m "auto: new 3D videos (QC passed)" && git pull -q --rebase && git push)
+          mkdir -p logs; cp ../gen.log logs/last_run.log 2>/dev/null || true
+          git add sims logs
+          git diff --cached --quiet || (git commit -m "auto: queue update + log" && git pull -q --rebase && git push)
