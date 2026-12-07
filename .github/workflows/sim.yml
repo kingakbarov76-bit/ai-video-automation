@@ -1,7 +1,5 @@
 name: tiny-bounce-lab-upload
 on:
-  schedule:
-    - cron: "11 4,16 * * *"    # 09:11 and 21:11 Tashkent
   workflow_dispatch:
 concurrency: sim-upload
 permissions:
