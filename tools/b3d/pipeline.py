@@ -54,11 +54,11 @@ def rings(idx,smp,seedbase):
     d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
     return f'{out}/out/rings.mp4',t,d
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=2); ap.add_argument('--smp',type=int,default=12); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); a=ap.parse_args()
     nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=['race','rings','dom','plinko']; kind=kinds[n%4]; res=None
-        for attempt in range(3):
+        for attempt in range(2):
             fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
@@ -69,4 +69,8 @@ def main():
         v,t,d,scv,pts=res; shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
         json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr']},open(f'{a.store}/sims/{n:03d}.json','w'))
         print('ADDED',n,t); M=n; made+=1
+        if os.environ.get('PUSH_STORE'):   # save each video immediately: a CI timeout must not lose finished work
+            for c in (f'git -C {a.store} config user.name tbl-bot',f'git -C {a.store} config user.email noreply@anthropic.com',f'git -C {a.store} add sims',f'git -C {a.store} commit -qm "auto: 3D video {n:03d} (QC+score passed)"',f'git -C {a.store} pull -q --rebase',f'git -C {a.store} push -q'):
+                rr=subprocess.run(c,shell=True,capture_output=True,text=True)
+                if rr.returncode and 'commit' not in c: print('PUSH step failed:',c,rr.stderr[-200:])
 if __name__=='__main__': main()

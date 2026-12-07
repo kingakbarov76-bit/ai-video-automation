@@ -11,7 +11,7 @@ permissions:
 jobs:
   gen:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -23,9 +23,10 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxfixes3 libxxf86vm1 libxkbcommon0 libsm6 libgl1 || true
       - run: pip install bpy==5.3.0 numpy pillow
       - name: generate
+        env: { PUSH_STORE: '1' }
         run: |
           N=$(python -c "import json;print(json.load(open('ml/inbox/state.json'))['sim_next'])")
-          python tools/b3d/pipeline.py --store store --sim-next $N --keep 3 --max 2 2>&1 | tee gen.log
+          python tools/b3d/pipeline.py --store store --sim-next $N --keep 3 --max 1 2>&1 | tee gen.log
       - name: push queue
         run: |
           cd store
