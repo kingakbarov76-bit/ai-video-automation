@@ -73,7 +73,7 @@ def render(out,seed,hue):
         T(f"Escapes: {esc}",1560,64,col2); T(f"Ball size: {pct}%",1655,44,(190,190,200))
         if stuck: T(f"STUCK AT {pct}%!",1460,70,(255,90,110))
         elif esc>0 and t-balls[esc-1]['t1']<0.5: T("ESCAPED! NEXT ONE IS BIGGER",1460,44,(120,255,200))
-        T("FOLLOW FOR MORE",1790,34,(150,150,165))
+        T("SUBSCRIBE FOR PART 2",1790,36,(255,255,255))
         im=im.resize((W,H),Image.LANCZOS); im.save(f'{out}/f/{f:04d}.png')
     # audio
     import wave4; from wave3 import mix_audio
