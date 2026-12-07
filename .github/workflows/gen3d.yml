@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxfixes3 libxxf86vm1 libxkbcommon0 libsm6 libgl1 || true
-      - run: pip install bpy==5.3.0 numpy pillow
+      - run: pip install bpy==5.3.0 numpy pillow opencv-python-headless
       - name: generate
         env: { PUSH_STORE: '1' }
         run: |
