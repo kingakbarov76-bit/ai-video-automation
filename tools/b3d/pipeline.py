@@ -75,7 +75,11 @@ def main():
             sc_,pt=score_mod.score(r[0],kind,r[1]); print('SCORE',sc_,pt)
             if sc_>=60: res=r+(sc_,pt); break
         if not res: print('giving up on',kind); made+=1; M+=0; continue
-        v,t,d,scv,pts=res; shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
+        v,t,d,scv,pts=res
+        if os.environ.get('PUSH_STORE'):   # another workflow may have queued videos meanwhile: re-sync and take the next free number
+            subprocess.run(f'git -C {a.store} pull -q --rebase',shell=True,capture_output=True)
+            n=max([int(re.search(r'(\d+)\.mp4',q).group(1)) for q in glob.glob(f'{a.store}/sims/*.mp4')]+[a.sim_next-1])+1
+        shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
         json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr']},open(f'{a.store}/sims/{n:03d}.json','w'))
         print('ADDED',n,t); M=n; made+=1
         if os.environ.get('PUSH_STORE'):   # save each video immediately: a CI timeout must not lose finished work
