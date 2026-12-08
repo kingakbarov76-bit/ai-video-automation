@@ -63,7 +63,7 @@ def render(out,seed,hue):
     os.makedirs(out+'/f',exist_ok=True); S=1.5; w,h=int(W*S),int(H*S); cx,cy=w/2,h*0.50; R=w*0.43
     rv=random.Random(sd*31+7); th=rv.choice(THEMES); hue=(hue+rv.random())%1; ringsty=rv.choice(['solid','dashed','double']); face=rv.random()<0.6; half=d['half']
     bgi=bgimg(w,h,th,random.Random(sd)); HUD=rv.choice([("How big before","it gets stuck?"),("Will the ball","fit through?"),("Bigger every","escape...")]); CTA=rv.choice(["SUBSCRIBE - NEW ONE EVERY DAY","SEND THIS TO A FRIEND - THEN FOLLOW","GUESS THE SIZE - SUBSCRIBE FOR PART 2"])
-    col=tuple(int(255*c) for c in colorsys.hsv_to_rgb(hue,0.75,1.0)); col2=tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue+0.12)%1,0.6,1.0))
+    col=tuple(int(255*c) for c in colorsys.hsv_to_rgb(hue,0.95,1.0)); col2=tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue+0.12)%1,0.8,1.0))
     F=lambda z:ImageFont.truetype(FP,int(z*S))
     nf=int((d["total"]+1.0)*FPS); balls=d['balls']; base=d['r0']
     for f in range(nf):
@@ -87,12 +87,12 @@ def render(out,seed,hue):
             i,b=cur; fr=[q for q in b['frames'] if q[0]<=t]
             if fr:
                 for k in range(1,min(len(fr),40)):
-                    q0,q1=fr[-k-1],fr[-k]; a=1-k/40; c=tuple(int(x*a*0.7) for x in col2)
+                    q0,q1=fr[-k-1],fr[-k]; a=1-k/40; c=tuple(int(x*(0.35+0.65*a)) for x in col2)
                     dr.line([cx+q0[1]*R,cy-q0[2]*R,cx+q1[1]*R,cy-q1[2]*R],fill=c,width=max(2,int(b['r']*R*0.35)))
                 q=fr[-1]; rr=b['r']*R
                 if t>b['t1']+0.0 and b['out']: rr*=max(0.0,1-(t-b['t1'])/0.4)
-                for g_,al in ((2.2,0.12),(1.5,0.25)): 
-                    gcol=tuple(int(x*al) for x in col2); dr.ellipse([cx+q[1]*R-rr*g_,cy-q[2]*R-rr*g_,cx+q[1]*R+rr*g_,cy-q[2]*R+rr*g_],fill=gcol)
+                if rr>2:
+                    g_=1.45; dr.ellipse([cx+q[1]*R-rr*g_,cy-q[2]*R-rr*g_,cx+q[1]*R+rr*g_,cy-q[2]*R+rr*g_],outline=col2,width=max(3,int(rr*0.09)))
                 dr.ellipse([cx+q[1]*R-rr,cy-q[2]*R-rr,cx+q[1]*R+rr,cy-q[2]*R+rr],fill=th['ball'] if rr>0 else None)
                 if face and rr>6*S:
                     bx_,by_=cx+q[1]*R,cy-q[2]*R; ex=rr*0.32; er=max(2,rr*0.17); stk_=t>=d['stuck']-0.3

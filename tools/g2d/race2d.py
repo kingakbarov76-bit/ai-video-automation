@@ -79,7 +79,7 @@ def render(out,seed,hue=0.0):
     X=lambda x:cx+x*sc; Y=lambda y:ytop+(ymax-y)*sc
     F=lambda z:ImageFont.truetype(FP,int(z*S)); fin=d['fin']; winner=0 if fin[0]<fin[1] else 1; tw=min(fin); fr=d['frames']
     dur=tw+2.6; nf=int(dur*FPS); rv=random.Random(sd*13+5); PAIRS=[((255,70,90),(70,140,255),'RED','BLUE'),((90,230,120),(255,150,50),'GREEN','ORANGE'),((255,215,60),(180,90,255),'YELLOW','PURPLE'),((255,110,190),(70,225,235),'PINK','CYAN')]
-    C1,C2,N1,N2=rv.choice(PAIRS); THEME=rv.choice([((11,13,32),(46,58,110),(150,175,255),(60,48,100)),((10,28,24),(30,80,70),(130,235,200),(40,70,60)),((32,12,26),(100,40,80),(255,150,200),(80,30,60)),((20,20,24),(60,60,70),(210,210,225),(50,50,60))])
+    C1,C2,N1,N2=rv.choice(PAIRS); THEME=rv.choice([((8,10,26),(40,60,160),(120,170,255),(80,60,150)),((6,22,18),(20,120,100),(80,255,200),(30,110,90)),((24,8,20),(150,40,110),(255,110,200),(110,30,80)),((12,12,16),(90,90,120),(235,235,255),(70,70,90))])
     cols=(C1,C2); names=(N1,N2); trails=([],[]); BG,RC,RL,PG=THEME
     bg=Image.new('RGB',(w,h),BG); bd=ImageDraw.Draw(bg)
     for (x1,y1,x2,y2) in d['segs']:

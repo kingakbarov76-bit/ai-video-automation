@@ -50,7 +50,7 @@ def spiral(n,rnd):
     return pts
 def render(out,seed,hue=0.0):
     rnd=random.Random(seed); kind=rnd.choice(['spiral','spiral','flower','snake','heart','infinity','wave']); n=rnd.choice([140,170,200]) if kind=='spiral' else rnd.choice([70,85,100]); P=path(kind,n,rnd) if kind!='spiral' else spiral(n,rnd)
-    rv=random.Random(seed*17+3); BG=rv.choice([(13,14,30),(10,26,22),(30,12,24),(8,18,36),(22,22,26),(34,20,10)]); sat=rv.choice([0.55,0.78,0.9]); span=rv.choice([0.6,1.0,1.6]); hue=(hue+rv.random())%1
+    rv=random.Random(seed*17+3); BG=rv.choice([(8,9,22),(6,18,16),(22,8,18),(5,12,28),(14,14,18),(24,12,6)]); sat=rv.choice([0.85,0.95,1.0]); span=rv.choice([0.6,1.0,1.6]); hue=(hue+rv.random())%1
     NAME={'spiral':'spiral','flower':'flower','snake':'snake path','heart':'heart','infinity':'infinity loop','wave':'wave'}[kind]; SUB=rv.choice(["One chain reaction",f"One push, one {NAME}","Will every one fall?"]); CTA=rv.choice(["FOLLOW FOR MORE - EVERY DAY A NEW ONE","FOLLOW - THE NEXT SHAPE IS WILD","SUBSCRIBE FOR THE NEXT CHAIN"]); os.makedirs(out+'/f',exist_ok=True)
     S=1.5; w,h=int(W*S),int(H*S); xs=[p[0] for p in P]; ys=[p[1] for p in P]; mx,my=(max(xs)+min(xs))/2,(max(ys)+min(ys))/2; P=[(p[0]-mx,p[1]-my,p[2]) for p in P]; bw=max(xs)-min(xs)+0.06; bh=max(ys)-min(ys)+0.06; sc=min(w*0.92/bw,(1150*S)/bh); cx,cy=w/2,h*0.50
     dt=rv.choice([0.045,0.055,0.062,0.075]); t0=0.6; dur=t0+n*dt+2.4; nf=int(dur*FPS); F=lambda z:ImageFont.truetype(FP,int(z*S))
@@ -63,7 +63,7 @@ def render(out,seed,hue=0.0):
             ux,uy=math.cos(hd),math.sin(hd); nx,ny=-uy,ux        # u = fall direction, n = width direction
             if t>=ti: fell=i+1
             ang=k*math.pi/2; foot=dl*math.cos(ang)+hh*math.sin(ang)
-            c=cols[i]; dim=1.0 if k<1 else 0.55
+            c=cols[i]; dim=1.0 if k<1 else 0.9
             c=tuple(int(v*dim) for v in c)
             if k>0 and k<1: c=tuple(min(255,int(v*1.15+40)) for v in c)
             # footprint rectangle from the pivot edge (back) forward by 'foot'
