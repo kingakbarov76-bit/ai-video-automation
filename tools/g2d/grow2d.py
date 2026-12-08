@@ -33,7 +33,7 @@ def sim(seed):
 def pick(seed0):
     for sd in range(seed0,seed0+4000):
         d=sim(sd)
-        if d['stuck'] and 4<=d['esc']<=7 and 11.5<=d['total']<=14.5: return sd,d
+        if d['stuck'] and 3<=d["esc"]<=5 and 9.0<=d["total"]<=12.0: return sd,d
     return None,None
 THEMES=[  # bg top, bg bottom, ring hue offset, ball colour, scale (semitone steps), bg style
  dict(n='night',bg=((12,14,34),(30,10,48)),ball=(255,240,200),sty='stars',sc=[0,2,4,7,9,12,14,16,19,21,24]),
@@ -62,10 +62,10 @@ def render(out,seed,hue):
     if not d: print('RESULT noseed'); return
     os.makedirs(out+'/f',exist_ok=True); S=1.5; w,h=int(W*S),int(H*S); cx,cy=w/2,h*0.50; R=w*0.43
     rv=random.Random(sd*31+7); th=rv.choice(THEMES); hue=(hue+rv.random())%1; ringsty=rv.choice(['solid','dashed','double']); face=rv.random()<0.6; half=d['half']
-    bgi=bgimg(w,h,th,random.Random(sd)); HUD=rv.choice([("How big before","it gets stuck?"),("Will the ball","fit through?"),("Bigger every","escape...")]); CTA=rv.choice(["SUBSCRIBE FOR PART 2","FOLLOW FOR THE NEXT ONE","WHAT SIZE WILL IT STOP AT?"])
+    bgi=bgimg(w,h,th,random.Random(sd)); HUD=rv.choice([("How big before","it gets stuck?"),("Will the ball","fit through?"),("Bigger every","escape...")]); CTA=rv.choice(["SUBSCRIBE - NEW ONE EVERY DAY","SEND THIS TO A FRIEND - THEN FOLLOW","GUESS THE SIZE - SUBSCRIBE FOR PART 2"])
     col=tuple(int(255*c) for c in colorsys.hsv_to_rgb(hue,0.75,1.0)); col2=tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue+0.12)%1,0.6,1.0))
     F=lambda z:ImageFont.truetype(FP,int(z*S))
-    nf=int((d['total']+2.0)*FPS); balls=d['balls']; base=d['r0']
+    nf=int((d["total"]+1.0)*FPS); balls=d['balls']; base=d['r0']
     for f in range(nf):
         t=f/FPS; im=bgi.copy(); dr=ImageDraw.Draw(im)
         gc=d['phi']+d['w']*t; deg=-math.degrees(gc)
@@ -119,7 +119,7 @@ def render(out,seed,hue):
         if e[0]=='b': snd.append((e[1],wave4.marimba(SC[min(e[2]-1,len(SC)-1)],0.3,0.22)))
         else: snd.append((e[1],wave4.marimba(1318.5,0.6,0.25))); snd.append((e[1]+0.08,wave4.marimba(1760.0,0.6,0.2)))
     for i,fq in enumerate([196.0,146.8,98.0]): snd.append((d['stuck']+0.05*i,wave4.marimba(fq,1.3,0.35)))
-    dur=d['total']+2.0; mix_audio(snd,dur+0.2,out+'/a.wav')
+    dur=d["total"]+1.0; mix_audio(snd,dur+0.2,out+'/a.wav')
     subprocess.run(f'ffmpeg -y -loglevel error -framerate 30 -i {out}/f/%04d.png -i {out}/a.wav -t {dur:.2f} -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest {out}/grow2d.mp4',shell=True,check=True)
     json.dump({'seed':sd,'esc':d['esc'],'dur':dur,'stuck_pct':int(100*balls[-1]['r']/base)},open(out+'/grow2d.json','w'))
     print('RESULT',sd,'esc',d['esc'],'dur',round(dur,1),'stuckpct',int(100*balls[-1]['r']/base))
