@@ -1,7 +1,7 @@
 name: gen-3d-queue
 on:
   schedule:
-    - cron: "50 */12 * * *"
+    - cron: "50 */6 * * *"
   workflow_dispatch:
 concurrency: gen3d
 permissions:
@@ -24,7 +24,7 @@ jobs:
         env: { PUSH_STORE: '1' }
         run: |
           N=$(python -c "import json;print(json.load(open('ml/inbox/state.json'))['sim_next'])")
-          python -u tools/b3d/pipeline.py --store store --sim-next $N --keep 12 --max 1 --kinds dom 2>&1 | tee gen.log
+          python -u tools/b3d/pipeline.py --store store --sim-next $N --keep 12 --max 2 --kinds dom 2>&1 | tee gen.log
       - name: push queue
         run: |
           cd store
