@@ -32,7 +32,7 @@ def dom(idx,smp,seedbase):
     if not m or int(m.group(1))<0.9*int(m.group(2)): return None
     n=int(m.group(2)); r=sh(f'{PY} {H}/asm_dom.py',out,{}); print(r.stderr[-300:])
     t=f'{n} Dominoes, One Perfect Chain Reaction (3D)'
-    d=f'{n} rainbow dominoes fall one by one in a spiral, and every domino plays a note. Watch till the last one! 3D physics animation rendered in Blender. #shorts #satisfying #dominoes #chainreaction #3d'
+    d=f'{n} rainbow dominoes fall one by one, and every domino plays a note. Watch till the last one! 3D physics animation rendered in Blender. #shorts #satisfying #dominoes #chainreaction #3d'
     return f'{out}/out/dominoes.mp4',t,d
 def plinko(idx,smp,seedbase):
     out=f'{WORK}/plk{idx}'; os.makedirs(out,exist_ok=True); rnd=random.Random(seedbase+idx)
@@ -66,7 +66,7 @@ def race2d(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','race2d.py'); out=f'{WORK}/r2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     r=sh(f'{PY} {G2} {out} {idx*17+seedbase}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
     if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
-    A,B=random.Random(idx).choice([('Red','Blue'),('Blue','Red')])
+    mp=re.search(r'PAIR (\w+) (\w+)',r.stdout); A,B=(mp.group(1),mp.group(2)) if mp else ('Red','Blue')
     t=f'{A} or {B}? Which Ball Reaches The Bottom First? (2D)'
     d=f'{A} or {B}? Two balls drop through the same zig-zag of ramps and bumpers, and physics decides the winner. Comment your pick before the end! Subscribe for a new race every day. 2D physics simulation. #shorts #satisfying #race #physics #asmr'
     return f'{out}/race2d.mp4',t,d
@@ -74,10 +74,10 @@ def dom2d(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','dom2d.py'); out=f'{WORK}/d2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     hue=random.Random(seedbase*71+idx).random()
     r=sh(f'{PY} {G2} {out} {idx*29+seedbase} {hue:.3f}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
-    m=re.search(r'RESULT \d+ n (\d+)',r.stdout)
+    m=re.search(r'RESULT \d+ (\w+) n (\d+)',r.stdout)
     if not m: return None
-    n=int(m.group(1)); t=f'{n} Dominoes, One Perfect Chain Reaction (2D)'
-    d=f'{n} rainbow dominoes fall one by one in a spiral, and every domino plays a note. Watch till the last one! Subscribe for a new chain reaction every day. 2D animation. #shorts #satisfying #dominoes #chainreaction #asmr'
+    n=int(m.group(2)); sh_=m.group(1); t=random.Random(idx).choice([f'{n} Dominoes, One Perfect Chain Reaction (2D)',f'{n} Dominoes In A {dict(spiral="Spiral",flower="Flower",snake="Snake Path",heart="Heart",infinity="Infinity Loop",wave="Wave")[sh_]} - Will They All Fall? (2D)'])
+    d=f'{n} rainbow dominoes fall one by one, and every domino plays a note. Watch till the last one! Subscribe for a new chain reaction every day. 2D animation. #shorts #satisfying #dominoes #chainreaction #asmr'
     return f'{out}/dom2d.mp4',t,d
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()

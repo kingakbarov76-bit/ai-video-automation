@@ -10,7 +10,7 @@ FP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'Poppins-Bold.ttf')
 RED=(255,70,90); BLUE=(70,140,255)
 
 def build(rnd):
-    NR=5; gap=rnd.uniform(0.20,0.23); sp=0.30; segs=[]; pegs=[]; yb=0.50; drop=0.1
+    NR=rnd.choice([4,5,6]); gap=rnd.uniform(0.19,0.24); sp=0.30; segs=[]; pegs=[]; yb=0.50; drop=0.1
     for i in range(NR):
         y=0.50-i*sp; drop=rnd.uniform(0.07,0.13)
         if i%2==0: segs.append((-0.5,y,0.5-gap,y-drop)); gx=0.5-gap/2
@@ -78,12 +78,14 @@ def render(out,seed,hue=0.0):
     ymax,ymin=0.66,d['yfin']-0.04; sc=min(w*0.90,(1250*S)/(ymax-ymin)); cx=w/2; ytop=470*S
     X=lambda x:cx+x*sc; Y=lambda y:ytop+(ymax-y)*sc
     F=lambda z:ImageFont.truetype(FP,int(z*S)); fin=d['fin']; winner=0 if fin[0]<fin[1] else 1; tw=min(fin); fr=d['frames']
-    dur=tw+2.6; nf=int(dur*FPS); cols=(RED,BLUE); names=('RED','BLUE'); trails=([],[])
-    bg=Image.new('RGB',(w,h),(11,13,32)); bd=ImageDraw.Draw(bg)
+    dur=tw+2.6; nf=int(dur*FPS); rv=random.Random(sd*13+5); PAIRS=[((255,70,90),(70,140,255),'RED','BLUE'),((90,230,120),(255,150,50),'GREEN','ORANGE'),((255,215,60),(180,90,255),'YELLOW','PURPLE'),((255,110,190),(70,225,235),'PINK','CYAN')]
+    C1,C2,N1,N2=rv.choice(PAIRS); THEME=rv.choice([((11,13,32),(46,58,110),(150,175,255),(60,48,100)),((10,28,24),(30,80,70),(130,235,200),(40,70,60)),((32,12,26),(100,40,80),(255,150,200),(80,30,60)),((20,20,24),(60,60,70),(210,210,225),(50,50,60))])
+    cols=(C1,C2); names=(N1,N2); trails=([],[]); BG,RC,RL,PG=THEME
+    bg=Image.new('RGB',(w,h),BG); bd=ImageDraw.Draw(bg)
     for (x1,y1,x2,y2) in d['segs']:
-        bd.line([X(x1),Y(y1),X(x2),Y(y2)],fill=(46,58,110),width=int(30*S)); bd.line([X(x1),Y(y1),X(x2),Y(y2)],fill=(150,175,255),width=int(10*S))
+        bd.line([X(x1),Y(y1),X(x2),Y(y2)],fill=RC,width=int(30*S)); bd.line([X(x1),Y(y1),X(x2),Y(y2)],fill=RL,width=int(10*S))
     for (px,py,pr) in d['pegs']:
-        bd.ellipse([X(px)-pr*sc*1.9,Y(py)-pr*sc*1.9,X(px)+pr*sc*1.9,Y(py)+pr*sc*1.9],fill=(60,48,100)); bd.ellipse([X(px)-pr*sc,Y(py)-pr*sc,X(px)+pr*sc,Y(py)+pr*sc],fill=(255,210,90))
+        bd.ellipse([X(px)-pr*sc*1.9,Y(py)-pr*sc*1.9,X(px)+pr*sc*1.9,Y(py)+pr*sc*1.9],fill=PG); bd.ellipse([X(px)-pr*sc,Y(py)-pr*sc,X(px)+pr*sc,Y(py)+pr*sc],fill=(255,210,90))
     for k in (-1,1): bd.line([X(0.5*k+0.0),Y(0.66),X(0.5*k),Y(d['yfin'])],fill=(30,36,80),width=int(8*S))
     yl=Y(d['yfin']);
     for i in range(0,18):
@@ -100,8 +102,8 @@ def render(out,seed,hue=0.0):
             for g_,al in ((2.3,0.12),(1.6,0.26)):
                 gc=tuple(int(x*al) for x in cols[b]); dr.ellipse([X(bx)-r*g_,Y(by)-r*g_,X(bx)+r*g_,Y(by)+r*g_],fill=gc)
             dr.ellipse([X(bx)-r,Y(by)-r,X(bx)+r,Y(by)+r],fill=cols[b]); dr.ellipse([X(bx)-r*0.45,Y(by)-r*0.55,X(bx)-r*0.05,Y(by)-r*0.15],fill=(255,255,255))
-        ft=F(76); a_="RED"; o=" or "; b_="BLUE?"; tot=dr.textlength(a_+o+b_,font=ft); x0=(w-tot)/2
-        dr.text((x0,150*S),a_,font=ft,fill=RED); dr.text((x0+dr.textlength(a_,font=ft),150*S),o,font=ft,fill=(255,255,255)); dr.text((x0+dr.textlength(a_+o,font=ft),150*S),b_,font=ft,fill=BLUE)
+        ft=F(76); a_=N1; o=" or "; b_=N2+"?"; tot=dr.textlength(a_+o+b_,font=ft); x0=(w-tot)/2
+        dr.text((x0,150*S),a_,font=ft,fill=C1); dr.text((x0+dr.textlength(a_,font=ft),150*S),o,font=ft,fill=(255,255,255)); dr.text((x0+dr.textlength(a_+o,font=ft),150*S),b_,font=ft,fill=C2)
         T("Which ball reaches the bottom first?",260,40,(200,205,225))
         if t>=tw-0.05: T(f"{names[winner]} WINS!",345,84,cols[winner])
         else:
@@ -116,6 +118,6 @@ def render(out,seed,hue=0.0):
     mix_audio(snd,dur+0.2,out+'/a.wav')
     subprocess.run(f'ffmpeg -y -loglevel error -framerate 30 -i {out}/f/%04d.png -i {out}/a.wav -t {dur:.2f} -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest {out}/race2d.mp4',shell=True,check=True)
     json.dump({'seed':sd,'winner':names[winner],'win_t':tw,'margin':abs(fin[0]-fin[1]),'dur':dur},open(out+'/race2d.json','w'))
-    print('RESULT',sd,names[winner],'t',round(tw,1),'margin',round(abs(fin[0]-fin[1]),2),'dur',round(dur,1))
+    print('PAIR',N1.title(),N2.title()); print('RESULT',sd,names[winner],'t',round(tw,1),'margin',round(abs(fin[0]-fin[1]),2),'dur',round(dur,1))
 if __name__=='__main__':
     o=sys.argv[1]; os.makedirs(o,exist_ok=True); render(o,int(sys.argv[2]),float(sys.argv[3]) if len(sys.argv)>3 else 0.0)
