@@ -79,13 +79,24 @@ def dom2d(idx,smp,seedbase):
     n=int(m.group(2)); sh_=m.group(1); t=random.Random(idx).choice([f'{n} Dominoes, One Perfect Chain Reaction (2D)',f'{n} Dominoes In A {dict(spiral="Spiral",flower="Flower",snake="Snake Path",heart="Heart",infinity="Infinity Loop",wave="Wave")[sh_]} - Will They All Fall? (2D)'])
     d=f'{n} rainbow dominoes fall one by one, and every domino plays a note. Watch till the last one! Subscribe for a new chain reaction every day. 2D animation. #shorts #satisfying #dominoes #chainreaction #asmr'
     return f'{out}/dom2d.mp4',t,d
+def arena(idx,smp,seedbase):
+    rnd=random.Random(idx*7919+seedbase*13); mach=rnd.choice(['katana','clock','claws','fan','katana','clock'])
+    hues=rnd.sample(range(0,360,12),4); name=f'ar_{idx}_{seedbase}'
+    nm={'katana':'Katana','clock':'Two Clock Hands','claws':'These Claws','fan':'This Fan'}[mach]
+    title=rnd.choice(['Fill The Circle!','Can It Fill It?','Fill The Whole Circle']); yt=f'Can {nm if mach!="katana" else "This Katana"} Fill The Whole Circle With Balls?'
+    hook='Every hit splits the ball. Can it fill the circle?'
+    tb=os.path.join(H,'..','tbl'); r=sh(f'{PY} {tb}/arena_job.py {name} {mach} {rnd.randint(1,99999)} {",".join(map(str,hues))} "{title}" "{yt}" "{hook}"',tb,{}); print(r.stdout[-200:],r.stderr[-300:])
+    f=f'{tb}/out/{name}.mp4'
+    if not os.path.exists(f): return None
+    d=f'{nm} splits every ball it touches until thousands fill the whole circle. Watch till the end! Subscribe for a new one every day. 2D physics simulation. #shorts #satisfying #oddlysatisfying #asmr'
+    return f,yt,d
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()
     nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'dom2d':dom2d}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
