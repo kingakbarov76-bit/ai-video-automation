@@ -56,9 +56,9 @@ def rings(idx,smp,seedbase):
 def grow(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','grow2d.py'); out=f'{WORK}/g2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     hue=random.Random(seedbase*131+idx).random()
-    r=sh(f'{PY} {G2} {out} {idx*53+seedbase} {hue:.3f}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    r=sh(f'{PY} {G2} {out} {idx*7919+seedbase*13} {hue:.3f}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
     if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
-    T=['How Big Can The Ball Get Before It Gets Stuck?','Each New Ball Is Bigger - When Does It Get Stuck?','Can The Ball Escape? It Grows Every Time','How Many Escapes Before The Ball Is Too Big?']
+    T=['How Big Can The Ball Get Before It Gets Stuck?','Each New Ball Is Bigger - When Does It Get Stuck?','Can The Ball Escape? It Grows Every Time','How Many Escapes Before The Ball Is Too Big?','This Ball Grows After Every Escape','Will The Giant Ball Still Fit?','The Gap Stays The Same But The Ball Grows']
     t=random.Random(idx).choice(T)
     d='A bouncing ball slips through the rotating gap, but every escape makes the next ball bigger. How big can it get before it gets stuck? Comment your guess! Subscribe for part 2. 2D physics simulation. #shorts #satisfying #physics #asmr'
     return f'{out}/grow2d.mp4',t,d

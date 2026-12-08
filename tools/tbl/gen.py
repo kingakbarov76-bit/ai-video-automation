@@ -3700,7 +3700,15 @@ def sim_arena(name, p):
         for _ in range(sub): step()
         if t >= pre: frames.append((pos.copy(), grp.copy(), segs(), len(pos), np.bincount(grp, minlength=4) if war else None))
         if len(pos) >= cap and full_at is None: full_at = len(frames)
-        if full_at is not None and len(frames) - full_at > 20: break
+        if full_at is not None and len(frames) - full_at > p.get('post', 20): break
+    burst_i = None
+    if p.get('burst'):
+        burst_i = len(frames); ps0, gp0, _, nb0, cn0 = frames[-1]; brng = np.random.default_rng(5)
+        dirs = ps0 / np.maximum(np.hypot(ps0[:, 0], ps0[:, 1]), 1.0)[:, None]; vb = dirs * brng.uniform(500, 1700, len(ps0))[:, None] + brng.normal(0, 250, ps0.shape)
+        pb = ps0.copy()
+        for k_ in range(int(FPS * 0.8)):
+            pb = pb + vb / FPS; vb = vb * 0.985
+            frames.append((pb.copy(), gp0, [], nb0, cn0))
     cnt = frames[-1][4]; print('frames', len(frames), 'secs', len(frames) / FPS, 'balls', len(pos), cnt, flush=True)
     meta = dict(title=p['yt'], description=DESC.format(hook=p['hook']), tags=TAGS + ["ball simulation", "multiplying balls", "satisfying", "oddly satisfying", "asmr"] + p.get('tags', []))
     bg = np.zeros((H, W, 3), np.uint8); bg[:] = (6, 6, 14); w = Writer(f'{OUT}/{name}_s.mp4'); ev = []; first = None
@@ -3709,6 +3717,9 @@ def sim_arena(name, p):
     for ti in hits:
         q_ += 1
         if ti - last >= 0.11 and q_ % 2 == 0: ev.append((float(ti), note(min(16, 2 + int(math.sqrt(q_) / 4)), 261.63), 0.22)); last = ti
+    if burst_i is not None:
+        for q_ in range(8): ev.append((burst_i / FPS + q_ * 0.012, 70.0 + q_ * 45, 0.6))
+        ev.append((burst_i / FPS, 523.25, 0.5)); ev.append((burst_i / FPS, 659.25, 0.5)); ev.append((burst_i / FPS, 784.0, 0.5))
     dur = len(frames) / FPS; tb = 0.0
     while tb < dur: ev.append((tb, 55.0, 0.45)); ev.append((tb, 110.0, 0.25)); ev.append((tb + 0.3, 196.0, 0.12)); tb += 0.6
     GR, GL = (150, 155, 166), (205, 210, 220)
@@ -3740,7 +3751,7 @@ def sim_arena(name, p):
         return text_frame(fr, its)
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
-    for j in range(36): w.write(render(len(frames) - 1, fin=True))
+    for j in range(18 if p.get('burst') else 36): w.write(render(len(frames) - 1, fin=True))
     for j in range(1, 10): w.write(cv2.addWeighted(render(len(frames) - 1, fin=True), 1 - j / 10.0, first, j / 10.0, 0))
     tl = len(frames) / FPS
     ev += [(tl + q * 0.05, 330 + q * 60, 0.5) for q in range(10)]
