@@ -1,7 +1,0 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_60 1021
-RESULT 1023 RED t 10.1 margin 0.55 dur 12.7
- 
-QC PASS []
-
-SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(4.5), 'audio': 7, 'hook_title': 7}
-ADDED 60 Blue or Red? Which Ball Reaches The Bottom First? (2D)
