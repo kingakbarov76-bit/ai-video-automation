@@ -1,0 +1,28 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/dom2d.py /tmp/b3dw/d2_56 1625 0.045
+RESULT 1625 n 170 dur 13.5
+ 
+QC PASS []
+
+SCORE 85 {'format_prior': 33.3, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 7, 'hook_title': 2}
+ADDED 56 170 Dominoes, One Perfect Chain Reaction (2D)
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_57 970
+RESULT 970 RED t 9.4 margin 1.04 dur 12.0
+ 
+QC PASS []
+
+SCORE 90 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(4.5), 'audio': 7, 'hook_title': 7}
+ADDED 57 Red or Blue? Which Ball Reaches The Bottom First? (2D)
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/dom2d.py /tmp/b3dw/d2_58 1683 0.586
+RESULT 1683 n 150 dur 12.3
+ 
+QC PASS []
+
+SCORE 84 {'format_prior': 33.3, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 7, 'hook_title': 2}
+ADDED 58 150 Dominoes, One Perfect Chain Reaction (2D)
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_59 1004
+RESULT 1023 RED t 10.1 margin 0.55 dur 12.7
+ 
+QC PASS []
+
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(4.5), 'audio': 7, 'hook_title': 7}
+ADDED 59 Red or Blue? Which Ball Reaches The Bottom First? (2D)
