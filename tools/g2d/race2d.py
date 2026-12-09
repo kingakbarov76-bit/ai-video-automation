@@ -110,7 +110,8 @@ def render(out,seed,hue=0.0):
         if t>=tw-0.05: T(f"{names[winner]} WINS!",345,84,cols[winner])
         else:
             ld=0 if q[1]<q[3] else 1; T(f"Leading: {names[ld]}",345,54,cols[ld])
-        T("COMMENT YOUR PICK  -  FOLLOW FOR THE NEXT RACE",1760,34,(255,255,255))
+        if t>=tw-0.05: T(f"{names[winner]} WON? SUBSCRIBE FOR THE NEXT RACE",1760,34,cols[winner])
+        else: T("COMMENT YOUR PICK  -  FOLLOW FOR THE NEXT RACE",1760,34,(255,255,255))
         im=im.resize((W,H),Image.LANCZOS); im.save(f'{out}/f/{f:04d}.png')
     import wave4; from wave3 import mix_audio
     SC=([196.0,220.0,246.9,261.6,293.7,329.6,392.0,440.0],[392.0,440.0,493.9,523.3,587.3,659.3,784.0,880.0]); snd=[]; cnt=[0,0]
