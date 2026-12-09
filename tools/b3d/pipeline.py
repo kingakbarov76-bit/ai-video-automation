@@ -67,7 +67,7 @@ def race2d(idx,smp,seedbase):
     r=sh(f'{PY} {G2} {out} {idx*17+seedbase}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
     if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
     mp=re.search(r'PAIR (\w+) (\w+)',r.stdout); A,B=(mp.group(1),mp.group(2)) if mp else ('Red','Blue')
-    t=f'{A} or {B}? Which Ball Reaches The Bottom First? (2D)'
+    t=f'{A} or {B}? Which Ball Reaches The Hole First?'
     d=f'{A} or {B}? Two balls drop through the same zig-zag of ramps and bumpers, and physics decides the winner. Comment your pick before the end! Subscribe for a new race every day. 2D physics simulation. #shorts #satisfying #race #physics #asmr'
     return f'{out}/race2d.mp4',t,d
 def dom2d(idx,smp,seedbase):

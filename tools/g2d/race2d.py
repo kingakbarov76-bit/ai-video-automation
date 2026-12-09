@@ -88,8 +88,10 @@ def render(out,seed,hue=0.0):
         bd.ellipse([X(px)-pr*sc*1.9,Y(py)-pr*sc*1.9,X(px)+pr*sc*1.9,Y(py)+pr*sc*1.9],fill=PG); bd.ellipse([X(px)-pr*sc,Y(py)-pr*sc,X(px)+pr*sc,Y(py)+pr*sc],fill=(255,210,90))
     for k in (-1,1): bd.line([X(0.5*k+0.0),Y(0.66),X(0.5*k),Y(d['yfin'])],fill=(30,36,80),width=int(8*S))
     yl=Y(d['yfin']);
-    for i in range(0,18):
-        x0=X(-0.5)+i*(X(0.5)-X(-0.5))/18; bd.rectangle([x0,yl-12*S,x0+(X(0.5)-X(-0.5))/36,yl+12*S],fill=(235,235,235) if i%2==0 else (30,30,30))
+    hw=(X(0.5)-X(-0.5))*0.5
+    for g_,col in ((1.18,(255,255,255)),(1.0,(0,0,0))):
+        bd.ellipse([cx-hw*g_,yl-70*S*g_,cx+hw*g_,yl+70*S*g_],fill=col)
+    bd.ellipse([cx-hw*0.7,yl-38*S,cx+hw*0.7,yl+38*S],fill=(18,18,30))
     for f in range(nf):
         t=f/FPS; im=bg.copy(); dr=ImageDraw.Draw(im); k=min(int(t*FPS),len(fr)-1); q=fr[k]
         def T(s,y,z,fill=(255,255,255)):
@@ -104,7 +106,7 @@ def render(out,seed,hue=0.0):
             dr.ellipse([X(bx)-r,Y(by)-r,X(bx)+r,Y(by)+r],fill=cols[b]); dr.ellipse([X(bx)-r*0.45,Y(by)-r*0.55,X(bx)-r*0.05,Y(by)-r*0.15],fill=(255,255,255))
         ft=F(76); a_=N1; o=" or "; b_=N2+"?"; tot=dr.textlength(a_+o+b_,font=ft); x0=(w-tot)/2
         dr.text((x0,150*S),a_,font=ft,fill=C1); dr.text((x0+dr.textlength(a_,font=ft),150*S),o,font=ft,fill=(255,255,255)); dr.text((x0+dr.textlength(a_+o,font=ft),150*S),b_,font=ft,fill=C2)
-        T("Which ball reaches the bottom first?",260,40,(200,205,225))
+        T("Which ball reaches the hole first?",260,40,(200,205,225))
         if t>=tw-0.05: T(f"{names[winner]} WINS!",345,84,cols[winner])
         else:
             ld=0 if q[1]<q[3] else 1; T(f"Leading: {names[ld]}",345,54,cols[ld])
