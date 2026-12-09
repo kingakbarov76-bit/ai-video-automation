@@ -1,0 +1,41 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_63 1072
+PAIR Pink Cyan
+RESULT 1072 PINK t 9.4 margin 0.55 dur 12.0
+ 
+QC PASS []
+
+SCORE 86 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
+ADDED 63 Pink or Cyan? Which Ball Reaches The Hole First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_64_1 fan 30597 144,276,120,36 "Fill The Circle!" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 400 secs 13.333333333333334 balls 2300 None
+ar_64_1 sec 14.2 MB 7.95
+RESULT ar_64_1
+ 
+QC PASS []
+
+SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.1), 'audio': 7, 'hook_title': 7}
+ADDED 64 Can This Fan Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_65 514748 0.649
+RESULT 514760 esc 3 dur 12.7 stuckpct 219
+ 
+QC PASS []
+
+SCORE 95 {'format_prior': 33.8, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(7.1), 'audio': 7, 'hook_title': 7}
+ADDED 65 How Many Escapes Before The Ball Is Too Big?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_66_1 clock 48474 12,180,24,0 "Fill The Circle!" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 558 secs 18.6 balls 2300 None
+ar_66_1 sec 19.5 MB 10.79
+RESULT ar_66_1
+ 
+QC PASS []
+
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+ADDED 66 Can Two Clock Hands Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_67 1140
+PAIR Pink Cyan
+RESULT 1144 PINK t 11.3 margin 0.42 dur 13.9
+ 
+QC PASS []
+
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
+ADDED 67 Pink or Cyan? Which Ball Reaches The Hole First?
