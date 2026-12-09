@@ -1,24 +1,7 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/dom.py -- render 12 720 1280
-      | Saved: '/tmp/b3dw/dom57/fr/0359.png'
-01:46:17.379  render           | Saved: '/tmp/b3dw/dom57/fr/0360.png'
-BALL (-1.22, 3.21, 0.52) D0 (-1.22, 3.21, 0.52)
-FELL 66 of 66 last 9.766666666666667
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_64 506829 0.596
+RESULT 506840 esc 3 dur 12.6 stuckpct 219
  
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_dom.py
-
 QC PASS []
 
-SCORE 93 {'format_prior': 36.0, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': 10, 'audio': 7, 'hook_title': 2}
-ADDED 56 66 Dominoes, One Perfect Chain Reaction (3D)
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/dom.py -- render 12 720 1280
-      | Saved: '/tmp/b3dw/dom57/fr/0359.png'
-01:46:23.318  render           | Saved: '/tmp/b3dw/dom57/fr/0360.png'
-BALL (-1.22, 3.21, 0.52) D0 (-1.22, 3.21, 0.52)
-FELL 66 of 66 last 9.766666666666667
- 
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_dom.py
-
-QC PASS []
-
-SCORE 93 {'format_prior': 36.0, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': 10, 'audio': 7, 'hook_title': 2}
-ADDED 63 66 Dominoes, One Perfect Chain Reaction (3D)
+SCORE 91 {'format_prior': 33.8, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
+ADDED 64 How Many Escapes Before The Ball Is Too Big?
