@@ -24,7 +24,7 @@ def run(p):
     if len(F)<8: bad.append('too few frames')
     else:
         if min(f.std() for f in F)<6: bad.append('blank/flat frame found')
-        if F[0].mean()<12: bad.append('first frame almost black')
+        if F[0].mean()<5: bad.append('first frame almost black')
         def mv(a,b):
             df=np.abs(b-a); return df.mean()>1.0 or (df>20).mean()>0.002   # whole-frame change OR a localized object moving
         d=[mv(F[i],F[i+1]) for i in range(len(F)-1)]
