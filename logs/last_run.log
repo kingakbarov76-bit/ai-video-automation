@@ -1,83 +1,46 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_55 936
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_57 970
 PAIR Yellow Purple
-RESULT 958 PURPLE t 8.7 margin 0.46 dur 11.3
+RESULT 976 YELLOW t 8.9 margin 0.52 dur 11.5
  
 QC PASS []
 
 SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(4.0), 'audio': 7, 'hook_title': 7}
-ADDED 55 Yellow or Purple? Which Ball Reaches The Bottom First? (2D)
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_56_1 fan 94938 312,72,252,216 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 352 secs 11.733333333333333 balls 2300 None
-ar_56_1 sec 12.6 MB 8.66
-RESULT ar_56_1
+ADDED 57 Yellow or Purple? Which Ball Reaches The Bottom First? (2D)
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_58 459315 0.483
+RESULT 459380 esc 3 dur 12.1 stuckpct 246
  
-QC FAIL ['first frame almost black']
+QC PASS []
 
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_63_21 clock 92605 72,24,168,96 "Can It Fill It?" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 569 secs 18.966666666666665 balls 2300 None
-ar_63_21 sec 19.9 MB 11.54
-RESULT ar_63_21
+SCORE 90 {'format_prior': 33.8, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(7.1), 'audio': 7, 'hook_title': 2}
+ADDED 58 This Ball Grows After Every Escape
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_59 1004
+PAIR Green Orange
+RESULT 1028 GREEN t 9.1 margin 0.93 dur 11.7
  
-QC FAIL ['first frame almost black']
+QC PASS []
 
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_56_1 fan 94938 312,72,252,216 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 352 secs 11.733333333333333 balls 2300 None
-ar_56_1 sec 12.6 MB 8.66
-RESULT ar_56_1
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(4.0), 'audio': 7, 'hook_title': 7}
+ADDED 59 Green or Orange? Which Ball Reaches The Bottom First? (2D)
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_60 1021
+PAIR Green Orange
+RESULT 1028 GREEN t 9.1 margin 0.93 dur 11.7
  
-QC FAIL ['first frame almost black']
+QC PASS []
 
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_63_21 clock 92605 72,24,168,96 "Can It Fill It?" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 569 secs 18.966666666666665 balls 2300 None
-ar_63_21 sec 19.9 MB 11.54
-RESULT ar_63_21
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(4.0), 'audio': 7, 'hook_title': 7}
+ADDED 60 Green or Orange? Which Ball Reaches The Bottom First? (2D)
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_61 483072 0.373
+RESULT 483127 esc 3 dur 11.4 stuckpct 219
  
-QC FAIL ['first frame almost black']
+QC PASS []
 
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_56_1 fan 94938 312,72,252,216 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 352 secs 11.733333333333333 balls 2300 None
-ar_56_1 sec 12.6 MB 8.66
-RESULT ar_56_1
+SCORE 95 {'format_prior': 33.8, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(7.2), 'audio': 7, 'hook_title': 7}
+ADDED 61 How Many Escapes Before The Ball Is Too Big?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_62 1055
+PAIR Red Blue
+RESULT 1057 BLUE t 10.9 margin 0.55 dur 13.5
  
-QC FAIL ['first frame almost black']
+QC PASS []
 
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_63_21 clock 92605 72,24,168,96 "Can It Fill It?" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 569 secs 18.966666666666665 balls 2300 None
-ar_63_21 sec 19.9 MB 11.54
-RESULT ar_63_21
- 
-QC FAIL ['first frame almost black']
-
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_56_1 fan 94938 312,72,252,216 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 352 secs 11.733333333333333 balls 2300 None
-ar_56_1 sec 12.6 MB 8.66
-RESULT ar_56_1
- 
-QC FAIL ['first frame almost black']
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_63_21 clock 92605 72,24,168,96 "Can It Fill It?" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 569 secs 18.966666666666665 balls 2300 None
-ar_63_21 sec 19.9 MB 11.54
-RESULT ar_63_21
- 
-QC FAIL ['first frame almost black']
-
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_56_1 fan 94938 312,72,252,216 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 352 secs 11.733333333333333 balls 2300 None
-ar_56_1 sec 12.6 MB 8.66
-RESULT ar_56_1
- 
-QC FAIL ['first frame almost black']
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_63_21 clock 92605 72,24,168,96 "Can It Fill It?" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 569 secs 18.966666666666665 balls 2300 None
-ar_63_21 sec 19.9 MB 11.55
-RESULT ar_63_21
- 
-QC FAIL ['first frame almost black']
-
-giving up on arena
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.9), 'audio': 7, 'hook_title': 7}
+ADDED 62 Red or Blue? Which Ball Reaches The Bottom First? (2D)
