@@ -60,7 +60,7 @@ def bgimg(w,h,th,rnd):
 def render(out,seed,hue):
     sd,d=pick(seed)
     if not d: print('RESULT noseed'); return
-    os.makedirs(out+'/f',exist_ok=True); S=1.5; w,h=int(W*S),int(H*S); cx,cy=w/2,h*0.50; R=w*0.43
+    os.makedirs(out+'/f',exist_ok=True); S=1.5; w,h=int(W*S),int(H*S); cx,cy=w/2,h*0.40; R=w*0.40
     rv=random.Random(sd*31+7); th=rv.choice(THEMES); hue=(hue+rv.random())%1; ringsty=rv.choice(['solid','dashed','double']); face=rv.random()<0.6; half=d['half']
     bgi=bgimg(w,h,th,random.Random(sd)); HUD=rv.choice([("How big before","it gets stuck?"),("Will the ball","fit through?"),("Bigger every","escape...")]); CTA=rv.choice(["SUBSCRIBE - NEW ONE EVERY DAY","SEND THIS TO A FRIEND - THEN FOLLOW","GUESS THE SIZE - SUBSCRIBE FOR PART 2"])
     col=tuple(int(255*c) for c in colorsys.hsv_to_rgb(hue,0.95,1.0)); col2=tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue+0.12)%1,0.8,1.0))
@@ -106,10 +106,10 @@ def render(out,seed,hue):
             ft=F(z); wd=dr.textlength(s,font=ft); dr.text(((w-wd)/2,y*S),s,font=ft,fill=fill)
         T(HUD[0],150,72); T(HUD[1],235,72)
         stuck=t>=d['stuck']-0.3
-        T(f"Escapes: {esc}",1560,64,col2); T(f"Ball size: {pct}%",1655,44,(190,190,200))
-        if stuck: T(f"STUCK AT {pct}%!",1460,70,(255,90,110))
-        elif esc>0 and t-balls[esc-1]['t1']<0.5: T("ESCAPED! NEXT ONE IS BIGGER",1460,44,(120,255,200))
-        T(CTA,1790,36,(255,255,255))
+        T(f"Escapes: {esc}",1290,64,col2); T(f"Ball size: {pct}%",1368,44,(190,190,200))
+        if stuck: T(f"STUCK AT {pct}%!",1215,64,(255,90,110))
+        elif esc>0 and t-balls[esc-1]['t1']<0.5: T("ESCAPED! NEXT ONE IS BIGGER",1225,44,(120,255,200))
+        T(CTA,1432,36,(255,255,255))
         im=im.resize((W,H),Image.LANCZOS); im.save(f'{out}/f/{f:04d}.png')
     # audio
     import wave4; from wave3 import mix_audio

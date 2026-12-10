@@ -64,7 +64,7 @@ def grow(idx,smp,seedbase):
     return f'{out}/grow2d.mp4',t,d
 def race2d(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','race2d.py'); out=f'{WORK}/r2_{idx}'; shutil.rmtree(out,ignore_errors=True)
-    r=sh(f'{PY} {G2} {out} {idx*17+seedbase}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    r=sh(f'{PY} {G2} {out} {(idx*17+seedbase)*1009+int(__import__("time").time())%100000*7}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
     if 'RESULT' not in r.stdout or 'noseed' in r.stdout: return None
     mp=re.search(r'PAIR (\w+) (\w+)',r.stdout); A,B=(mp.group(1),mp.group(2)) if mp else ('Red','Blue')
     t=f'{A} or {B}? Which Ball Reaches The Hole First?'

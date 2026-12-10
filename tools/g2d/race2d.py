@@ -75,7 +75,7 @@ def render(out,seed,hue=0.0):
     sd,d=pick(seed)
     if not d: print('RESULT noseed'); return
     os.makedirs(out+'/f',exist_ok=True); S=1.5; w,h=int(W*S),int(H*S)
-    ymax,ymin=0.66,d['yfin']-0.04; sc=min(w*0.90,(1250*S)/(ymax-ymin)); cx=w/2; ytop=470*S
+    ymax,ymin=0.66,d['yfin']-0.04; sc=min(w*0.90,(900*S)/(ymax-ymin)); cx=w/2; ytop=430*S
     X=lambda x:cx+x*sc; Y=lambda y:ytop+(ymax-y)*sc
     F=lambda z:ImageFont.truetype(FP,int(z*S)); fin=d['fin']; winner=0 if fin[0]<fin[1] else 1; tw=min(fin); fr=d['frames']
     dur=tw+2.6; nf=int(dur*FPS); rv=random.Random(sd*13+5); PAIRS=[((255,70,90),(70,140,255),'RED','BLUE'),((90,230,120),(255,150,50),'GREEN','ORANGE'),((255,215,60),(180,90,255),'YELLOW','PURPLE'),((255,110,190),(70,225,235),'PINK','CYAN')]
@@ -110,8 +110,8 @@ def render(out,seed,hue=0.0):
         if t>=tw-0.05: T(f"{names[winner]} WINS!",345,84,cols[winner])
         else:
             ld=0 if q[1]<q[3] else 1; T(f"Leading: {names[ld]}",345,54,cols[ld])
-        if t>=tw-0.05: T(f"{names[winner]} WON? SUBSCRIBE FOR THE NEXT RACE",1760,34,cols[winner])
-        else: T("COMMENT YOUR PICK  -  FOLLOW FOR THE NEXT RACE",1760,34,(255,255,255))
+        if t>=tw-0.05: T(f"{names[winner]} WON? SUBSCRIBE FOR THE NEXT RACE",1435,34,cols[winner])
+        else: T("COMMENT YOUR PICK  -  FOLLOW FOR THE NEXT RACE",1435,34,(255,255,255))
         im=im.resize((W,H),Image.LANCZOS); im.save(f'{out}/f/{f:04d}.png')
     import wave4; from wave3 import mix_audio
     SC=([196.0,220.0,246.9,261.6,293.7,329.6,392.0,440.0],[392.0,440.0,493.9,523.3,587.3,659.3,784.0,880.0]); snd=[]; cnt=[0,0]
