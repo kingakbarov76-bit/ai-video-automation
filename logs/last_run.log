@@ -1,0 +1,7 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_70 554343 0.067
+RESULT 554368 esc 3 dur 13.0 stuckpct 195
+ 
+QC PASS []
+
+SCORE 94 {'format_prior': 33.8, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.7), 'audio': 7, 'hook_title': 7}
+ADDED 70 How Big Can The Ball Get Before It Gets Stuck?
