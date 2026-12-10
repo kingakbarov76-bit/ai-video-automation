@@ -1,46 +1,54 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_62 490991 0.562
-RESULT 491017 esc 3 dur 10.3 stuckpct 195
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_68_1 katana 17987 156,216,192,84 "Fill The Whole Circle" "Can This Katana Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 509 secs 16.966666666666665 balls 2300 None
+ar_68_1 sec 17.9 MB 10.1
+RESULT ar_68_1
  
 QC PASS []
 
-SCORE 91 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 2}
-ADDED 62 This Ball Grows After Every Escape
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_63 1356041
-PAIR Red Blue
-RESULT 1356043 RED t 9.7 margin 0.25 dur 12.3
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.6), 'audio': 7, 'hook_title': 7}
+ADDED 68 Can This Katana Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_69_1 fan 93451 168,96,192,12 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 358 secs 11.933333333333334 balls 2300 None
+ar_69_1 sec 12.8 MB 7.66
+RESULT ar_69_1
  
 QC PASS []
 
-SCORE 87 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
-ADDED 63 Red or Blue? Which Ball Reaches The Hole First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_64 506829 0.596
-RESULT 506840 esc 3 dur 12.6 stuckpct 219
- 
-QC PASS []
-
-SCORE 96 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
-ADDED 64 How Many Escapes Before The Ball Is Too Big?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_65_1 clock 80853 24,312,240,108 "Fill The Circle!" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
-frames 479 secs 15.966666666666667 balls 2300 None
-ar_65_1 sec 16.9 MB 11.36
-RESULT ar_65_1
+SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.3), 'audio': 7, 'hook_title': 7}
+ADDED 69 Can This Fan Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_70_1 clock 11052 228,72,324,348 "Fill The Circle!" "Can Two Clock Hands Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 450 secs 15.0 balls 2300 None
+ar_70_1 sec 15.9 MB 10.76
+RESULT ar_70_1
  
 QC PASS []
 
 SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.9), 'audio': 7, 'hook_title': 7}
-ADDED 65 Can Two Clock Hands Fill The Whole Circle With Balls?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_66 522667 0.540
-RESULT 522687 esc 3 dur 11.4 stuckpct 195
+ADDED 70 Can Two Clock Hands Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_71_1 katana 90790 336,0,84,156 "Fill The Whole Circle" "Can This Katana Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 478 secs 15.933333333333334 balls 2300 None
+ar_71_1 sec 16.8 MB 9.29
+RESULT ar_71_1
  
 QC PASS []
 
-SCORE 99 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
-ADDED 66 How Big Can The Ball Get Before It Gets Stuck?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_67 1426935
-PAIR Yellow Purple
-RESULT 1426943 YELLOW t 10.9 margin 0.94 dur 13.5
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+ADDED 71 Can This Katana Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_72_1 fan 18797 324,264,0,156 "Fill The Whole Circle" "Can This Fan Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 373 secs 12.433333333333334 balls 2300 None
+ar_72_1 sec 13.3 MB 7.45
+RESULT ar_72_1
  
 QC PASS []
 
-SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
-ADDED 67 Yellow or Purple? Which Ball Reaches The Hole First?
+SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.3), 'audio': 7, 'hook_title': 7}
+ADDED 72 Can This Fan Fill The Whole Circle With Balls?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_73_1 katana 84353 72,84,276,324 "Can It Fill It?" "Can This Katana Fill The Whole Circle With Balls?" "Every hit splits the ball. Can it fill the circle?"
+frames 454 secs 15.133333333333333 balls 2300 None
+ar_73_1 sec 16.0 MB 9.77
+RESULT ar_73_1
+ 
+QC PASS []
+
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+ADDED 73 Can This Katana Fill The Whole Circle With Balls?
