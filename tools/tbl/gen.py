@@ -3630,7 +3630,7 @@ MECH['rams'] = sim_rams
 def sim_arena(name, p):
     """Circular arena + one machine (katana/clock/claws/fan/war). Balls touched by the machine multiply."""
     from scipy.spatial import cKDTree
-    mach = p['machine']; r = p.get('r', 8.0); R = 430.0; C = (540, 1010); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2200); spd = p.get('spd', 300.0)
+    mach = p['machine']; r = p.get('r', 8.0); R = 430.0; C = (540, 870); rng = np.random.default_rng(p['seed']); cap = p.get('cap', 2200); spd = p.get('spd', 300.0)
     hues = p.get('hues', [88, 12, 110, 60, 160, 28]); wave = p.get('wave', 2.8); n0 = p.get('n0', 6); pre = p.get('pre', 2.0); war = mach == 'war'; CD = p.get('cd', 1.2); OM = p.get('om', 1.0)
     if war: hues = [175, 120, 60, 18]
     TN = ['RED', 'BLUE', 'GREEN', 'ORANGE']
@@ -3743,11 +3743,11 @@ def sim_arena(name, p):
         its = [(p.get('title', "HOW MANY BALLS?"), 540, 250, p.get('tsize', 100), (255, 255, 255))]
         if war:
             xs = [180, 400, 640, 880]
-            for k_ in range(4): its.append((f"{int(cn[k_])}", xs[k_], 1640, 62, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[k_], 230, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])))
-        else: its.append((f"{nb}", 540, 1680, 110, (255, 255, 255)))
+            for k_ in range(4): its.append((f"{int(cn[k_])}", xs[k_], 1380, 62, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[k_], 230, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])))
+        else: its.append((f"{nb}", 540, 1400, 110, (255, 255, 255)))
         if fin:
-            if war: wn = int(np.argmax(cn)); its = [(f"{TN[wn]} WINS!", 540, 250, 130, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[wn], 200, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
-            else: its = [(f"{nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1690, 50, (255, 220, 120))]
+            if war: wn = int(np.argmax(cn)); its = [(f"{TN[wn]} WINS!", 540, 250, 130, tuple(int(c_) for c_ in cv2.cvtColor(np.uint8([[[hues[wn], 200, 255]]]), cv2.COLOR_HSV2RGB)[0, 0])), ("Follow for the next one!", 540, 1490, 50, (255, 220, 120))]
+            else: its = [(f"{nb} BALLS!", 540, 250, 130, (90, 255, 160)), ("Follow for the next one!", 540, 1490, 50, (255, 220, 120))]
         return text_frame(fr, its)
     for fi in range(len(frames)):
         img = render(fi); first = img if first is None else first; w.write(img)
