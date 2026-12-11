@@ -483,7 +483,7 @@ def do_brand(only=None, banner=True):
             res = yt.brand({1: _yt, 2: _yt2, 3: _yt3}[ch](), BRAND[ch]["desc"], BRAND[ch]["kw"], BRAND[ch]["banner"] if banner else None, **extra); log(f"brand[{ch}]:", res); out.append(res)
         except Exception as e: log(f"brand[{ch}] failed:", str(e)[:200])
     return "; ".join(out)
-SIM_WEEK_SLOTS = {"0": [19, 21, 23], "1": [19, 21, 23], "2": [19, 21, 23], "3": [19, 21, 23], "4": [18, 20, 22], "5": [18, 20, 22, 0], "6": [18, 20, 22, 0]}   # Tashkent hours; viewers' peak = 18:00-24:00, strongest Sat/Sun
+SIM_WEEK_SLOTS = {"0": [0, 6, 20], "1": [19, 22], "2": [17, 19, 21], "3": [17, 19, 21], "4": [18, 20, 22], "5": [9, 18, 20, 21, 22], "6": [8, 18, 20, 21, 23]}   # Tashkent hours from the Studio viewer heatmap: peak 18-23, strongest Sat/Sun 19-22; Mon-Sun = 0-6
 INBOX_SLOTS_T = [7, 19]   # Tashkent hours = 11 AM, 4 PM, 9 PM US Eastern (3 per day, US audience prime times)
 def inbox_slot_age(now=None, slots=None, window=90):
     """Minutes since the start of the current upload slot (window 90 min), else None."""
