@@ -1,7 +1,5 @@
 name: gen-3d-queue
 on:
-  schedule:
-    - cron: "50 */6 * * *"
   workflow_dispatch:
 concurrency: gen3d
 permissions:
