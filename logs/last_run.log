@@ -1,46 +1,12 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_72 1273195
-PAIR Yellow Purple
-RESULT 1273195 YELLOW t 10.5 margin 0.69 dur 13.1
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/dom.py -- render 12 720 1280
+     | Saved: '/tmp/b3dw/dom72/fr/0359.png'
+02:17:54.916  render           | Saved: '/tmp/b3dw/dom72/fr/0360.png'
+BALL (-3.54, 0.75, 0.52) D0 (-3.54, 0.75, 0.52)
+FELL 74 of 74 last 10.866666666666667
  
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_dom.py
+
 QC PASS []
 
-SCORE 86 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
-ADDED 72 Yellow or Purple? Which Ball Reaches The Hole First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_73 578100 0.397
-RESULT 578111 esc 3 dur 12.3 stuckpct 246
- 
-QC PASS []
-
-SCORE 96 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.2), 'audio': 7, 'hook_title': 7}
-ADDED 73 Can The Ball Escape? It Grows Every Time
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_74 1308621
-PAIR Yellow Purple
-RESULT 1308634 YELLOW t 9.9 margin 1.04 dur 12.5
- 
-QC PASS []
-
-SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
-ADDED 74 Yellow or Purple? Which Ball Reaches The Hole First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_75 1326166
-PAIR Pink Cyan
-RESULT 1326166 CYAN t 9.7 margin 0.7 dur 12.3
- 
-QC PASS []
-
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
-ADDED 75 Pink or Cyan? Which Ball Reaches The Hole First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_76 601857 0.506
-RESULT 601995 esc 3 dur 12.8 stuckpct 219
- 
-QC PASS []
-
-SCORE 99 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
-ADDED 76 Can The Ball Escape? It Grows Every Time
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_77 1361284
-PAIR Red Blue
-RESULT 1361295 RED t 10.2 margin 1.23 dur 12.8
- 
-QC PASS []
-
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
-ADDED 77 Red or Blue? Which Ball Reaches The Hole First?
+SCORE 94 {'format_prior': 36.0, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': 10, 'audio': 7, 'hook_title': 2}
+ADDED 78 74 Dominoes, One Perfect Chain Reaction (3D)
