@@ -1,15 +1,7 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_74 3267674
-RESULT 3267674 rays 72 K 14
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_76 601857 0.506
+RESULT 601995 esc 3 dur 12.8 stuckpct 219
  
 QC PASS []
 
-SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 10, 'colour': np.float64(4.8), 'audio': 7, 'hook_title': 2}
-ADDED 74 Hundreds Of Light Rays, One Mirror Circle
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_75 2532599
-SHAPE Square
-RESULT 2532599 start 4 final 360
- 
-QC PASS []
-
-SCORE 75 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.1), 'audio': 4, 'hook_title': 2}
-ADDED 75 This Square Keeps Adding Corners Until It Becomes A Wheel
+SCORE 99 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+ADDED 76 Can The Ball Escape? It Grows Every Time
