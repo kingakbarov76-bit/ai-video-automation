@@ -1,0 +1,44 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_72 2258036
+SHAPE Triangle
+RESULT 2258036 start 3 final 360
+ 
+QC PASS []
+
+SCORE 67 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 2}
+ADDED 72 This Triangle Keeps Adding Corners Until It Becomes A Wheel
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_73 2784016
+RESULT 2784016 bounces 27 count 134217728
+ 
+QC PASS []
+
+SCORE 69 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 2}
+ADDED 73 Every Bounce = ×2 ... 1 Ball → 134,217,728
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_74 3084818
+RESULT 3084818 rays 96 K 22
+ 
+QC PASS []
+
+SCORE 73 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 2}
+ADDED 74 Hundreds Of Light Rays, One Mirror Circle
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_75 2349923
+SHAPE Triangle
+RESULT 2349923 start 3 final 360
+ 
+QC PASS []
+
+SCORE 68 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 2}
+ADDED 75 This Triangle Keeps Adding Corners Until It Becomes A Wheel
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_76 2894779
+RESULT 2894779 bounces 27 count 134217728
+ 
+QC PASS []
+
+SCORE 71 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.7), 'audio': 7, 'hook_title': 2}
+ADDED 76 Every Bounce = ×2 ... 1 Ball → 134,217,728
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_77 3207695
+RESULT 3207695 rays 96 K 22
+ 
+QC PASS []
+
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(4.9), 'audio': 7, 'hook_title': 2}
+ADDED 77 Hundreds Of Light Rays, One Mirror Circle
