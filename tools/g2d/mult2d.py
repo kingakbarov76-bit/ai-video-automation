@@ -9,13 +9,13 @@ W,H=1080,1920; FPS=30
 FP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'Poppins-Bold.ttf')
 BGS=[((8,10,28),(30,8,48)),((6,22,20),(8,10,28)),((26,10,18),(8,8,26)),((10,14,10),(8,10,30))]
 def render(out,seed):
-    rv=random.Random(seed); bgc=rv.choice(BGS); hue0=rv.random(); N=rv.choice([20,24,27,30]); cap=rv.choice([500,700,900])
-    CX,CY,R=540.0,740.0,430.0; rad=7 if cap>=700 else 9; spd=rv.choice([1250.0,1450.0,1650.0]); DT=1/240
+    rv=random.Random(seed); bgc=rv.choice(BGS); hue0=rv.random(); N=rv.choice([18,20,22,24]); cap=rv.choice([500,700,900])
+    CX,CY,R=540.0,740.0,430.0; rad=7 if cap>=700 else 9; spd=rv.choice([1900.0,2200.0,2500.0]); DT=1/240
     S=1.0; os.makedirs(out+'/f',exist_ok=True)
     rng=np.random.RandomState(seed%100000)
     a=rng.uniform(0,6.28); P=np.array([[CX+rng.uniform(-90,90),CY+rng.uniform(-90,90)]]); V=np.array([[spd*math.cos(a),spd*math.sin(a)]]); G=np.array([0.0]); 
     count=1; bounces=0; ev=[]; t=0.0; frames_pos=[]; done=None; popcount=[]
-    nf_target=int((N*0.5+3.5)*FPS)
+    nf_target=int((N*0.45+3.0)*FPS)
     steps_per=int(round(1/(FPS*DT)))
     frame_data=[]; counts=[]; cur=[]
     for f in range(nf_target+60):
@@ -33,7 +33,7 @@ def render(out,seed):
                         keep=np.concatenate([[0],rng.choice(np.arange(1,len(P)),cap-1,replace=False)]); P,V,G=P[keep],V[keep],G[keep]
         frame_data.append((P.copy(),G.copy(),count,bounces))
         if bounces>=N and done is None: done=f
-        if done is not None and f>=done+int(2.2*FPS): break
+        if done is not None and f>=done+int(1.1*FPS): break
     bg=Image.new('RGB',(W,H)); bd=ImageDraw.Draw(bg)
     for y in range(H):
         k=y/H; bd.line([0,y,W,y],fill=tuple(int(bgc[0][i]*(1-k)+bgc[1][i]*k) for i in range(3)))
