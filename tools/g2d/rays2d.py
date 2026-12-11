@@ -1,6 +1,7 @@
 """2D 'light rays bounce inside a mirror circle' generator: rays shoot from an off-centre point, reflect; counter of reflections;
 final pattern is a glowing caustic. usage: rays2d.py OUTDIR SEED -> OUTDIR/rays2d.mp4"""
 import sys, os, math, random, subprocess, colorsys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageChops
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tbl'))
@@ -36,6 +37,7 @@ def render(out,seed):
         T("Will They All Come Back?",150,62); T("Light rays bouncing in a mirror circle",245,34,(200,205,225))
         n=min(K,int(prog)+ (1 if t>0 else 0)); T(f"{n*NR:,}",1230,92,tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue0+n*0.02)%1,0.5,1.0)))
         T("REFLECTIONS",1345,38,(200,205,225)); T("SUBSCRIBE - NEW ONE EVERY DAY",1425,32,(255,255,255))
+        import fx; im=fx.post(im)
         im.save(f'{out}/f/{f:04d}.png')
         if t<K*per and int(t/per*4)!=int((t-1/FPS)/per*4): ev.append(t)
     import wave4; from wave3 import mix_audio

@@ -2,6 +2,7 @@
 (3 -> 4 -> 5 -> ... -> 360) until it rolls smoothly like a wheel. Original geometry/visuals, no 3D.
 usage: wheel2d.py OUTDIR SEED -> OUTDIR/wheel2d.mp4 ; prints 'RESULT seed start N final'"""
 import sys, os, math, random, subprocess, colorsys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tbl'))
 W,H=1080,1920; FPS=30
@@ -89,7 +90,7 @@ def render(out,seed):
         T("CORNERS",1285,40,(200,205,225))
         if cur_n>=360: T("IT'S A WHEEL!",1360,64,th['edge'])
         else: T("SUBSCRIBE - NEW ONE EVERY DAY",1380,34,(255,255,255))
-        im=im.resize((W,H),Image.LANCZOS); im.save(f'{out}/f/{f:04d}.png')
+        im=im.resize((W,H),Image.LANCZOS); import fx; im=fx.post(im); im.save(f'{out}/f/{f:04d}.png')
     import wave4; from wave3 import mix_audio
     SC=[196.0,220.0,246.9,261.6,293.7,329.6,392.0,440.0,493.9,523.3,587.3,659.3,784.0,880.0]
     ev=[]; last=-1

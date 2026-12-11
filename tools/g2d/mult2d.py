@@ -1,6 +1,7 @@
 """2D 'every bounce doubles the balls' generator with a huge exponential counter. usage: mult2d.py OUTDIR SEED -> OUTDIR/mult2d.mp4
 prints 'RESULT seed bounces N'. Original: lead ball hits the wall -> every ball splits in two; counter = true 2^N, drawn balls are capped."""
 import sys, os, math, random, subprocess, colorsys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tbl'))
@@ -51,6 +52,7 @@ def render(out,seed):
         s=f"{cnt:,}"; z=96 if len(s)<=9 else (78 if len(s)<=13 else 62)
         T(s,1230,z,tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue0+bn*0.037)%1,0.6,1.0)))
         T(f"BOUNCE {bn}",1350,40,(200,205,225)); T("SUBSCRIBE - NEW ONE EVERY DAY",1425,32,(255,255,255))
+        import fx; im=fx.post(im)
         im.save(f'{out}/f/{f:04d}.png')
     import wave4; from wave3 import mix_audio
     SC=[196.0,220.0,246.9,261.6,293.7,329.6,392.0,440.0,493.9,523.3,587.3,659.3,784.0,880.0,987.8,1046.5]; snd=[]
