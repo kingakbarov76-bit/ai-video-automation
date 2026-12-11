@@ -1,44 +1,15 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_68 3022952
-RESULT 3022952 rays 120 K 14
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_74 3267674
+RESULT 3267674 rays 72 K 14
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 10, 'colour': np.float64(5.6), 'audio': 7, 'hook_title': 2}
-ADDED 68 Hundreds Of Light Rays, One Mirror Circle
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_69 2349971
+SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 10, 'colour': np.float64(4.8), 'audio': 7, 'hook_title': 2}
+ADDED 74 Hundreds Of Light Rays, One Mirror Circle
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_75 2532599
 SHAPE Square
-RESULT 2349971 start 4 final 360
+RESULT 2532599 start 4 final 360
  
 QC PASS []
 
-SCORE 75 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 4, 'hook_title': 2}
-ADDED 69 This Square Keeps Adding Corners Until It Becomes A Wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_70 2979178
-RESULT 2979178 bounces 24 count 16777216
- 
-QC PASS []
-
-SCORE 75 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 2}
-ADDED 70 Every Bounce = ×2 ... 1 Ball → 16,777,216
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_71 3145232
-RESULT 3145232 rays 72 K 18
- 
-QC PASS []
-
-SCORE 73 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.7), 'instant_start': 10, 'colour': np.float64(4.4), 'audio': 7, 'hook_title': 2}
-ADDED 71 Light Rays Bouncing In A Mirror Circle
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_72 2441213
-SHAPE Pentagon
-RESULT 2441213 start 5 final 360
- 
-QC PASS []
-
-SCORE 73 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.2), 'audio': 4, 'hook_title': 2}
-ADDED 72 This Pentagon Keeps Adding Corners Until It Becomes A Wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_73 3088901
-RESULT 3088901 bounces 27 count 134217728
- 
-QC PASS []
-
-SCORE 71 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.7), 'audio': 7, 'hook_title': 2}
-ADDED 73 Every Bounce = ×2 ... 1 Ball → 134,217,728
+SCORE 75 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.1), 'audio': 4, 'hook_title': 2}
+ADDED 75 This Square Keeps Adding Corners Until It Becomes A Wheel
