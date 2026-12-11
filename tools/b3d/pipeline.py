@@ -70,6 +70,14 @@ def race2d(idx,smp,seedbase):
     t=f'{A} or {B}? Which Ball Reaches The Hole First?'
     d=f'{A} or {B}? Two balls drop through the same zig-zag of ramps and bumpers, and physics decides the winner. Comment your pick before the end! Subscribe for a new race every day. 2D physics simulation. #shorts #satisfying #race #physics #asmr'
     return f'{out}/race2d.mp4',t,d
+def wheel(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','wheel2d.py'); out=f'{WORK}/wh_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    r=sh(f'{PY} {G2} {out} {(idx*31+seedbase)*977+int(__import__("time").time())%100000*3}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'RESULT' not in r.stdout: return None
+    m=re.search(r'SHAPE (\w+)',r.stdout); sh_=m.group(1) if m else 'Triangle'
+    t=random.Random(idx*5+seedbase).choice([f'It Took 360 Corners To Turn This {sh_} Into A Wheel',f'How Many Corners Until This {sh_} Rolls Like A Wheel?',f'This {sh_} Keeps Adding Corners Until It Becomes A Wheel'])
+    d=f'A {sh_.lower()} rolls along the ground and gains corners again and again: 3, 4, 5, 8, 12, 24, 96... until it becomes a perfect wheel. Watch till the end! Subscribe for a new one every day. 2D animation. #shorts #satisfying #oddlysatisfying #geometry #asmr'
+    return f'{out}/wheel2d.mp4',t,d
 def dom2d(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','dom2d.py'); out=f'{WORK}/d2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     hue=random.Random(seedbase*71+idx).random()
@@ -96,7 +104,7 @@ def main():
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
