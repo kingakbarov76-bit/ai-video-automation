@@ -1,7 +1,44 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_76 601857 0.506
-RESULT 601995 esc 3 dur 12.8 stuckpct 219
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_66 2005691
+SHAPE Triangle
+RESULT 2005691 start 3 final 360
  
 QC PASS []
 
-SCORE 99 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
-ADDED 76 Can The Ball Escape? It Grows Every Time
+SCORE 68 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 2}
+ADDED 66 This Triangle Keeps Adding Corners Until It Becomes A Wheel
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_67 2448250
+RESULT 2448250 bounces 24 count 16777216
+ 
+QC PASS []
+
+SCORE 75 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 7, 'hook_title': 7}
+ADDED 67 Every Bounce Doubles The Balls - How Many After 24?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_68 2770595
+RESULT 2770595 rays 96 K 14
+ 
+QC PASS []
+
+SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 10, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 2}
+ADDED 68 Hundreds Of Light Rays, One Mirror Circle
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_69 2097731
+SHAPE Pentagon
+RESULT 2097731 start 5 final 360
+ 
+QC PASS []
+
+SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(5.5), 'audio': 4, 'hook_title': 2}
+ADDED 69 This Pentagon Keeps Adding Corners Until It Becomes A Wheel
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_70 2559108
+RESULT 2559108 bounces 20 count 1048576
+ 
+QC PASS []
+
+SCORE 75 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(14.3), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 2}
+ADDED 70 Every Bounce = ×2 ... 1 Ball → 1,048,576
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_71 2893427
+RESULT 2893427 rays 120 K 18
+ 
+QC PASS []
+
+SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.7), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 7, 'hook_title': 2}
+ADDED 71 Light Rays Bouncing In A Mirror Circle
