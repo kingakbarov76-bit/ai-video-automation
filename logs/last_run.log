@@ -1,44 +1,46 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_66 2005691
-SHAPE Triangle
-RESULT 2005691 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_72 1273195
+PAIR Yellow Purple
+RESULT 1273195 YELLOW t 10.5 margin 0.69 dur 13.1
  
 QC PASS []
 
-SCORE 68 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 2}
-ADDED 66 This Triangle Keeps Adding Corners Until It Becomes A Wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_67 2448250
-RESULT 2448250 bounces 24 count 16777216
+SCORE 86 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
+ADDED 72 Yellow or Purple? Which Ball Reaches The Hole First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_73 578100 0.397
+RESULT 578111 esc 3 dur 12.3 stuckpct 246
  
 QC PASS []
 
-SCORE 75 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 7, 'hook_title': 7}
-ADDED 67 Every Bounce Doubles The Balls - How Many After 24?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_68 2770595
-RESULT 2770595 rays 96 K 14
+SCORE 96 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.2), 'audio': 7, 'hook_title': 7}
+ADDED 73 Can The Ball Escape? It Grows Every Time
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_74 1308621
+PAIR Yellow Purple
+RESULT 1308634 YELLOW t 9.9 margin 1.04 dur 12.5
  
 QC PASS []
 
-SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 10, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 2}
-ADDED 68 Hundreds Of Light Rays, One Mirror Circle
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_69 2097731
-SHAPE Pentagon
-RESULT 2097731 start 5 final 360
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
+ADDED 74 Yellow or Purple? Which Ball Reaches The Hole First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_75 1326166
+PAIR Pink Cyan
+RESULT 1326166 CYAN t 9.7 margin 0.7 dur 12.3
  
 QC PASS []
 
-SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(5.5), 'audio': 4, 'hook_title': 2}
-ADDED 69 This Pentagon Keeps Adding Corners Until It Becomes A Wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/mult2d.py /tmp/b3dw/mu_70 2559108
-RESULT 2559108 bounces 20 count 1048576
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
+ADDED 75 Pink or Cyan? Which Ball Reaches The Hole First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_76 601857 0.506
+RESULT 601995 esc 3 dur 12.8 stuckpct 219
  
 QC PASS []
 
-SCORE 75 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(14.3), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 2}
-ADDED 70 Every Bounce = ×2 ... 1 Ball → 1,048,576
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/rays2d.py /tmp/b3dw/ry_71 2893427
-RESULT 2893427 rays 120 K 18
+SCORE 99 {'format_prior': 38.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+ADDED 76 Can The Ball Escape? It Grows Every Time
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_77 1361284
+PAIR Red Blue
+RESULT 1361295 RED t 10.2 margin 1.23 dur 12.8
  
 QC PASS []
 
-SCORE 72 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.7), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 7, 'hook_title': 2}
-ADDED 71 Light Rays Bouncing In A Mirror Circle
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
+ADDED 77 Red or Blue? Which Ball Reaches The Hole First?
