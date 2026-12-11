@@ -78,6 +78,22 @@ def wheel(idx,smp,seedbase):
     t=random.Random(idx*5+seedbase).choice([f'It Took 360 Corners To Turn This {sh_} Into A Wheel',f'How Many Corners Until This {sh_} Rolls Like A Wheel?',f'This {sh_} Keeps Adding Corners Until It Becomes A Wheel'])
     d=f'A {sh_.lower()} rolls along the ground and gains corners again and again: 3, 4, 5, 8, 12, 24, 96... until it becomes a perfect wheel. Watch till the end! Subscribe for a new one every day. 2D animation. #shorts #satisfying #oddlysatisfying #geometry #asmr'
     return f'{out}/wheel2d.mp4',t,d
+def mult(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','mult2d.py'); out=f'{WORK}/mu_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    r=sh(f'{PY} {G2} {out} {(idx*37+seedbase)*983+int(__import__("time").time())%100000*5}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    m=re.search(r'RESULT \d+ bounces (\d+) count (\d+)',r.stdout)
+    if not m: return None
+    n=int(m.group(1)); c=int(m.group(2))
+    t=random.Random(idx*3+seedbase).choice([f'1 Ball \u2192 {c:,} In {n} Bounces',f'Every Bounce Doubles The Balls - How Many After {n}?',f'Every Bounce = \u00d72 ... 1 Ball \u2192 {c:,}'])
+    d=f'Every time the lead ball hits the wall, every ball splits in two. After {n} bounces: {c:,}! Comment your guess. Subscribe for a new one every day. 2D simulation. #shorts #satisfying #oddlysatisfying #simulation #asmr'
+    return f'{out}/mult2d.mp4',t,d
+def rays(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','rays2d.py'); out=f'{WORK}/ry_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    r=sh(f'{PY} {G2} {out} {(idx*41+seedbase)*991+int(__import__("time").time())%100000*3}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'RESULT' not in r.stdout: return None
+    t=random.Random(idx*7+seedbase).choice(['Will They All Come Back To Me? \U0001f526','Light Rays Bouncing In A Mirror Circle','Hundreds Of Light Rays, One Mirror Circle'])
+    d='Hundreds of light rays shoot from one point and bounce inside a mirror circle. Watch the pattern appear! Subscribe for a new one every day. 2D simulation. #shorts #satisfying #oddlysatisfying #physics #optics #asmr'
+    return f'{out}/rays2d.mp4',t,d
 def dom2d(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','dom2d.py'); out=f'{WORK}/d2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     hue=random.Random(seedbase*71+idx).random()
@@ -104,7 +120,7 @@ def main():
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
