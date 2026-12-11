@@ -483,6 +483,7 @@ def do_brand(only=None, banner=True):
             res = yt.brand({1: _yt, 2: _yt2, 3: _yt3}[ch](), BRAND[ch]["desc"], BRAND[ch]["kw"], BRAND[ch]["banner"] if banner else None, **extra); log(f"brand[{ch}]:", res); out.append(res)
         except Exception as e: log(f"brand[{ch}] failed:", str(e)[:200])
     return "; ".join(out)
+SIM_WEEK_SLOTS = {"0": [19, 21, 23], "1": [19, 21, 23], "2": [19, 21, 23], "3": [19, 21, 23], "4": [18, 20, 22], "5": [18, 20, 22, 0], "6": [18, 20, 22, 0]}   # Tashkent hours; viewers' peak = 18:00-24:00, strongest Sat/Sun
 INBOX_SLOTS_T = [7, 19]   # Tashkent hours = 11 AM, 4 PM, 9 PM US Eastern (3 per day, US audience prime times)
 def inbox_slot_age(now=None, slots=None, window=90):
     """Minutes since the start of the current upload slot (window 90 min), else None."""
@@ -506,6 +507,11 @@ def do_sim(force=False):
     try: slots = [int(x) for x in (st.get(C["sk"]) or [])] or None
     except Exception: slots = None
     slots = slots or C["slots"]
+    # per-weekday peak slots (Tashkent): more videos on strong days, fewer on weak ones; override with state["slots3_week"] = {"0": [..], ...} (0=Mon)
+    wk = dict(SIM_WEEK_SLOTS); wk.update({str(k): v for k, v in (st.get("slots3_week") or {}).items()})
+    wd = str((datetime.datetime.utcnow() + datetime.timedelta(hours=5)).weekday())
+    try: slots = [int(x) for x in wk[wd]] or slots
+    except Exception: pass
     age = inbox_slot_age(slots=slots, window=235)   # pings come every ~4h, so a slot stays open for 235 min
     if force: age = 0.0
     if age is None: log(f"SKIP[3]: not an upload slot (slots Tashkent {slots})"); return
