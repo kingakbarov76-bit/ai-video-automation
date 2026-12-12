@@ -62,7 +62,7 @@ def render(out,seed,hue):
     if not d: print('RESULT noseed'); return
     os.makedirs(out+'/f',exist_ok=True); S=1.5; w,h=int(W*S),int(H*S); cx,cy=w/2,h*0.40; R=w*0.40
     rv=random.Random(sd*31+7); th=rv.choice(THEMES); hue=(hue+rv.random())%1; ringsty=rv.choice(['solid','dashed','double']); face=rv.random()<0.6; half=d['half']
-    bgi=bgimg(w,h,th,random.Random(sd)); HUD=rv.choice([("How big before","it gets stuck?"),("Will the ball","fit through?"),("Bigger every","escape...")]); CTA=rv.choice(["SUBSCRIBE - NEW ONE EVERY DAY","SEND THIS TO A FRIEND - THEN FOLLOW","GUESS THE SIZE - SUBSCRIBE FOR PART 2"])
+    bgi=bgimg(w,h,th,random.Random(sd)); HUD=rv.choice([("How big before","it gets stuck?"),("Will the ball","fit through?"),("Bigger every","escape..."),("Giant ball","vs tiny gap"),("Will it ever","get stuck?"),("Can it still","squeeze out?"),("When does it","stop growing?"),("Too big to","escape?"),("Stuck or","free?"),("How many","escapes?")]); CTA=rv.choice(["SUBSCRIBE - NEW ONE EVERY DAY","SEND THIS TO A FRIEND - THEN FOLLOW","GUESS THE SIZE - SUBSCRIBE FOR PART 2"])
     col=tuple(int(255*c) for c in colorsys.hsv_to_rgb(hue,0.95,1.0)); col2=tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue+0.12)%1,0.8,1.0))
     F=lambda z:ImageFont.truetype(FP,int(z*S))
     nf=int((d["total"]+1.0)*FPS); balls=d['balls']; base=d['r0']
