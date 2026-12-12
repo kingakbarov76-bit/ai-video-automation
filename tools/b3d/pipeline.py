@@ -104,7 +104,7 @@ def dom2d(idx,smp,seedbase):
     d=f'{n} rainbow dominoes fall one by one, and every domino plays a note. Watch till the last one! Subscribe for a new chain reaction every day. 2D animation. #shorts #satisfying #dominoes #chainreaction #asmr'
     return f'{out}/dom2d.mp4',t,d
 def arena(idx,smp,seedbase):
-    rnd=random.Random(idx*7919+seedbase*13); mach=rnd.choice(['katana','clock','claws','fan','katana','clock'])
+    rnd=random.Random(idx*7919+seedbase*13); mach=rnd.choice(['clock','katana','clock'])
     hues=rnd.sample(range(0,360,12),4); name=f'ar_{idx}_{seedbase}'
     nm={'katana':'Katana','clock':'Two Clock Hands','claws':'These Claws','fan':'This Fan'}[mach]
     title=rnd.choice(['Fill The Circle!','Can It Fill It?','Fill The Whole Circle']); yt=f'Can {nm if mach!="katana" else "This Katana"} Fill The Whole Circle With Balls?'
