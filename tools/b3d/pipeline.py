@@ -75,8 +75,8 @@ def wheel(idx,smp,seedbase):
     r=sh(f'{PY} {G2} {out} {(idx*31+seedbase)*977+int(__import__("time").time())%100000*3}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
     if 'RESULT' not in r.stdout: return None
     m=re.search(r'SHAPE (\w+)',r.stdout); sh_=m.group(1) if m else 'Triangle'
-    t=random.Random(idx*5+seedbase).choice([f'It Took 360 Corners To Turn This {sh_} Into A Wheel',f'How Many Corners Until This {sh_} Rolls Like A Wheel?',f'This {sh_} Keeps Adding Corners Until It Becomes A Wheel'])
-    d=f'A {sh_.lower()} rolls along the ground and gains corners again and again: 3, 4, 5, 8, 12, 24, 96... until it becomes a perfect wheel. Watch till the end! Subscribe for a new one every day. 2D animation. #shorts #satisfying #oddlysatisfying #geometry #asmr'
+    t=random.Random(idx*5+seedbase).choice([f'Is This 360-Sided {sh_} Already A Wheel?',f'How Many Corners Before This {sh_} Rolls Smooth?',f'This {sh_} Adds Corners - When Does It Roll Like A Wheel?'])
+    d=f'A {sh_.lower()} rolls along the ground and gains corners again and again: 3, 4, 5, 8, 12, 24, 96... until it rolls almost like a wheel. At what point does it become one - comment your number! Subscribe for a new one every day. 2D animation. #shorts #satisfying #oddlysatisfying #geometry #asmr'
     return f'{out}/wheel2d.mp4',t,d
 def mult(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','mult2d.py'); out=f'{WORK}/mu_{idx}'; shutil.rmtree(out,ignore_errors=True)
@@ -107,12 +107,12 @@ def arena(idx,smp,seedbase):
     rnd=random.Random(idx*7919+seedbase*13); mach=rnd.choice(['clock','katana','clock'])
     hues=rnd.sample(range(0,360,12),4); name=f'ar_{idx}_{seedbase}'
     nm={'katana':'Katana','clock':'Two Clock Hands','claws':'These Claws','fan':'This Fan'}[mach]
-    title=rnd.choice(['Fill The Circle!','Can It Fill It?','Fill The Whole Circle']); yt=f'Can {nm if mach!="katana" else "This Katana"} Fill The Whole Circle With Balls?'
-    hook='Every hit splits the ball. Can it fill the circle?'
+    title=rnd.choice(['How Much Will It Fill?','Will It Fill It?','How Full Does It Get?']); yt=f'How Much Of The Circle Can {nm if mach!="katana" else "This Katana"} Fill With Balls?'
+    hook='Every hit splits the ball. How much will it fill?'
     tb=os.path.join(H,'..','tbl'); r=sh(f'{PY} {tb}/arena_job.py {name} {mach} {rnd.randint(1,99999)} {",".join(map(str,hues))} "{title}" "{yt}" "{hook}"',tb,{}); print(r.stdout[-200:],r.stderr[-300:])
     f=f'{tb}/out/{name}.mp4'
     if not os.path.exists(f): return None
-    d=f'{nm} splits every ball it touches until thousands fill the whole circle. Watch till the end! Subscribe for a new one every day. 2D physics simulation. #shorts #satisfying #oddlysatisfying #asmr'
+    d=f'{nm} splits every ball it touches until thousands of balls fill the circle. How much do you think it fills? Comment your %! Subscribe for a new one every day. 2D physics simulation. #shorts #satisfying #oddlysatisfying #asmr'
     return f,yt,d
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()
