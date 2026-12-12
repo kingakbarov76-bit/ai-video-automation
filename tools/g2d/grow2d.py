@@ -66,6 +66,7 @@ def render(out,seed,hue):
     col=tuple(int(255*c) for c in colorsys.hsv_to_rgb(hue,0.95,1.0)); col2=tuple(int(255*c) for c in colorsys.hsv_to_rgb((hue+0.12)%1,0.8,1.0))
     F=lambda z:ImageFont.truetype(FP,int(z*S))
     nf=int((d["total"]+1.0)*FPS); balls=d['balls']; base=d['r0']
+    im0=None; LB=14
     for f in range(nf):
         t=f/FPS; im=bgi.copy(); dr=ImageDraw.Draw(im)
         gc=d['phi']+d['w']*t; deg=-math.degrees(gc)
@@ -82,9 +83,10 @@ def render(out,seed,hue):
         for i,b in enumerate(balls):
             if t>=b['t0']-0.001 and (t<=b['t1']+0.4 or i==len(balls)-1): cur=(i,b)
             if b['out'] and t>b['t1']: esc=i+1
+        if cur is None: cur=(0,balls[0])
         # trail + ball
         if cur:
-            i,b=cur; fr=[q for q in b['frames'] if q[0]<=t]
+            i,b=cur; fr=[q for q in b['frames'] if q[0]<=t] or [b['frames'][0]]
             if fr:
                 for k in range(1,min(len(fr),40)):
                     q0,q1=fr[-k-1],fr[-k]; a=1-k/40; c=tuple(int(x*(0.35+0.65*a)) for x in col2)
@@ -110,7 +112,10 @@ def render(out,seed,hue):
         if stuck: T(f"STUCK AT {pct}%!",1215,64,(255,90,110))
         elif esc>0 and t-balls[esc-1]['t1']<0.5: T("ESCAPED! NEXT ONE IS BIGGER",1225,44,(120,255,200))
         T(CTA,1432,36,(255,255,255))
-        im=im.resize((W,H),Image.LANCZOS); im.save(f'{out}/f/{f:04d}.png')
+        im=im.resize((W,H),Image.LANCZOS)
+        if f==0: im0=im.copy()
+        if f>=nf-LB: im=Image.blend(im,im0,(f-(nf-LB)+1)/LB)
+        im.save(f'{out}/f/{f:04d}.png')
     # audio
     import wave4; from wave3 import mix_audio
     root=rv.choice([220.0,246.94,261.63,293.66]); SC=[root*2**(k/12) for k in th['sc']]
