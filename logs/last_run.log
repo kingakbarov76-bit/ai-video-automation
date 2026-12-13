@@ -1,7 +1,0 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_85 673128 0.859
-RESULT 673144 esc 3 dur 13.0 stuckpct 219
- 
-QC PASS []
-
-SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.2), 'audio': 7, 'hook_title': 7}
-ADDED 85 Each New Ball Is Bigger - When Does It Get Stuck?
