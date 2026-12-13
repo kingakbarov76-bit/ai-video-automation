@@ -13,7 +13,7 @@ THEMES=[dict(n='neon',bg=((10,12,30),(34,10,52)),fill=(255,90,170),edge=(255,200
         dict(n='lime',bg=((8,26,22),(8,10,26)),fill=(120,240,120),edge=(220,255,210),gnd=(255,230,80))]
 SEQ=[3,4,5,6,8,12,24,48,96,360]
 def render(out,seed):
-    rv=random.Random(seed); th=rv.choice(THEMES); start=rv.choice([3,3,4,5]); seq=[n for n in SEQ if n>=start] if start==3 else [start]+[n for n in SEQ if n>start+1]
+    rv=random.Random(seed); th=rv.choice(THEMES); start=3; seq=[n for n in SEQ if n>=start] if start==3 else [start]+[n for n in SEQ if n>start+1]
     seq=sorted(set(seq)); durs=[x*0.8 for x in [1.35,1.25,1.15,1.1,1.05,1.0,1.0,1.05,1.1][:len(seq)-1]]+[1.4]
     shape=dict(zip([3,4,5],['Triangle','Square','Pentagon']))[start]
     S=1.5; w,h=int(W*S),int(H*S); R=290.0; V=560.0; GY=1040.0
