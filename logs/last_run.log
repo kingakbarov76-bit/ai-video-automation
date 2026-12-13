@@ -1,8 +1,0 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_83 1642135
-PAIR Green Orange
-RESULT 1642145 GREEN t 9.0 margin 1.34 dur 11.6
- 
-QC PASS []
-
-SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
-ADDED 83 Green or Orange? Which Ball Reaches The Hole First?
