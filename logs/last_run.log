@@ -1,66 +1,29 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714117
-RESULT 3714117 10 1 1 0.45 4.4
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3716316
+RESULT 3716316 5 50 1.5 0.55 5.4
  
-QC FAIL ['duration 6.9s outside 8-20s']
+QC PASS []
 
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034265
-RESULT 4034265 2 20 1.5 0.55 5.4
+SCORE 69 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 0, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 7}
+ADDED 83 5 kg vs 50 kg: Which Hits The Ground First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_84 3759382
+RESULT 3759382 1 10 1.5 0.55 5.4
  
-QC FAIL ['duration 7.3s outside 8-20s']
+QC PASS []
 
-giving up on drop
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714342
-RESULT 3714342 1 10 2 0.64 6.3
+SCORE 69 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 0, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 7}
+ADDED 84 1 kg vs 10 kg: Which Hits The Ground First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_85 2732767
+SHAPE Triangle
+RESULT 2732767 start 3 final 360
  
-QC FAIL ['duration 7.6s outside 8-20s']
+QC PASS []
 
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034499
-RESULT 4034499 20 2 2 0.64 6.3
+SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 7}
+ADDED 85 Is This 360-Sided Triangle Already A Wheel?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_86 3845571
+RESULT 3845571 1 10 2 0.64 6.3
  
-QC FAIL ['duration 7.6s outside 8-20s']
+QC PASS []
 
-giving up on drop
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714579
-RESULT 3714579 1 100 1.5 0.55 5.4
- 
-QC FAIL ['duration 7.3s outside 8-20s']
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034733
-RESULT 4034733 5 50 1 0.45 4.4
- 
-QC FAIL ['duration 6.9s outside 8-20s']
-
-giving up on drop
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714804
-RESULT 3714804 1 100 2 0.64 6.3
- 
-QC FAIL ['duration 7.6s outside 8-20s']
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034958
-RESULT 4034958 2 20 2 0.64 6.3
- 
-QC FAIL ['duration 7.6s outside 8-20s']
-
-giving up on drop
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3715041
-RESULT 3715041 50 5 1.5 0.55 5.4
- 
-QC FAIL ['duration 7.3s outside 8-20s']
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4035195
-RESULT 4035195 1 10 1 0.45 4.4
- 
-QC FAIL ['duration 6.9s outside 8-20s']
-
-giving up on drop
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3715266
-RESULT 3715266 50 5 1.5 0.55 5.4
- 
-QC FAIL ['duration 7.3s outside 8-20s']
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4035414
-RESULT 4035414 1 10 1 0.45 4.4
- 
-QC FAIL ['duration 6.9s outside 8-20s']
-
-giving up on drop
+SCORE 80 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 7}
+ADDED 86 1 kg vs 10 kg: Which Hits The Ground First?
