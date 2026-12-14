@@ -1,0 +1,66 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714117
+RESULT 3714117 10 1 1 0.45 4.4
+ 
+QC FAIL ['duration 6.9s outside 8-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034265
+RESULT 4034265 2 20 1.5 0.55 5.4
+ 
+QC FAIL ['duration 7.3s outside 8-20s']
+
+giving up on drop
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714342
+RESULT 3714342 1 10 2 0.64 6.3
+ 
+QC FAIL ['duration 7.6s outside 8-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034499
+RESULT 4034499 20 2 2 0.64 6.3
+ 
+QC FAIL ['duration 7.6s outside 8-20s']
+
+giving up on drop
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714579
+RESULT 3714579 1 100 1.5 0.55 5.4
+ 
+QC FAIL ['duration 7.3s outside 8-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034733
+RESULT 4034733 5 50 1 0.45 4.4
+ 
+QC FAIL ['duration 6.9s outside 8-20s']
+
+giving up on drop
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3714804
+RESULT 3714804 1 100 2 0.64 6.3
+ 
+QC FAIL ['duration 7.6s outside 8-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4034958
+RESULT 4034958 2 20 2 0.64 6.3
+ 
+QC FAIL ['duration 7.6s outside 8-20s']
+
+giving up on drop
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3715041
+RESULT 3715041 50 5 1.5 0.55 5.4
+ 
+QC FAIL ['duration 7.3s outside 8-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4035195
+RESULT 4035195 1 10 1 0.45 4.4
+ 
+QC FAIL ['duration 6.9s outside 8-20s']
+
+giving up on drop
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3715266
+RESULT 3715266 50 5 1.5 0.55 5.4
+ 
+QC FAIL ['duration 7.3s outside 8-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_90 4035414
+RESULT 4035414 1 10 1 0.45 4.4
+ 
+QC FAIL ['duration 6.9s outside 8-20s']
+
+giving up on drop
