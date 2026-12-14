@@ -62,6 +62,15 @@ def grow(idx,smp,seedbase):
     t=random.Random(idx).choice(T)
     d='A bouncing ball slips through the rotating gap, but every escape makes the next ball bigger. How big can it get before it gets stuck? Comment your guess! Subscribe for part 2. 2D physics simulation. #shorts #satisfying #physics #asmr'
     return f'{out}/grow2d.mp4',t,d
+def drop(idx,smp,seedbase):
+    G2=os.path.join(H,'..','g2d','drop2d.py'); out=f'{WORK}/dp_{idx}'; shutil.rmtree(out,ignore_errors=True)
+    r=sh(f'{PY} {G2} {out} {(idx*43+seedbase)*997+int(__import__("time").time())%100000*3}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
+    m=re.search(r'RESULT \d+ (\d+) (\d+) ([\d.]+) ([\d.]+) ([\d.]+)',r.stdout)
+    if not m: return None
+    a,b,h_,t_,v_=m.groups()
+    t=random.Random(idx*11+seedbase).choice([f'{a} kg vs {b} kg: Which Hits The Ground First?',f'Drop A {a} kg And A {b} kg Ball From {h_} m - Which Lands First?',f'Heavy vs Light: {a} kg And {b} kg Dropped From {h_} m'])
+    d=f'A {a} kg and a {b} kg steel ball are dropped from {h_} m. Which one hits the ground first? Real physics: both fall for {t_} s and hit at {v_} m/s (air drag ignored). Comment your guess before the end! Subscribe for a new physics test every day. #shorts #physics #science #experiment #satisfying'
+    return f'{out}/drop2d.mp4',t,d
 def race2d(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','race2d.py'); out=f'{WORK}/r2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     r=sh(f'{PY} {G2} {out} {(idx*17+seedbase)*1009+int(__import__("time").time())%100000*7}',WORK,{}); print(r.stdout[-200:],r.stderr[-300:])
@@ -120,7 +129,7 @@ def main():
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays,'drop':drop}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
