@@ -82,14 +82,14 @@ def render(out,seed):
         dr.ellipse([(cxs-12)*S,(cys-12)*S,(cxs+12)*S,(cys+12)*S],fill=th['edge'])
         dr.line([cxs*S,cys*S,pts[0][0]*S,pts[0][1]*S],fill=th['edge'],width=int(4*S))
         # HUD (all above y=1450)
-        T(f"This {shape} Becomes A Wheel",150,54)
-        T("How many corners until it rolls?",232,38,(200,205,225))
+        T("WHEEL YET?",125,104,(255,255,255))
+        T(f"A {shape} adds corners. When does it roll?",262,40,(210,215,235))
         flash=max(0.0,flash-0.07); big=84+int(26*flash)
         label=str(cur_n) if cur_n<360 else "360"
         T(f"{label}",1170,big,tuple(min(255,int(v+(255-v)*flash)) for v in th['fill']))
         T("CORNERS",1285,40,(200,205,225))
-        if cur_n>=360: T("IT'S A WHEEL!",1360,64,th['edge'])
-        else: T("SUBSCRIBE - NEW ONE EVERY DAY",1380,34,(255,255,255))
+        if cur_n>=360: T("360 CORNERS. WHEEL OR NOT?",1360,50,th['edge'])
+        else: T("GUESS THE CORNER COUNT",1380,38,(255,255,255))
         im=im.resize((W,H),Image.LANCZOS); import fx; im=fx.post(im); im.save(f'{out}/f/{f:04d}.png')
     import wave4; from wave3 import mix_audio
     SC=[196.0,220.0,246.9,261.6,293.7,329.6,392.0,440.0,493.9,523.3,587.3,659.3,784.0,880.0]
