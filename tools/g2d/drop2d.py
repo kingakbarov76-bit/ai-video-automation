@@ -46,7 +46,7 @@ def render(out,seed):
             k+=1
             if vv<0.25 or k>6: return h
     t_land=t_rel+tfall*SLOW
-    dur=t_land+1.7+2.5
+    dur=t_land+1.7+3.9
     nf=int(dur*FPS); bg=bgimg(th); fx_t=[]
     F=lambda z:ImageFont.truetype(FP,z)
     im0=None; LB=14
