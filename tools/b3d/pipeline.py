@@ -53,6 +53,14 @@ def rings(idx,smp,seedbase):
     t='Can The Ball Escape Before The Rings Crush It? (3D)'
     d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
     return f'{out}/out/rings.mp4',t,d
+def hole(idx,smp,seedbase):
+    out=f'{WORK}/hl{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frh',ignore_errors=True)
+    r=sh(f'{PY} {H}/hole.py -- render {smp} 540 960 {seedbase*53+idx}',out,{'OUTD':out}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'RESULT' not in r.stdout: return None
+    r=sh(f'{PY} {H}/asm_hole.py',out,{}); print(r.stdout[-100:],r.stderr[-300:])
+    t=random.Random(idx*13+seedbase).choice(['Twelve Wooden Boards Drop Until The Hole Is Gone','12 Boards Fill The Hole - One By One','Wooden Boards Drop Until The Hole Disappears'])
+    d='Twelve wooden boards drop into a square hole one by one until the floor is whole again. Watch till the last board! Subscribe for a new one every day. 3D animation rendered in Blender. #shorts #satisfying #oddlysatisfying #asmr #3d'
+    return f'{out}/out/hole.mp4',t,d
 def grow(idx,smp,seedbase):
     G2=os.path.join(H,'..','g2d','grow2d.py'); out=f'{WORK}/g2_{idx}'; shutil.rmtree(out,ignore_errors=True)
     hue=random.Random(seedbase*131+idx).random()
@@ -129,7 +137,7 @@ def main():
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays,'drop':drop}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays,'drop':drop,'hole':hole}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
