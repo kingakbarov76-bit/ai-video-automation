@@ -1,46 +1,15 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_81 2731370
-SHAPE Triangle
-RESULT 2731370 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_87 1618165
+PAIR Red Blue
+RESULT 1618188 BLUE t 9.6 margin 0.77 dur 12.2
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
-ADDED 81 How Many Corners Before This Triangle Rolls Smooth?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_82_1 katana 53378 204,336,264,192 "Will It Fill It?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 494 secs 16.466666666666665 balls 2300 None
-ar_82_1 sec 17.4 MB 10.0
-RESULT ar_82_1
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
+ADDED 87 Red or Blue? Which Ball Reaches The Hole First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_88 696885 0.698
+RESULT 697003 esc 3 dur 10.9 stuckpct 195
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.6), 'audio': 7, 'hook_title': 7}
-ADDED 82 How Much Of The Circle Can This Katana Fill With Balls?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_83 3836916
-RESULT 3836916 1 100 1 0.45 4.4
- 
-QC PASS []
-
-SCORE 65 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 0, 'colour': np.float64(2.5), 'audio': 7, 'hook_title': 7}
-ADDED 83 1 kg vs 100 kg: Which Hits The Ground First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_84 3879925
-RESULT 3879925 10 1 2 0.64 6.3
- 
-QC PASS []
-
-SCORE 80 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(5.0), 'audio': 7, 'hook_title': 7}
-ADDED 84 10 kg vs 1 kg: Which Hits The Ground First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_85 2853286
-SHAPE Triangle
-RESULT 2853286 start 3 final 360
- 
-QC PASS []
-
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
-ADDED 85 Is This 360-Sided Triangle Already A Wheel?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_86 3966063
-RESULT 3966063 20 2 1.5 0.55 5.4
- 
-QC PASS []
-
-SCORE 70 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 0, 'colour': np.float64(5.0), 'audio': 7, 'hook_title': 7}
-ADDED 86 20 kg vs 2 kg: Which Hits The Ground First?
+SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(7.1), 'audio': 7, 'hook_title': 7}
+ADDED 88 How Many Escapes Before The Ball Is Too Big?
