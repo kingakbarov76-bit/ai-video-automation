@@ -1,0 +1,8 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_90 1822889
+PAIR Pink Cyan
+RESULT 1822892 PINK t 9.8 margin 0.28 dur 12.4
+ 
+QC PASS []
+
+SCORE 85 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(1.3), 'audio': 7, 'hook_title': 7}
+ADDED 90 Pink or Cyan? Which Ball Reaches The Hole First?
