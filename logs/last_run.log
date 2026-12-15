@@ -1,15 +1,8 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_87 1618165
-PAIR Red Blue
-RESULT 1618188 BLUE t 9.6 margin 0.77 dur 12.2
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_89 1659128
+PAIR Green Orange
+RESULT 1659130 ORANGE t 9.1 margin 0.91 dur 11.7
  
 QC PASS []
 
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
-ADDED 87 Red or Blue? Which Ball Reaches The Hole First?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_88 696885 0.698
-RESULT 697003 esc 3 dur 10.9 stuckpct 195
- 
-QC PASS []
-
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(7.1), 'audio': 7, 'hook_title': 7}
-ADDED 88 How Many Escapes Before The Ball Is Too Big?
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
+ADDED 89 Green or Orange? Which Ball Reaches The Hole First?
