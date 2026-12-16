@@ -1,15 +1,45 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_94 744399 0.700
-RESULT 744452 esc 3 dur 10.4 stuckpct 219
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 140
+ | Saved: '/tmp/b3dw/hl87/frh/0252.png'
+38:38.858  render           | Saved: '/tmp/b3dw/hl87/frh/0253.png'
+38:47.978  render           | Saved: '/tmp/b3dw/hl87/frh/0254.png'
+RESULT 140 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
  
 QC PASS []
 
-SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
-ADDED 94 This Ball Grows After Every Escape
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_95 1814448
-PAIR Yellow Purple
-RESULT 1814467 YELLOW t 8.7 margin 0.85 dur 11.3
+SCORE 77 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.4), 'audio': 7, 'hook_title': 2}
+ADDED 87 Wooden Boards Drop Until The Hole Disappears
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 141
+ | Saved: '/tmp/b3dw/hl88/frh/0252.png'
+38:35.733  render           | Saved: '/tmp/b3dw/hl88/frh/0253.png'
+38:44.776  render           | Saved: '/tmp/b3dw/hl88/frh/0254.png'
+RESULT 141 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
  
 QC PASS []
 
-SCORE 86 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(1.5), 'audio': 7, 'hook_title': 7}
-ADDED 95 Yellow or Purple? Which Ball Reaches The Hole First?
+SCORE 77 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.4), 'audio': 7, 'hook_title': 2}
+ADDED 96 Twelve Wooden Boards Drop Until The Hole Is Gone
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 150
+ | Saved: '/tmp/b3dw/hl97/frh/0252.png'
+38:41.947  render           | Saved: '/tmp/b3dw/hl97/frh/0253.png'
+38:51.064  render           | Saved: '/tmp/b3dw/hl97/frh/0254.png'
+RESULT 150 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 76 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+ADDED 97 Twelve Wooden Boards Drop Until The Hole Is Gone
