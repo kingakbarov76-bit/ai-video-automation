@@ -1,48 +1,15 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_90 2918639
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_96 3101630
 SHAPE Triangle
-RESULT 2918639 start 3 final 360
+RESULT 3101630 start 3 final 360
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
-ADDED 90 Is This 360-Sided Triangle Already A Wheel?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_91 4094309
-RESULT 4094309 10 1 1.5 0.55 5.4
- 
-QC PASS []
-
-SCORE 67 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 0, 'colour': np.float64(2.5), 'audio': 7, 'hook_title': 7}
-ADDED 91 Heavy vs Light: 10 kg And 1 kg Dropped From 1.5 m
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_92_1 clock 93133 228,24,132,180 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 499 secs 16.633333333333333 balls 2300 None
-ar_92_1 sec 17.5 MB 10.72
-RESULT ar_92_1
- 
-QC PASS []
-
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
-ADDED 92 How Much Of The Circle Can Two Clock Hands Fill With Balls?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_93 3009998
-SHAPE Triangle
-RESULT 3009998 start 3 final 360
- 
-QC PASS []
-
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
-ADDED 93 Is This 360-Sided Triangle Already A Wheel?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_94 4223393
-RESULT 4223393 1 100 1 0.45 4.4
+SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
+ADDED 96 This Triangle Adds Corners - When Does It Roll Like A Wheel?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_97 4352912
+RESULT 4352912 2 20 1 0.45 4.4
  
 QC PASS []
 
 SCORE 67 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 0, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 7}
-ADDED 94 Heavy vs Light: 1 kg And 100 kg Dropped From 1 m
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_95_1 katana 30779 156,324,96,12 "How Much Will It Fill?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 437 secs 14.566666666666666 balls 2300 None
-ar_95_1 sec 15.5 MB 9.22
-RESULT ar_95_1
- 
-QC PASS []
-
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
-ADDED 95 How Much Of The Circle Can This Katana Fill With Balls?
+ADDED 97 Drop A 2 kg And A 20 kg Ball From 1 m - Which Lands First?
