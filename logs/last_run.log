@@ -1,0 +1,7 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_94 744399 0.700
+RESULT 744452 esc 3 dur 10.4 stuckpct 219
+ 
+QC PASS []
+
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
+ADDED 94 This Ball Grows After Every Escape
