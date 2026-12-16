@@ -1,0 +1,45 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 151
+ | Saved: '/tmp/b3dw/hl98/frh/0252.png'
+23:00.289  render           | Saved: '/tmp/b3dw/hl98/frh/0253.png'
+23:05.823  render           | Saved: '/tmp/b3dw/hl98/frh/0254.png'
+RESULT 151 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 77 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+ADDED 98 Wooden Boards Drop Until The Hole Disappears
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 152
+ | Saved: '/tmp/b3dw/hl99/frh/0252.png'
+23:27.259  render           | Saved: '/tmp/b3dw/hl99/frh/0253.png'
+23:32.856  render           | Saved: '/tmp/b3dw/hl99/frh/0254.png'
+RESULT 152 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 76 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.2), 'audio': 7, 'hook_title': 2}
+ADDED 99 Wooden Boards Drop Until The Hole Disappears
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 153
+Saved: '/tmp/b3dw/hl100/frh/0252.png'
+22:54.518  render           | Saved: '/tmp/b3dw/hl100/frh/0253.png'
+22:59.894  render           | Saved: '/tmp/b3dw/hl100/frh/0254.png'
+RESULT 153 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 76 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+ADDED 100 12 Boards Fill The Hole - One By One
