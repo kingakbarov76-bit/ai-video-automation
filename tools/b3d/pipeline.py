@@ -53,6 +53,14 @@ def rings(idx,smp,seedbase):
     t='Can The Ball Escape Before The Rings Crush It? (3D)'
     d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
     return f'{out}/out/rings.mp4',t,d
+def marble(idx,smp,seedbase):
+    out=f'{WORK}/mb{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frm',ignore_errors=True)
+    r=sh(f'{PY} {H}/marble.py -- render {smp} 540 960 {seedbase*31+idx}',out,{'OUTD':out}); print(r.stdout[-200:],r.stderr[-300:])
+    if 'RESULT' not in r.stdout: return None
+    r=sh(f'{PY} {H}/asm_marble.py',out,{}); print(r.stdout[-100:],r.stderr[-300:])
+    t=random.Random(idx*7+seedbase).choice(['Rainbow Marbles Hop Down The Stairs','Eight Marbles, Eight Steps, One Melody','Glass Marbles Play A Song On The Stairs'])
+    d='Eight glass marbles hop down the stairs and every step plays a note. Watch till the last marble! Subscribe for a new one every day. 3D animation rendered in Blender. #shorts #satisfying #oddlysatisfying #asmr #marbles #3d'
+    return f'{out}/out/marble.mp4',t,d
 def hole(idx,smp,seedbase):
     out=f'{WORK}/hl{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frh',ignore_errors=True)
     r=sh(f'{PY} {H}/hole.py -- render {smp} 540 960 {seedbase*53+idx}',out,{'OUTD':out}); print(r.stdout[-200:],r.stderr[-300:])
@@ -137,7 +145,7 @@ def main():
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
-            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays,'drop':drop,'hole':hole}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
+            fn={'race':race,'rings':rings,'dom':dom,'plinko':plinko,'grow':grow,'race2d':race2d,'arena':arena,'dom2d':dom2d,'wheel':wheel,'mult':mult,'rays':rays,'drop':drop,'hole':hole,'marble':marble}[kind]; r=fn(n+attempt*7,a.smp,attempt*20+1)
             if not r: print('concept failed',kind,attempt); continue
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue

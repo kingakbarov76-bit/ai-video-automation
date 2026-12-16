@@ -1,0 +1,43 @@
+"""3D 'Rainbow Marbles Down The Stairs': 8 glass marbles hop down 8 steps, each landing plays a note.
+usage: marble.py -- render SMP W H SEED ; env OUTD, optional ONLY / FROM."""
+import bpy, math, sys, os, json, random
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from sc import *
+FPS=30; NM=8; NS=8; TH=0.34; R=0.33; STEP_D=1.5; DROP=0.55; REL=0.75
+def render(smp,res,seed):
+    out=os.environ['OUTD']; os.makedirs(out+'/frm',exist_ok=True); rnd=random.Random(seed)
+    order=list(range(NM)); 
+    if seed%2: order.reverse()
+    sc=setup(res,smp,(0.008,0.01,0.018),0.5); sc.render.fps=FPS
+    sm=mat((0.55,0.42,0.30),0.4,0.0,0.3)
+    for k in range(NS+1):
+        b=box((NM*0.8+1.2,STEP_D,9.0),sm,0.03); b.location=(0,-STEP_D*k,-DROP*k-4.5)
+    plane(120,(0,0,-14),(0,0,0),mat((0.05,0.05,0.08),0.8,0,0))
+    M=[]
+    for m in range(NM):
+        o=sphere(R,mat(hsv(order[m]/NM*0.82,0.85,1.0),0.06,0.0,1.0,0.35),40); M.append(o)
+    light((0,3,12),(0,0,0),2600,9); light((-7,6,7),(50,0,-40),900,6); light((7,2,5),(60,0,50),600,5)
+    cam=camera((0,-26.5,10.5),(58,0,0),40)
+    t_last=REL*(NM-1)+0.4+NS*TH; T_END=t_last+1.4; nf=int(T_END*FPS)
+    def pos(m,t):
+        x=(m-(NM-1)/2)*0.8; t0=0.4+REL*m
+        if t<t0: k=0; u=0.0
+        else:
+            q=(t-t0)/TH; k=int(q); u=q-k
+            if k>=NS: k=NS; u=0.0
+        yk=lambda k:-STEP_D*k; zk=lambda k:-DROP*k+R
+        if u==0.0: return (x,yk(k),zk(k))
+        y=yk(k)+(yk(k+1)-yk(k))*u; z=zk(k)+(zk(k+1)-zk(k))*u+0.62*4*u*(1-u)
+        return (x,y,z)
+    for f in range(nf):
+        t=f/FPS
+        if os.environ.get('ONLY') and f!=int(os.environ['ONLY']): continue
+        if f<int(os.environ.get('FROM','0')): continue
+        for m,o in enumerate(M): o.location=pos(m,t)
+        k=min(1.0,t/T_END); cam.location=(0.2*math.sin(k*2.0),-26.5+1.2*k,10.5-0.5*k)
+        sc.render.filepath=f'{out}/frm/{f:04d}.png'; bpy.ops.render.render(write_still=True)
+    land=[(0.4+REL*m+k*TH,k) for m in range(NM) for k in range(1,NS+1)]
+    json.dump({'land':land,'t_end':T_END,'nf':nf,'seed':seed},open(out+'/marble.json','w'))
+    print('RESULT',seed,round(T_END,2))
+if __name__=='__main__':
+    a=sys.argv[sys.argv.index('--')+1:]
+    if a[0]=='render': render(int(a[1]),(int(a[2]),int(a[3])),int(a[4]))
