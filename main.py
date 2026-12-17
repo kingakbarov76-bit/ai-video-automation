@@ -527,7 +527,7 @@ def do_sim(force=False):
         if a is None: continue
         try: other += yt.upload_stats(a())[1] or 0
         except Exception: pass
-    if (n24 or 0) + other >= 11: log(f"SKIP[3]: {(n24 or 0) + other} uploads in last 24h across all channels (safety cap; vidIQ uploads do not use our own API quota)"); return
+    if (n24 or 0) + other >= 40: log(f"SKIP[3]: {(n24 or 0) + other} uploads in last 24h across all channels (safety cap; vidIQ uploads do not use our own API quota)"); return
     if simchan.upload_next(yt, access, log, st):
         try: open(guard, "w").write(str(time.time()))
         except OSError: pass
