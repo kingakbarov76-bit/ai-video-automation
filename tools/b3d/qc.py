@@ -14,7 +14,7 @@ def run(p):
     bad=[]; v,a,dur=probe(p)
     if not v: return ['no video stream']
     if (int(v['width']),int(v['height'])) not in ((720,1280),(1080,1920)): bad.append(f"resolution {v['width']}x{v['height']}")
-    if not 8<=dur<=20: bad.append(f'duration {dur:.1f}s outside 8-20s')
+    if not 5.5<=dur<=20: bad.append(f'duration {dur:.1f}s outside 5.5-20s')
     if not a: bad.append('no audio')
     else:
         o=subprocess.run(['ffmpeg','-i',p,'-af','volumedetect','-f','null','-'],capture_output=True,text=True).stderr

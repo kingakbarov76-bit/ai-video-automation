@@ -53,13 +53,17 @@ def rings(idx,smp,seedbase):
     t='Can The Ball Escape Before The Rings Crush It? (3D)'
     d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
     return f'{out}/out/rings.mp4',t,d
+MB_PRESETS=[(8,8,0.34,0.75),(6,6,0.28,0.5),(5,5,0.26,0.45),(7,7,0.30,0.55),(6,6,0.26,0.42)]
+NUMW={5:'Five',6:'Six',7:'Seven',8:'Eight'}
 def marble(idx,smp,seedbase):
     out=f'{WORK}/mb{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frm',ignore_errors=True)
-    r=sh(f'{PY} {H}/marble.py -- render {smp} 540 960 {seedbase*31+idx}',out,{'OUTD':out}); print(r.stdout[-200:],r.stderr[-300:])
+    rr=random.Random(idx*13+seedbase*7); nm,ns,th,rel=rr.choice(MB_PRESETS)
+    env={'OUTD':out,'NM':str(nm),'NS':str(ns),'TH':str(th),'REL':str(rel),'HUE0':str(round(rr.random(),2)),'HSPAN':str(rr.choice([0.82,0.5,0.3])),'BG':str(rr.randrange(4)),'WOOD':str(rr.randrange(4))}
+    r=sh(f'{PY} {H}/marble.py -- render {smp} 540 960 {seedbase*31+idx}',out,env); print(r.stdout[-200:],r.stderr[-300:])
     if 'RESULT' not in r.stdout: return None
     r=sh(f'{PY} {H}/asm_marble.py',out,{}); print(r.stdout[-100:],r.stderr[-300:])
-    t=random.Random(idx*7+seedbase).choice(['Rainbow Marbles Hop Down The Stairs','Eight Marbles, Eight Steps, One Melody','Glass Marbles Play A Song On The Stairs'])
-    d='Eight glass marbles hop down the stairs and every step plays a note. Watch till the last marble! Subscribe for a new one every day. 3D animation rendered in Blender. #shorts #satisfying #oddlysatisfying #asmr #marbles #3d'
+    w=NUMW[nm]; t=rr.choice([f'{w} Marbles Hop Down The Stairs',f'{w} Marbles, {w} Steps, One Melody',f'These {w.lower()} marbles play a song',f'{w} Glass Marbles Bounce Down The Steps'])
+    d=f'{w} glass marbles hop down the stairs and every step plays a note. Watch till the last marble! Subscribe for a new one every day. 3D animation rendered in Blender. #shorts #satisfying #oddlysatisfying #asmr #marbles #3d'
     return f'{out}/out/marble.mp4',t,d
 def hole(idx,smp,seedbase):
     out=f'{WORK}/hl{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frh',ignore_errors=True)

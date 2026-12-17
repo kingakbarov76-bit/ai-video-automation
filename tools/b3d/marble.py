@@ -2,19 +2,21 @@
 usage: marble.py -- render SMP W H SEED ; env OUTD, optional ONLY / FROM."""
 import bpy, math, sys, os, json, random
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from sc import *
-FPS=30; NM=8; NS=8; TH=0.34; R=0.33; STEP_D=1.5; DROP=0.55; REL=0.75
+E=os.environ.get
+FPS=30; NM=int(E('NM',8)); NS=int(E('NS',8)); TH=float(E('TH',0.34)); R=0.33; STEP_D=1.5; DROP=0.55; REL=float(E('REL',0.75))
+HUE0=float(E('HUE0',0)); HSPAN=float(E('HSPAN',0.82))
 def render(smp,res,seed):
     out=os.environ['OUTD']; os.makedirs(out+'/frm',exist_ok=True); rnd=random.Random(seed)
     order=list(range(NM)); 
     if seed%2: order.reverse()
-    sc=setup(res,smp,(0.008,0.01,0.018),0.5); sc.render.fps=FPS
-    sm=mat((0.55,0.42,0.30),0.4,0.0,0.3)
+    sc=setup(res,smp,((0.008,0.01,0.018),(0.02,0.008,0.012),(0.005,0.015,0.012),(0.012,0.008,0.02))[int(E('BG',0))%4],0.5); sc.render.fps=FPS
+    sm=mat(((0.55,0.42,0.30),(0.62,0.50,0.38),(0.42,0.30,0.22),(0.70,0.62,0.50))[int(E('WOOD',0))%4],0.4,0.0,0.3)
     for k in range(NS+1):
         b=box((NM*0.8+1.2,STEP_D,9.0),sm,0.03); b.location=(0,-STEP_D*k,-DROP*k-4.5)
     plane(120,(0,0,-14),(0,0,0),mat((0.05,0.05,0.08),0.8,0,0))
     M=[]
     for m in range(NM):
-        o=sphere(R,mat(hsv(order[m]/NM*0.82,0.85,1.0),0.06,0.0,1.0,0.35),40); M.append(o)
+        o=sphere(R,mat(hsv((HUE0+order[m]/NM*HSPAN)%1.0,0.85,1.0),0.06,0.0,1.0,0.35),40); M.append(o)
     light((0,3,12),(0,0,0),2600,9); light((-7,6,7),(50,0,-40),900,6); light((7,2,5),(60,0,50),600,5)
     cam=camera((0,-26.5,10.5),(58,0,0),40)
     t_last=REL*(NM-1)+0.4+NS*TH; T_END=t_last+1.4; nf=int(T_END*FPS)
