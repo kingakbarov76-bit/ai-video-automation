@@ -1,0 +1,41 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 141
+        | Saved: '/tmp/b3dw/mb110/frm/0290.png'
+42:22.173  render           | Saved: '/tmp/b3dw/mb110/frm/0291.png'
+42:30.904  render           | Saved: '/tmp/b3dw/mb110/frm/0292.png'
+RESULT 141 9.77
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 9.8
+ 
+QC PASS []
+
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.4), 'audio': 7, 'hook_title': 2}
+ADDED 105 Eight Marbles, Eight Steps, One Melody
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 159
+Saved: '/tmp/b3dw/hl106/frh/0252.png'
+38:38.265  render           | Saved: '/tmp/b3dw/hl106/frh/0253.png'
+38:47.379  render           | Saved: '/tmp/b3dw/hl106/frh/0254.png'
+RESULT 159 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 76 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.2), 'audio': 7, 'hook_title': 2}
+ADDED 106 Wooden Boards Drop Until The Hole Disappears
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 138
+        | Saved: '/tmp/b3dw/mb107/frm/0290.png'
+42:28.988  render           | Saved: '/tmp/b3dw/mb107/frm/0291.png'
+42:37.784  render           | Saved: '/tmp/b3dw/mb107/frm/0292.png'
+RESULT 138 9.77
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 9.8
+ 
+QC PASS []
+
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.4), 'audio': 7, 'hook_title': 2}
+ADDED 107 Eight Marbles, Eight Steps, One Melody
