@@ -1,15 +1,41 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_96 3101630
-SHAPE Triangle
-RESULT 3101630 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 121
+           | Saved: '/tmp/b3dw/mb90/frm/0290.png'
+24:33.939  render           | Saved: '/tmp/b3dw/mb90/frm/0291.png'
+24:39.134  render           | Saved: '/tmp/b3dw/mb90/frm/0292.png'
+RESULT 121 9.77
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 9.8
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
-ADDED 96 This Triangle Adds Corners - When Does It Roll Like A Wheel?
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_97 4352912
-RESULT 4352912 2 20 1 0.45 4.4
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.4), 'audio': 7, 'hook_title': 2}
+ADDED 98 Eight Marbles, Eight Steps, One Melody
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 130
+           | Saved: '/tmp/b3dw/mb99/frm/0290.png'
+24:21.996  render           | Saved: '/tmp/b3dw/mb99/frm/0291.png'
+24:27.043  render           | Saved: '/tmp/b3dw/mb99/frm/0292.png'
+RESULT 130 9.77
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 9.8
  
 QC PASS []
 
-SCORE 67 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(11.1), 'instant_start': 0, 'colour': np.float64(4.3), 'audio': 7, 'hook_title': 7}
-ADDED 97 Drop A 2 kg And A 20 kg Ball From 1 m - Which Lands First?
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.4), 'audio': 7, 'hook_title': 2}
+ADDED 99 Glass Marbles Play A Song On The Stairs
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 153
+Saved: '/tmp/b3dw/hl100/frh/0252.png'
+22:30.560  render           | Saved: '/tmp/b3dw/hl100/frh/0253.png'
+22:35.867  render           | Saved: '/tmp/b3dw/hl100/frh/0254.png'
+RESULT 153 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 76 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+ADDED 100 12 Boards Fill The Hole - One By One
