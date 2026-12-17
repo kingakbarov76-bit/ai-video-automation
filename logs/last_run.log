@@ -1,0 +1,41 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 132
+        | Saved: '/tmp/b3dw/mb101/frm/0290.png'
+30:13.504  render           | Saved: '/tmp/b3dw/mb101/frm/0291.png'
+30:19.776  render           | Saved: '/tmp/b3dw/mb101/frm/0292.png'
+RESULT 132 9.77
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 9.8
+ 
+QC PASS []
+
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.4), 'audio': 7, 'hook_title': 2}
+ADDED 101 Rainbow Marbles Hop Down The Stairs
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 133
+        | Saved: '/tmp/b3dw/mb102/frm/0290.png'
+28:47.080  render           | Saved: '/tmp/b3dw/mb102/frm/0291.png'
+28:52.549  render           | Saved: '/tmp/b3dw/mb102/frm/0292.png'
+RESULT 133 9.77
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 9.8
+ 
+QC PASS []
+
+SCORE 74 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.4), 'audio': 7, 'hook_title': 2}
+ADDED 102 Glass Marbles Play A Song On The Stairs
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 156
+Saved: '/tmp/b3dw/hl103/frh/0252.png'
+28:15.604  render           | Saved: '/tmp/b3dw/hl103/frh/0253.png'
+28:22.952  render           | Saved: '/tmp/b3dw/hl103/frh/0254.png'
+RESULT 156 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 77 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.4), 'audio': 7, 'hook_title': 2}
+ADDED 103 12 Boards Fill The Hole - One By One
