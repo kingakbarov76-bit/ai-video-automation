@@ -143,9 +143,23 @@ def arena(idx,smp,seedbase):
     if not os.path.exists(f): return None
     d=f'{nm} splits every ball it touches until thousands of balls fill the circle. How much do you think it fills? Comment your %! Subscribe for a new one every day. 2D physics simulation. #shorts #satisfying #oddlysatisfying #asmr'
     return f,yt,d
+import hashlib
+def _md5(p):
+    h=hashlib.md5()
+    with open(p,'rb') as f:
+        for b in iter(lambda:f.read(1<<20),b''): h.update(b)
+    return h.hexdigest()
+def known_hashes(store):
+    return {_md5(p) for p in glob.glob(f'{store}/sims/*.mp4')+glob.glob(f'{store}/reserve/*.mp4')}
+def known_titles(store):
+    T=set()
+    for p in glob.glob(f'{store}/sims/*.json'):
+        try: T.add(json.load(open(p))['title'].strip().lower())
+        except Exception: pass
+    return T
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--store'); ap.add_argument('--sim-next',type=int); ap.add_argument('--keep',type=int,default=3); ap.add_argument('--max',type=int,default=1); ap.add_argument('--smp',type=int,default=12); ap.add_argument('--kinds',default='race,rings,dom,plinko'); a=ap.parse_args()
-    nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0
+    nums=[int(re.search(r'(\d+)\.mp4',p).group(1)) for p in glob.glob(f'{a.store}/sims/*.mp4')]; M=max(nums+[a.sim_next-1]); made=0; HS=known_hashes(a.store); TS=known_titles(a.store)
     while M-a.sim_next+1<a.keep and made<a.max:
         n=M+1; kinds=a.kinds.split(','); kind=kinds[n%len(kinds)]; res=None
         for attempt in range(2):
@@ -154,6 +168,7 @@ def main():
             q=subprocess.run([PY,f'{H}/qc.py',r[0]],capture_output=True,text=True); print(q.stdout)
             if q.returncode!=0: continue
             sc_,pt=score_mod.score(r[0],kind,r[1]); print('SCORE',sc_,pt)
+            if _md5(r[0]) in HS or r[1].strip().lower() in TS: print('DUPLICATE (same file or title) - retry'); continue
             if sc_>=60: res=r+(sc_,pt); break
         if not res: print('giving up on',kind); made+=1; M+=0; continue
         v,t,d,scv,pts=res
@@ -162,6 +177,7 @@ def main():
             n=max([int(re.search(r'(\d+)\.mp4',q).group(1)) for q in glob.glob(f'{a.store}/sims/*.mp4')]+[a.sim_next-1])+1
         shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
         json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':(['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr'] if '(3D)' in t else ['satisfying','oddly satisfying','2d animation','physics','ball race','shorts','asmr'])},open(f'{a.store}/sims/{n:03d}.json','w'))
+        HS.add(_md5(v)); TS.add(t.strip().lower())
         print('ADDED',n,t); M=n; made+=1
         if os.environ.get('PUSH_STORE'):   # save each video immediately: a CI timeout must not lose finished work
             for c in (f'git -C {a.store} config user.name tbl-bot',f'git -C {a.store} config user.email noreply@anthropic.com',f'git -C {a.store} add sims',f'git -C {a.store} commit -qm "auto: 3D video {n:03d} (QC+score passed)"',f'git -C {a.store} pull -q --rebase',f'git -C {a.store} push -q'):
