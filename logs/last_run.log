@@ -1,0 +1,52 @@
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 165
+Saved: '/tmp/b3dw/hl112/frh/0252.png'
+18:15.365  render           | Saved: '/tmp/b3dw/hl112/frh/0253.png'
+18:19.657  render           | Saved: '/tmp/b3dw/hl112/frh/0254.png'
+RESULT 165 closed 8.52 12
+ ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
+OK hole 8.5
+ 
+QC PASS []
+
+SCORE 76 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(6.2), 'audio': 7, 'hook_title': 2}
+ADDED 112 12 Boards Fill The Hole - One By One
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 144
+        | Saved: '/tmp/b3dw/mb113/frm/0160.png'
+13:02.161  render           | Saved: '/tmp/b3dw/mb113/frm/0161.png'
+13:07.013  render           | Saved: '/tmp/b3dw/mb113/frm/0162.png'
+RESULT 144 5.46
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 5.5
+ 
+QC FAIL ['duration 5.4s outside 5.5-20s']
+
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 771
+        | Saved: '/tmp/b3dw/mb120/frm/0176.png'
+14:15.384  render           | Saved: '/tmp/b3dw/mb120/frm/0177.png'
+14:20.229  render           | Saved: '/tmp/b3dw/mb120/frm/0178.png'
+RESULT 771 5.98
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 6.0
+ 
+QC PASS []
+
+SCORE 72 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(11.7), 'instant_start': 10, 'colour': 10, 'audio': 7, 'hook_title': 2}
+ADDED 113 Six Marbles, Six Steps, One Melody
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 145
+         | Saved: '/tmp/b3dw/mb114/frm/0213.png'
+17:43.099  render           | Saved: '/tmp/b3dw/mb114/frm/0214.png'
+17:48.164  render           | Saved: '/tmp/b3dw/mb114/frm/0215.png'
+RESULT 145 7.2
+ 
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
+OK marble 7.2
+ 
+QC PASS []
+
+SCORE 82 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': 10, 'audio': 7, 'hook_title': 2}
+ADDED 114 Seven Glass Marbles Bounce Down The Steps
