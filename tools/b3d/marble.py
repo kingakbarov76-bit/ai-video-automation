@@ -27,14 +27,19 @@ def render(smp,res,seed):
             q=(t-t0)/TH; k=int(q); u=q-k
             if k>=NS: k=NS; u=0.0
         yk=lambda k:-STEP_D*k; zk=lambda k:-DROP*k+R
-        if u==0.0: return (x,yk(k),zk(k))
+        if u==0.0: return (x,yk(k),zk(k),0.0)
         y=yk(k)+(yk(k+1)-yk(k))*u; z=zk(k)+(zk(k+1)-zk(k))*u+0.62*4*u*(1-u)
-        return (x,y,z)
+        return (x,y,z,u)
     for f in range(nf):
         t=f/FPS
         if os.environ.get('ONLY') and f!=int(os.environ['ONLY']): continue
         if f<int(os.environ.get('FROM','0')): continue
-        for m,o in enumerate(M): o.location=pos(m,t)
+        for m,o in enumerate(M):
+            px,py,pz,u=pos(m,t); o.location=(px,py,pz)
+            if u>0:   # squash & stretch (Disney): squash at contact, slight stretch in flight
+                c=max(0.0,1-min(u,1-u)/0.16); sq=1-0.30*c+0.07*math.sin(math.pi*u)
+                o.scale=(1+0.5*(1-sq),1+0.5*(1-sq),sq); o.location=(px,py,pz-R*(1-sq))
+            else: o.scale=(1,1,1)
         k=min(1.0,t/T_END); cam.location=(0.2*math.sin(k*2.0),-22.5+1.2*k,9.0-0.5*k)
         sc.render.filepath=f'{out}/frm/{f:04d}.png'; bpy.ops.render.render(write_still=True)
     land=[(0.4+REL*m+k*TH,k) for m in range(NM) for k in range(1,NS+1)]
