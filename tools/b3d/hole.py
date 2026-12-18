@@ -2,6 +2,8 @@
 usage: hole.py -- render SMP W H SEED   env: OUTD. Writes frames to OUTD/frh and OUTD/hole.json."""
 import bpy, math, sys, os, json, random
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from sc import *
+E=os.environ.get
+STAG=float(E('STAG',0.45)); FLOORS=((0.16,0.38,0.62),(0.62,0.24,0.40),(0.20,0.50,0.44))
 FPS=30; NP=12; G=26.0; TH=0.4; S=4.0; GAP=0.025
 WOODS=[((0.86,0.70,0.48),(0.70,0.52,0.32)),((0.78,0.42,0.32),(0.60,0.28,0.20)),((0.93,0.82,0.62),(0.80,0.64,0.42))]
 def split(rnd):
@@ -25,7 +27,7 @@ def wood_mat(c1,c2,scale,rough=0.45):
 def plan(seed):
     rnd=random.Random(seed); R=split(rnd); rnd.shuffle(R); P=[]
     for i,(x,y,w,h) in enumerate(R):
-        P.append(dict(x=x+w/2,y=y+h/2,w=w-GAP,h=h-GAP,land=0.5+i*0.62,wood=rnd.randrange(len(WOODS)),rot=rnd.uniform(-9,9),xo=rnd.uniform(-1.2,1.2)))
+        P.append(dict(x=x+w/2,y=y+h/2,w=w-GAP,h=h-GAP,land=0.5+i*STAG,wood=rnd.randrange(len(WOODS)),rot=rnd.uniform(-9,9),xo=rnd.uniform(-1.2,1.2)))
     return P
 def zpos(p,t):
     tf=0.5; t0=p['land']-tf
@@ -36,8 +38,8 @@ def zpos(p,t):
     return -TH/2+0.09*math.exp(-9*d)*abs(math.sin(14*d))
 def render(smp,res,seed):
     out=os.environ['OUTD']; os.makedirs(out+'/frh',exist_ok=True); P=plan(seed); wk=seed%len(WOODS)
-    sc=setup(res,smp,(0.05,0.04,0.035),0.5); sc.render.fps=FPS
-    c1,c2=WOODS[wk]; fm=mat((0.20,0.125,0.085),0.55,0.0,0.3)
+    fl=FLOORS[int(E('FLOOR',seed%3))%3] if E('BRIGHT') else (0.20,0.125,0.085); sc=setup(res,smp,tuple(v*0.9 for v in fl) if E('BRIGHT') else (0.05,0.04,0.035),0.8 if E('BRIGHT') else 0.5); sc.render.fps=FPS
+    c1,c2=WOODS[wk]; fm=mat(fl,0.55,0.0,0.3)
     pit=box((S+0.1,S+0.1,0.05),mat((0.02,0.015,0.01),0.9,0,0),0.0); pit.location=(0,0,-TH-0.03)
     H2=S/2; BIG=60
     for (cx,cy,w,h) in ((0,(H2+BIG)/2,2*BIG,BIG-H2),(0,-(H2+BIG)/2,2*BIG,BIG-H2),((H2+BIG)/2,0,BIG-H2,S),(-(H2+BIG)/2,0,BIG-H2,S)):
