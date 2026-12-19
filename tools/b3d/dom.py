@@ -2,9 +2,9 @@ import bpy, math, sys, os, colorsys, json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from sc import *
 NF=360
 def build(res,smp):
-    sc=setup(res,smp,(0.15,0.2,0.4),0.5)
+    sc=setup(res,smp,(0.12,0.24,0.55),0.8)
     sc.render.fps=30
-    g=plane(60,(0,0,0),(0,0,0),mat((0.05,0.07,0.2),0.6,0,0.0))
+    g=plane(60,(0,0,0),(0,0,0),mat((0.14,0.26,0.62),0.7,0,0.0))
     bpy.context.view_layer.objects.active=g; bpy.ops.rigidbody.object_add(type='PASSIVE'); g.rigid_body.friction=0.9
     D=[]; th=float(os.environ.get('TURNS','15.5')); i=0; step=0.47
     while th>0.9:
@@ -22,7 +22,7 @@ def build(res,smp):
     ball=D[0]
     rw=sc.rigidbody_world; rw.substeps_per_frame=30; rw.solver_iterations=40
     sc.frame_start=1; sc.frame_end=NF; rw.point_cache.frame_start=1; rw.point_cache.frame_end=NF
-    light((-5,-6,10),(35,0,-30),1800,7); light((6,-2,7),(50,0,50),700,5)
+    light((-5,-6,10),(35,0,-30),2600,8); light((6,-2,7),(50,0,50),1200,6)
     cam=camera((0,-0.8,12.2),(6,0,0),38)
     return sc,D,ball,cam
 def run(mode,smp,res):
