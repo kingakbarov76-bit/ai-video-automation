@@ -53,7 +53,7 @@ def rings(idx,smp,seedbase):
     t='Can The Ball Escape Before The Rings Crush It? (3D)'
     d='A glowing ball must slip through the gaps of 7 neon rings that keep closing in. Watch till the last second! 3D physics animation rendered in Blender. #shorts #satisfying #escape #3d #asmr'
     return f'{out}/out/rings.mp4',t,d
-MB_PRESETS=[(8,8,0.34,0.75),(6,6,0.28,0.5),(5,5,0.26,0.45),(7,7,0.30,0.55),(6,6,0.26,0.42)]
+MB_PRESETS=[(6,6,0.28,0.5),(6,6,0.26,0.42),(6,6,0.30,0.5),(5,5,0.26,0.45)]
 NUMW={5:'Five',6:'Six',7:'Seven',8:'Eight'}
 def marble(idx,smp,seedbase):
     out=f'{WORK}/mb{idx}'; os.makedirs(out,exist_ok=True); shutil.rmtree(f'{out}/frm',ignore_errors=True)
