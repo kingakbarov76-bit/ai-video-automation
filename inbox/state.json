@@ -100,7 +100,7 @@
  ],
  "sim_next": 108,
  "hold2": true,
- "hold3": true,
+ "hold3": false,
  "slots3": [
   0,
   6,
