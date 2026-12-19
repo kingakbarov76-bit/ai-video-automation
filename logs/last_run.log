@@ -1,93 +1,90 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 165
-Saved: '/tmp/b3dw/hl112/frh/0196.png'
-18:16.050  render           | Saved: '/tmp/b3dw/hl112/frh/0197.png'
-18:21.545  render           | Saved: '/tmp/b3dw/hl112/frh/0198.png'
-RESULT 165 closed 6.65 12
- ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
-OK hole 6.7
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_112 886941 0.978
+RESULT 886959 esc 3 dur 12.9 stuckpct 246
  
 QC PASS []
 
-SCORE 70 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 1232
-aved: '/tmp/b3dw/hl119/frh/0196.png'
-18:22.591  render           | Saved: '/tmp/b3dw/hl119/frh/0197.png'
-18:28.179  render           | Saved: '/tmp/b3dw/hl119/frh/0198.png'
-RESULT 1232 closed 6.65 12
- ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
-OK hole 6.7
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_119 942634 0.418
+RESULT 942665 esc 3 dur 10.3 stuckpct 195
  
 QC PASS []
 
-SCORE 70 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on hole
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 165
-Saved: '/tmp/b3dw/hl112/frh/0196.png'
-18:25.684  render           | Saved: '/tmp/b3dw/hl112/frh/0197.png'
-18:31.282  render           | Saved: '/tmp/b3dw/hl112/frh/0198.png'
-RESULT 165 closed 6.65 12
- ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
-OK hole 6.7
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_112 886941 0.978
+RESULT 886959 esc 3 dur 12.9 stuckpct 246
  
 QC PASS []
 
-SCORE 70 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 1232
-aved: '/tmp/b3dw/hl119/frh/0196.png'
-18:31.549  render           | Saved: '/tmp/b3dw/hl119/frh/0197.png'
-18:36.888  render           | Saved: '/tmp/b3dw/hl119/frh/0198.png'
-RESULT 1232 closed 6.65 12
- ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
-OK hole 6.7
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_119 942634 0.418
+RESULT 942665 esc 3 dur 10.3 stuckpct 195
  
 QC PASS []
 
-SCORE 70 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on hole
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 165
-Saved: '/tmp/b3dw/hl112/frh/0196.png'
-18:23.596  render           | Saved: '/tmp/b3dw/hl112/frh/0197.png'
-18:29.407  render           | Saved: '/tmp/b3dw/hl112/frh/0198.png'
-RESULT 165 closed 6.65 12
- ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
-OK hole 6.7
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_112 886941 0.978
+RESULT 886959 esc 3 dur 12.9 stuckpct 246
  
 QC PASS []
 
-SCORE 70 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py -- render 12 540 960 1232
-aved: '/tmp/b3dw/hl119/frh/0196.png'
-18:18.655  render           | Saved: '/tmp/b3dw/hl119/frh/0197.png'
-18:24.096  render           | Saved: '/tmp/b3dw/hl119/frh/0198.png'
-RESULT 1232 closed 6.65 12
- ome/runner/work/ai-video-automation/ai-video-automation/tools/b3d/hole.py:19: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m=bpy.data.materials.new('w'); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=rough
-
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_hole.py
-OK hole 6.7
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_119 942634 0.418
+RESULT 942665 esc 3 dur 10.3 stuckpct 195
  
 QC PASS []
 
-SCORE 70 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(6.3), 'audio': 7, 'hook_title': 2}
+SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on hole
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_112 886941 0.978
+RESULT 886959 esc 3 dur 12.9 stuckpct 246
+ 
+QC PASS []
+
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_119 942634 0.418
+RESULT 942665 esc 3 dur 10.3 stuckpct 195
+ 
+QC PASS []
+
+SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_112 886941 0.978
+RESULT 886959 esc 3 dur 12.9 stuckpct 246
+ 
+QC PASS []
+
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_119 942634 0.418
+RESULT 942665 esc 3 dur 10.3 stuckpct 195
+ 
+QC PASS []
+
+SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_112 886941 0.978
+RESULT 886959 esc 3 dur 12.9 stuckpct 246
+ 
+QC PASS []
+
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_119 942634 0.418
+RESULT 942665 esc 3 dur 10.3 stuckpct 195
+ 
+QC PASS []
+
+SCORE 97 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on grow
