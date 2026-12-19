@@ -1,102 +1,16 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_111 3486014
-SHAPE Triangle
-RESULT 3486014 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_111 2198964
+PAIR Green Orange
+RESULT 2198992 ORANGE t 11.1 margin 0.83 dur 13.7
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 7}
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_118 3717785
-SHAPE Triangle
-RESULT 3717785 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_118 2339649
+PAIR Yellow Purple
+RESULT 2339651 YELLOW t 8.7 margin 0.25 dur 11.3
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_111 3486458
-SHAPE Triangle
-RESULT 3486458 start 3 final 360
- 
-QC PASS []
-
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_118 3718220
-SHAPE Triangle
-RESULT 3718220 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_111 3486881
-SHAPE Triangle
-RESULT 3486881 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_118 3718637
-SHAPE Triangle
-RESULT 3718637 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_111 3487298
-SHAPE Triangle
-RESULT 3487298 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_118 3719057
-SHAPE Triangle
-RESULT 3719057 start 3 final 360
- 
-QC PASS []
-
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_111 3487721
-SHAPE Triangle
-RESULT 3487721 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_118 3719480
-SHAPE Triangle
-RESULT 3719480 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_111 3488141
-SHAPE Triangle
-RESULT 3488141 start 3 final 360
- 
-QC PASS []
-
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_118 3719900
-SHAPE Triangle
-RESULT 3719900 start 3 final 360
- 
-QC PASS []
-
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on wheel
+SCORE 85 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(1.5), 'audio': 7, 'hook_title': 7}
+ADDED 111 Yellow or Purple? Which Ball Reaches The Hole First?
