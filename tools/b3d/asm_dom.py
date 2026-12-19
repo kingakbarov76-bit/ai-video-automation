@@ -28,4 +28,4 @@ for i,f in enumerate(files):
         F=fit(d,s,int(660*K)); w=d.textlength(s,font=F); d.text(((im.width-w)/2,y),s,font=F,fill=(255,255,255),stroke_width=max(3,int(6*K)),stroke_fill=(10,15,50))
     im.save(f'ov/{i:04d}.png')
 os.makedirs('out',exist_ok=True)
-subprocess.run('ffmpeg -y -loglevel error -framerate 30 -i ov/%04d.png -i a.wav -t 12 -c:v libx264 -pix_fmt yuv420p -crf 17 -c:a aac -b:a 160k -shortest out/dominoes.mp4',shell=True,check=True)
+subprocess.run('ffmpeg -y -loglevel error -framerate 30 -i ov/%04d.png -i a.wav -t 12 -filter_complex "[0:v]setpts=PTS/1.4,scale=720:1280:flags=lanczos[v];[1:a]atempo=1.4[a]" -map "[v]" -map "[a]" -c:v libx264 -pix_fmt yuv420p -crf 17 -c:a aac -b:a 160k -shortest out/dominoes.mp4',shell=True,check=True)
