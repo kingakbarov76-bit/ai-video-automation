@@ -1,90 +1,102 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_109 863184 0.864
-RESULT 863247 esc 3 dur 12.0 stuckpct 246
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/drop2d.py /tmp/b3dw/dp_109 4675208
+RESULT 4675208 1 10 3 0.78 7.7
  
 QC PASS []
 
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_116 918877 0.040
-RESULT 918911 esc 4 dur 12.7 stuckpct 332
+SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(14.3), 'instant_start': 10, 'colour': np.float64(2.5), 'audio': 7, 'hook_title': 7}
+ADDED 109 Drop A 1 kg And A 10 kg Ball From 3 m - Which Lands First?
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_110_1 katana 25174 132,24,288,156 "How Full Does It Get?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 452 secs 15.066666666666666 balls 2300 None
+ar_110_1 sec 16.0 MB 9.17
+RESULT ar_110_1
  
 QC PASS []
 
-SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.9), 'audio': 7, 'hook_title': 2}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on grow
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_109 863184 0.864
-RESULT 863247 esc 3 dur 12.0 stuckpct 246
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_117_21 clock 43403 36,276,24,204 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 486 secs 16.2 balls 2300 None
+ar_117_21 sec 17.1 MB 11.96
+RESULT ar_117_21
  
 QC PASS []
 
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_116 918877 0.040
-RESULT 918911 esc 4 dur 12.7 stuckpct 332
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_110_1 katana 25174 132,24,288,156 "How Full Does It Get?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 452 secs 15.066666666666666 balls 2300 None
+ar_110_1 sec 16.0 MB 9.16
+RESULT ar_110_1
  
 QC PASS []
 
-SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.9), 'audio': 7, 'hook_title': 2}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on grow
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_109 863184 0.864
-RESULT 863247 esc 3 dur 12.0 stuckpct 246
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_117_21 clock 43403 36,276,24,204 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 486 secs 16.2 balls 2300 None
+ar_117_21 sec 17.1 MB 11.96
+RESULT ar_117_21
  
 QC PASS []
 
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_116 918877 0.040
-RESULT 918911 esc 4 dur 12.7 stuckpct 332
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_110_1 katana 25174 132,24,288,156 "How Full Does It Get?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 452 secs 15.066666666666666 balls 2300 None
+ar_110_1 sec 16.0 MB 9.16
+RESULT ar_110_1
  
 QC PASS []
 
-SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.9), 'audio': 7, 'hook_title': 2}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on grow
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_109 863184 0.864
-RESULT 863247 esc 3 dur 12.0 stuckpct 246
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_117_21 clock 43403 36,276,24,204 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 486 secs 16.2 balls 2300 None
+ar_117_21 sec 17.1 MB 11.96
+RESULT ar_117_21
  
 QC PASS []
 
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_116 918877 0.040
-RESULT 918911 esc 4 dur 12.7 stuckpct 332
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_110_1 katana 25174 132,24,288,156 "How Full Does It Get?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 452 secs 15.066666666666666 balls 2300 None
+ar_110_1 sec 16.0 MB 9.16
+RESULT ar_110_1
  
 QC PASS []
 
-SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.9), 'audio': 7, 'hook_title': 2}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on grow
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_109 863184 0.864
-RESULT 863247 esc 3 dur 12.0 stuckpct 246
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_117_21 clock 43403 36,276,24,204 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 486 secs 16.2 balls 2300 None
+ar_117_21 sec 17.1 MB 11.96
+RESULT ar_117_21
  
 QC PASS []
 
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_116 918877 0.040
-RESULT 918911 esc 4 dur 12.7 stuckpct 332
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_110_1 katana 25174 132,24,288,156 "How Full Does It Get?" "How Much Of The Circle Can This Katana Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 452 secs 15.066666666666666 balls 2300 None
+ar_110_1 sec 16.0 MB 9.16
+RESULT ar_110_1
  
 QC PASS []
 
-SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.9), 'audio': 7, 'hook_title': 2}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on grow
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_109 863184 0.864
-RESULT 863247 esc 3 dur 12.0 stuckpct 246
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_117_21 clock 43403 36,276,24,204 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 486 secs 16.2 balls 2300 None
+ar_117_21 sec 17.1 MB 11.96
+RESULT ar_117_21
  
 QC PASS []
 
-SCORE 100 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.6), 'audio': 7, 'hook_title': 7}
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_116 918877 0.040
-RESULT 918911 esc 4 dur 12.7 stuckpct 332
- 
-QC PASS []
-
-SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(6.9), 'audio': 7, 'hook_title': 2}
-DUPLICATE (same file or title) - retry
-giving up on grow
+giving up on arena
