@@ -176,7 +176,7 @@ def main():
             subprocess.run(f'git -C {a.store} pull -q --rebase',shell=True,capture_output=True)
             n=max([int(re.search(r'(\d+)\.mp4',q).group(1)) for q in glob.glob(f'{a.store}/sims/*.mp4')]+[a.sim_next-1])+1
         shutil.copy(v,f'{a.store}/sims/{n:03d}.mp4')
-        json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':(['satisfying','oddly satisfying','3d animation','blender','physics','shorts','asmr'] if '(3D)' in t else ['satisfying','oddly satisfying','2d animation','physics','ball race','shorts','asmr'])},open(f'{a.store}/sims/{n:03d}.json','w'))
+        json.dump({'title':t,'description':d,'retention_score':scv,'score_parts':pts,'tags':(['satisfying','oddly satisfying','3d animation','blender','dominoes','chain reaction','asmr','shorts'] if 'omino' in t else ['satisfying','oddly satisfying','3d animation','blender','marble run','marbles','asmr','shorts'] if 'arble' in t else ['satisfying','oddly satisfying','3d animation','blender','physics','asmr','shorts'])},open(f'{a.store}/sims/{n:03d}.json','w'))
         HS.add(_md5(v)); TS.add(t.strip().lower())
         print('ADDED',n,t); M=n; made+=1
         if os.environ.get('PUSH_STORE'):   # save each video immediately: a CI timeout must not lose finished work
