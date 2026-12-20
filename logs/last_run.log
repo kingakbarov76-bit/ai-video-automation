@@ -1,102 +1,102 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2089070
-PAIR Red Blue
-RESULT 2089073 RED t 10.0 margin 0.92 dur 12.6
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2119618
+PAIR Green Orange
+RESULT 2119625 ORANGE t 9.5 margin 1.28 dur 12.1
+ 
+QC PASS []
+
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2260310
+PAIR Pink Cyan
+RESULT 2260310 PINK t 11.4 margin 0.95 dur 14.0
  
 QC PASS []
 
 SCORE 86 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(1.3), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2229664
-PAIR Green Orange
-RESULT 2229702 GREEN t 8.8 margin 0.62 dur 11.4
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2120549
+PAIR Red Blue
+RESULT 2120557 RED t 11.5 margin 0.8 dur 14.1
  
 QC PASS []
 
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2261304
+PAIR Green Orange
+RESULT 2261309 GREEN t 8.7 margin 0.27 dur 11.3
+ 
+QC PASS []
+
+SCORE 85 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
 giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2089749
-PAIR Green Orange
-RESULT 2089750 ORANGE t 9.9 margin 0.28 dur 12.5
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2121459
+PAIR Red Blue
+RESULT 2121486 RED t 11.6 margin 0.7 dur 14.2
  
 QC PASS []
 
-SCORE 87 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2230350
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2262228
 PAIR Green Orange
-RESULT 2230362 ORANGE t 10.0 margin 1.22 dur 12.6
+RESULT 2262232 GREEN t 11.4 margin 0.69 dur 14.0
  
 QC PASS []
 
-SCORE 87 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(1.5), 'audio': 7, 'hook_title': 7}
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
 giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2090449
-PAIR Pink Cyan
-RESULT 2090459 PINK t 9.2 margin 0.81 dur 11.8
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2122474
+PAIR Green Orange
+RESULT 2122530 GREEN t 8.6 margin 0.28 dur 11.2
  
 QC PASS []
 
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
+SCORE 85 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2231029
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2263166
+PAIR Red Blue
+RESULT 2263178 BLUE t 10.1 margin 0.45 dur 12.7
+ 
+QC PASS []
+
+SCORE 86 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(1.3), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2123370
+PAIR Yellow Purple
+RESULT 2123372 YELLOW t 10.1 margin 1.08 dur 12.7
+ 
+QC PASS []
+
+SCORE 87 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2264069
 PAIR Pink Cyan
-RESULT 2231033 CYAN t 8.7 margin 0.68 dur 11.3
+RESULT 2264080 CYAN t 9.1 margin 0.54 dur 11.7
  
 QC PASS []
 
 SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
 giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2091086
-PAIR Yellow Purple
-RESULT 2091092 PURPLE t 11.2 margin 0.62 dur 13.8
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2124252
+PAIR Pink Cyan
+RESULT 2124263 PINK t 9.6 margin 0.89 dur 12.2
  
 QC PASS []
 
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2231722
-PAIR Yellow Purple
-RESULT 2231735 PURPLE t 10.6 margin 1.07 dur 13.2
- 
-QC PASS []
-
-SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2091842
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2264944
 PAIR Green Orange
-RESULT 2091870 GREEN t 12.3 margin 0.8 dur 14.9
+RESULT 2264956 GREEN t 10.2 margin 0.72 dur 12.8
  
 QC PASS []
 
-SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2232513
-PAIR Yellow Purple
-RESULT 2232516 YELLOW t 10.9 margin 0.95 dur 13.5
- 
-QC PASS []
-
-SCORE 87 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_113 2092633
-PAIR Green Orange
-RESULT 2092641 GREEN t 9.3 margin 0.41 dur 11.9
- 
-QC PASS []
-
-SCORE 85 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(1.4), 'audio': 7, 'hook_title': 7}
-DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_120 2233213
-PAIR Red Blue
-RESULT 2233229 BLUE t 9.2 margin 0.77 dur 11.8
- 
-QC PASS []
-
-SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
 giving up on race2d
