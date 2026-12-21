@@ -1,6 +1,6 @@
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_113_1 clock 86644 96,324,0,300 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 495 secs 16.5 balls 2300 None
-ar_113_1 sec 17.4 MB 10.89
+frames 484 secs 16.133333333333333 balls 2300 None
+ar_113_1 sec 17.0 MB 10.75
 RESULT ar_113_1
  
 QC PASS []
@@ -9,7 +9,7 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_120_21 clock 54956 240,312,60,132 "How Full Does It Get?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
 frames 493 secs 16.433333333333334 balls 2300 None
-ar_120_21 sec 17.3 MB 10.73
+ar_120_21 sec 17.3 MB 10.78
 RESULT ar_120_21
  
 QC PASS []
@@ -18,8 +18,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 giving up on arena
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_113_1 clock 86644 96,324,0,300 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 495 secs 16.5 balls 2300 None
-ar_113_1 sec 17.4 MB 10.89
+frames 484 secs 16.133333333333333 balls 2300 None
+ar_113_1 sec 17.0 MB 10.75
 RESULT ar_113_1
  
 QC PASS []
@@ -28,7 +28,7 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_120_21 clock 54956 240,312,60,132 "How Full Does It Get?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
 frames 493 secs 16.433333333333334 balls 2300 None
-ar_120_21 sec 17.3 MB 10.73
+ar_120_21 sec 17.3 MB 10.78
 RESULT ar_120_21
  
 QC PASS []
@@ -37,8 +37,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 giving up on arena
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_113_1 clock 86644 96,324,0,300 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 495 secs 16.5 balls 2300 None
-ar_113_1 sec 17.4 MB 10.89
+frames 484 secs 16.133333333333333 balls 2300 None
+ar_113_1 sec 17.0 MB 10.75
 RESULT ar_113_1
  
 QC PASS []
@@ -47,7 +47,7 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_120_21 clock 54956 240,312,60,132 "How Full Does It Get?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
 frames 493 secs 16.433333333333334 balls 2300 None
-ar_120_21 sec 17.3 MB 10.73
+ar_120_21 sec 17.3 MB 10.78
 RESULT ar_120_21
  
 QC PASS []
@@ -56,8 +56,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 giving up on arena
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_113_1 clock 86644 96,324,0,300 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 495 secs 16.5 balls 2300 None
-ar_113_1 sec 17.4 MB 10.89
+frames 484 secs 16.133333333333333 balls 2300 None
+ar_113_1 sec 17.0 MB 10.75
 RESULT ar_113_1
  
 QC PASS []
@@ -66,7 +66,7 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_120_21 clock 54956 240,312,60,132 "How Full Does It Get?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
 frames 493 secs 16.433333333333334 balls 2300 None
-ar_120_21 sec 17.3 MB 10.73
+ar_120_21 sec 17.3 MB 10.77
 RESULT ar_120_21
  
 QC PASS []
@@ -75,8 +75,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 giving up on arena
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_113_1 clock 86644 96,324,0,300 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 495 secs 16.5 balls 2300 None
-ar_113_1 sec 17.4 MB 10.89
+frames 484 secs 16.133333333333333 balls 2300 None
+ar_113_1 sec 17.0 MB 10.75
 RESULT ar_113_1
  
 QC PASS []
@@ -85,7 +85,7 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_120_21 clock 54956 240,312,60,132 "How Full Does It Get?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
 frames 493 secs 16.433333333333334 balls 2300 None
-ar_120_21 sec 17.3 MB 10.73
+ar_120_21 sec 17.3 MB 10.78
 RESULT ar_120_21
  
 QC PASS []
@@ -94,8 +94,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 giving up on arena
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_113_1 clock 86644 96,324,0,300 "Will It Fill It?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 495 secs 16.5 balls 2300 None
-ar_113_1 sec 17.4 MB 10.89
+frames 484 secs 16.133333333333333 balls 2300 None
+ar_113_1 sec 17.0 MB 10.75
 RESULT ar_113_1
  
 QC PASS []
@@ -104,7 +104,7 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_120_21 clock 54956 240,312,60,132 "How Full Does It Get?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
 frames 493 secs 16.433333333333334 balls 2300 None
-ar_120_21 sec 17.3 MB 10.73
+ar_120_21 sec 17.3 MB 10.78
 RESULT ar_120_21
  
 QC PASS []
