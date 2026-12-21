@@ -1,66 +1,114 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2499433
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_116/f/%04d.png -i /tmp/b3dw/r2_116/a.wav -t 14.06 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_116/race2d.mp4' returned non-zero exit status 127.
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 512 secs 17.066666666666666 balls 2300 None
+ar_116_1 sec 18.0 MB 10.65
+RESULT ar_116_1
+ 
+QC PASS []
 
-concept failed race2d 0
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2639999
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_123/f/%04d.png -i /tmp/b3dw/r2_123/a.wav -t 13.11 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_123/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 514 secs 17.133333333333333 balls 2300 None
+ar_123_21 sec 18.0 MB 11.46
+RESULT ar_123_21
+ 
+QC PASS []
 
-concept failed race2d 1
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2500028
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_116/f/%04d.png -i /tmp/b3dw/r2_116/a.wav -t 12.92 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_116/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 512 secs 17.066666666666666 balls 2300 None
+ar_116_1 sec 18.0 MB 10.65
+RESULT ar_116_1
+ 
+QC PASS []
 
-concept failed race2d 0
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2640552
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_123/f/%04d.png -i /tmp/b3dw/r2_123/a.wav -t 12.06 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_123/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 514 secs 17.133333333333333 balls 2300 None
+ar_123_21 sec 18.0 MB 11.46
+RESULT ar_123_21
+ 
+QC PASS []
 
-concept failed race2d 1
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2500560
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_116/f/%04d.png -i /tmp/b3dw/r2_116/a.wav -t 12.56 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_116/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 512 secs 17.066666666666666 balls 2300 None
+ar_116_1 sec 18.0 MB 10.65
+RESULT ar_116_1
+ 
+QC PASS []
 
-concept failed race2d 0
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2641091
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_123/f/%04d.png -i /tmp/b3dw/r2_123/a.wav -t 11.41 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_123/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 514 secs 17.133333333333333 balls 2300 None
+ar_123_21 sec 18.0 MB 11.46
+RESULT ar_123_21
+ 
+QC PASS []
 
-concept failed race2d 1
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2501078
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_116/f/%04d.png -i /tmp/b3dw/r2_116/a.wav -t 11.25 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_116/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 512 secs 17.066666666666666 balls 2300 None
+ar_116_1 sec 18.0 MB 10.66
+RESULT ar_116_1
+ 
+QC PASS []
 
-concept failed race2d 0
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2641609
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_123/f/%04d.png -i /tmp/b3dw/r2_123/a.wav -t 12.23 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_123/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 514 secs 17.133333333333333 balls 2300 None
+ar_123_21 sec 18.0 MB 11.46
+RESULT ar_123_21
+ 
+QC PASS []
 
-concept failed race2d 1
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2501617
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_116/f/%04d.png -i /tmp/b3dw/r2_116/a.wav -t 13.88 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_116/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 512 secs 17.066666666666666 balls 2300 None
+ar_116_1 sec 18.0 MB 10.65
+RESULT ar_116_1
+ 
+QC PASS []
 
-concept failed race2d 0
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2642169
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_123/f/%04d.png -i /tmp/b3dw/r2_123/a.wav -t 11.27 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_123/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 514 secs 17.133333333333333 balls 2300 None
+ar_123_21 sec 18.0 MB 11.46
+RESULT ar_123_21
+ 
+QC PASS []
 
-concept failed race2d 1
-giving up on race2d
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2502170
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_116/f/%04d.png -i /tmp/b3dw/r2_116/a.wav -t 14.06 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_116/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on arena
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 512 secs 17.066666666666666 balls 2300 None
+ar_116_1 sec 18.0 MB 10.65
+RESULT ar_116_1
+ 
+QC PASS []
 
-concept failed race2d 0
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2642722
- stdout, stderr=stderr)
-subprocess.CalledProcessError: Command 'ffmpeg -y -loglevel error -framerate 30 -i /tmp/b3dw/r2_123/f/%04d.png -i /tmp/b3dw/r2_123/a.wav -t 13.05 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 160k -shortest /tmp/b3dw/r2_123/race2d.mp4' returned non-zero exit status 127.
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
+frames 514 secs 17.133333333333333 balls 2300 None
+ar_123_21 sec 18.0 MB 11.46
+RESULT ar_123_21
+ 
+QC PASS []
 
-concept failed race2d 1
-giving up on race2d
+SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+DUPLICATE (same file or title) - retry
+giving up on arena
