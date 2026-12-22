@@ -2,12 +2,12 @@ import bpy, math, sys, os, json, random
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from sc import *
 E=os.environ.get
 NF=int(E('NF',300)); N=int(E('NM',56)); SEED=int(E('SEED',7)); HUE0=float(E('HUE0',0.0)); BGI=int(E('BG',0))
-BGS=[((0.10,0.05,0.30),(0.20,0.12,0.50)),((0.04,0.20,0.34),(0.08,0.34,0.50)),((0.32,0.06,0.18),(0.5,0.12,0.30)),((0.04,0.22,0.14),(0.08,0.38,0.24))]
+BGS=[((0.10,0.05,0.30),(0.20,0.12,0.50)),((0.04,0.20,0.34),(0.08,0.34,0.50)),((0.32,0.06,0.18),(0.5,0.12,0.30)),((0.04,0.22,0.14),(0.08,0.38,0.24)),((0.01,0.015,0.04),(0.02,0.04,0.11))]
 G=5.0
 ROWS=int(E('ROWS',12)); DX=0.85; DZ=0.78; COLS=8; ZTOP=ROWS*DZ+1.0
 def build(res,smp):
     random.seed(SEED)
-    bg,wall=BGS[BGI%4]
+    bg,wall=BGS[BGI%5]
     sc=setup(res,smp,bg,0.6)
     sc.render.fps=30; sc.gravity=(0,0,-G)
     plane(80,(0,1.0,ZTOP/2),(90,0,0),mat(wall,0.6,0,0.0))
@@ -47,7 +47,7 @@ def build(res,smp):
     M=[]; t0=0.25; dt=float(E('DT',0.11)); ztop_row=ZTOP-0.9
     for k in range(N):
         tk=t0+k*dt; h=ztop_row+0.5*G*tk*tk
-        m=sphere(0.2,mat(hsv(HUE0+k/N*0.9,0.8,1.0),0.1,0.0,1.0),32)
+        m=sphere(float(E('R',0.2)),mat(hsv(HUE0+k/N*0.9,0.8,1.0),0.1,0.0,1.0),32)
         m.location=(random.uniform(-0.05,0.05),0,h)
         bpy.context.view_layer.objects.active=m; bpy.ops.rigidbody.object_add(type='ACTIVE')
         rb=m.rigid_body; rb.mass=1; rb.collision_shape='SPHERE'; rb.friction=0.2; rb.restitution=0.45; rb.collision_margin=0.001
