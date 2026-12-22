@@ -1,102 +1,90 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_120 3838805
-SHAPE Triangle
-RESULT 3838805 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_121 958212 0.777
+RESULT 958268 esc 3 dur 12.4 stuckpct 219
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 7}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_127 4070657
-SHAPE Triangle
-RESULT 4070657 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_128 1013905 0.028
+RESULT 1013948 esc 5 dur 12.2 stuckpct 448
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
 DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_120 3839408
-SHAPE Triangle
-RESULT 3839408 start 3 final 360
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_121 958212 0.777
+RESULT 958268 esc 3 dur 12.4 stuckpct 219
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_127 4071251
-SHAPE Triangle
-RESULT 4071251 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_128 1013905 0.028
+RESULT 1013948 esc 5 dur 12.2 stuckpct 448
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.2), 'audio': 4, 'hook_title': 7}
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
 DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_120 3840002
-SHAPE Triangle
-RESULT 3840002 start 3 final 360
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_121 958212 0.777
+RESULT 958268 esc 3 dur 12.4 stuckpct 219
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_127 4071845
-SHAPE Triangle
-RESULT 4071845 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_128 1013905 0.028
+RESULT 1013948 esc 5 dur 12.2 stuckpct 448
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
 DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_120 3840599
-SHAPE Triangle
-RESULT 3840599 start 3 final 360
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_121 958212 0.777
+RESULT 958268 esc 3 dur 12.4 stuckpct 219
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_127 4072448
-SHAPE Triangle
-RESULT 4072448 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_128 1013905 0.028
+RESULT 1013948 esc 5 dur 12.2 stuckpct 448
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
 DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_120 3841193
-SHAPE Triangle
-RESULT 3841193 start 3 final 360
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_121 958212 0.777
+RESULT 958268 esc 3 dur 12.4 stuckpct 219
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.8), 'audio': 4, 'hook_title': 7}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_127 4073036
-SHAPE Triangle
-RESULT 4073036 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_128 1013905 0.028
+RESULT 1013948 esc 5 dur 12.2 stuckpct 448
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
 DUPLICATE (same file or title) - retry
-giving up on wheel
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_120 3841787
-SHAPE Triangle
-RESULT 3841787 start 3 final 360
+giving up on grow
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_121 958212 0.777
+RESULT 958268 esc 3 dur 12.4 stuckpct 219
  
 QC PASS []
 
-SCORE 79 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(5.3), 'audio': 4, 'hook_title': 7}
+SCORE 95 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.0), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/wheel2d.py /tmp/b3dw/wh_127 4073636
-SHAPE Triangle
-RESULT 4073636 start 3 final 360
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/grow2d.py /tmp/b3dw/g2_128 1013905 0.028
+RESULT 1013948 esc 5 dur 12.2 stuckpct 448
  
 QC PASS []
 
-SCORE 78 {'format_prior': 22.5, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(4.1), 'audio': 4, 'hook_title': 7}
+SCORE 92 {'format_prior': 39.4, 'duration': 15, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(3.3), 'audio': 7, 'hook_title': 2}
 DUPLICATE (same file or title) - retry
-giving up on wheel
+giving up on grow
