@@ -1,114 +1,102 @@
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 512 secs 17.066666666666666 balls 2300 None
-ar_116_1 sec 18.0 MB 10.65
-RESULT ar_116_1
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2051475
+PAIR Pink Cyan
+RESULT 2051477 CYAN t 9.8 margin 0.82 dur 12.4
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 514 secs 17.133333333333333 balls 2300 None
-ar_123_21 sec 18.0 MB 11.46
-RESULT ar_123_21
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2192034
+PAIR Green Orange
+RESULT 2192049 GREEN t 8.9 margin 0.46 dur 11.5
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+SCORE 87 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(12.4), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 512 secs 17.066666666666666 balls 2300 None
-ar_116_1 sec 18.0 MB 10.65
-RESULT ar_116_1
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2052070
+PAIR Red Blue
+RESULT 2052072 RED t 10.9 margin 0.55 dur 13.5
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 514 secs 17.133333333333333 balls 2300 None
-ar_123_21 sec 18.0 MB 11.46
-RESULT ar_123_21
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2192650
+PAIR Pink Cyan
+RESULT 2192679 PINK t 9.7 margin 0.83 dur 12.3
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 512 secs 17.066666666666666 balls 2300 None
-ar_116_1 sec 18.0 MB 10.65
-RESULT ar_116_1
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2052707
+PAIR Pink Cyan
+RESULT 2052711 PINK t 10.0 margin 0.95 dur 12.6
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 514 secs 17.133333333333333 balls 2300 None
-ar_123_21 sec 18.0 MB 11.46
-RESULT ar_123_21
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2193266
+PAIR Yellow Purple
+RESULT 2193274 YELLOW t 10.1 margin 1.55 dur 12.7
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(14.3), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 512 secs 17.066666666666666 balls 2300 None
-ar_116_1 sec 18.0 MB 10.65
-RESULT ar_116_1
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2053330
+PAIR Yellow Purple
+RESULT 2053342 YELLOW t 9.3 margin 0.87 dur 11.9
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.6), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 514 secs 17.133333333333333 balls 2300 None
-ar_123_21 sec 18.0 MB 11.46
-RESULT ar_123_21
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2193875
+PAIR Yellow Purple
+RESULT 2193881 YELLOW t 10.3 margin 0.62 dur 12.9
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 512 secs 17.066666666666666 balls 2300 None
-ar_116_1 sec 18.0 MB 10.65
-RESULT ar_116_1
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2053939
+PAIR Pink Cyan
+RESULT 2053940 PINK t 9.7 margin 1.02 dur 12.3
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.4), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 514 secs 17.133333333333333 balls 2300 None
-ar_123_21 sec 18.0 MB 11.46
-RESULT ar_123_21
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2194491
+PAIR Yellow Purple
+RESULT 2194491 YELLOW t 10.4 margin 0.32 dur 13.0
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.8), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on arena
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_116_1 clock 65636 180,300,96,72 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 512 secs 17.066666666666666 balls 2300 None
-ar_116_1 sec 18.0 MB 10.65
-RESULT ar_116_1
+giving up on race2d
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_116 2054555
+PAIR Pink Cyan
+RESULT 2054570 CYAN t 11.7 margin 0.72 dur 14.3
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.8), 'audio': 7, 'hook_title': 7}
+SCORE 89 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.7), 'instant_start': 10, 'colour': np.float64(3.7), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../tbl/arena_job.py ar_123_21 clock 68185 216,264,156,108 "How Much Will It Fill?" "How Much Of The Circle Can Two Clock Hands Fill With Balls?" "Every hit splits the ball. How much will it fill?"
-frames 514 secs 17.133333333333333 balls 2300 None
-ar_123_21 sec 18.0 MB 11.46
-RESULT ar_123_21
+$ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/../g2d/race2d.py /tmp/b3dw/r2_123 2195156
+PAIR Pink Cyan
+RESULT 2195165 PINK t 9.1 margin 0.89 dur 11.7
  
 QC PASS []
 
-SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(15.0), 'instant_start': 10, 'colour': np.float64(2.7), 'audio': 7, 'hook_title': 7}
+SCORE 88 {'format_prior': 32.4, 'duration': 15, 'motion_density': np.float64(13.0), 'instant_start': 10, 'colour': np.float64(3.5), 'audio': 7, 'hook_title': 7}
 DUPLICATE (same file or title) - retry
-giving up on arena
+giving up on race2d
