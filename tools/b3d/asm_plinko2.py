@@ -8,13 +8,15 @@ NM=os.environ.get('NM','56'); HOOK=os.environ.get('HOOK','WHERE WILL THEY LAND?'
 ev=json.load(open('events.json')); P=[392.0,440.0,523.25,587.33,659.25,783.99,880.0,987.77]
 snd=[]; cnt={}
 for t,x,v in ev:
+    t-=int(os.environ.get('TRIM','24'))/30.0
+    if t<0: continue
     b=int(t*12)
     if cnt.get(b,0)>=2: continue
     cnt[b]=cnt.get(b,0)+1
     k=max(0,min(7,int((x+3.6)/0.9)))
     snd.append((t,wave4.marimba(P[k],0.3,0.07+0.08*v)))
-mix_audio(snd,len(glob.glob('fr/*.png'))/30.0,'ap.wav')
-files=sorted(glob.glob('fr/*.png')); NF=len(files); assert NF>=400,NF
+mix_audio(snd,(len(glob.glob('fr/*.png'))-int(os.environ.get('TRIM','24')))/30.0,'ap.wav')
+TRIM=int(os.environ.get('TRIM','24')); files=sorted(glob.glob('fr/*.png'))[TRIM:]; NF=len(files); assert NF>=380,NF
 FP=os.path.join('/tmp/repo/tools/b3d','Poppins-Bold.ttf')
 def fit(d,s,maxw):
     z=int(maxw/9)
