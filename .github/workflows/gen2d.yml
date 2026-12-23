@@ -1,10 +1,6 @@
 name: gen-2d-queue
 on:
-  schedule:
-    - cron: "20 */3 * * *"
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/gen2d.yml']
 concurrency: gen2d
 permissions:
   contents: write

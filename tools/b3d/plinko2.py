@@ -69,7 +69,7 @@ def run(mode,smp,res):
                 v=(p-prev[k])*30
                 if vprev[k] is not None:
                     dv=(v-vprev[k]).length
-                    if dv>1.6 and p.z<ZTOP-0.8: ev.append((f/30.0,float(p.x),min(1.0,dv/7.0)))
+                    if dv>float(E('THR',1.6)) and p.z<ZTOP-0.8: ev.append((f/30.0,float(p.x),min(1.0,dv/5.0)))
                 vprev[k]=v
             prev[k]=p
         if mode=='render' and f>=int(E('FROM','1')) and f<=int(E('TO','9999')):
