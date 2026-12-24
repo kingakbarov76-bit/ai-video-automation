@@ -11,9 +11,10 @@ def render(smp,res,seed):
     if seed%2: order.reverse()
     sc=setup(res,smp,((0.10,0.20,0.50),(0.40,0.12,0.45),(0.06,0.40,0.40),(0.50,0.20,0.10),(0.01,0.02,0.07))[int(E('BG',0))%5],0.8); sc.render.fps=FPS
     sm=mat(((0.62,0.40,0.22),(0.70,0.52,0.34),(0.50,0.30,0.18),(0.72,0.62,0.48))[int(E('WOOD',0))%4],0.4,0.0,0.3)
+    STEPS=[]
     for k in range(NS+1):
         if E('STEPCOL'): sm=mat(hsv((float(E('HUE0',0))+k/(NS+1)*0.8)%1.0,0.55,0.95),0.35,0.0,0.3)
-        b=box((NM*float(E('LANE',0.8))+1.2,STEP_D,9.0),sm,0.03); b.location=(0,-STEP_D*k,-DROP*k-4.5)
+        b=box((NM*float(E('LANE',0.8))+1.2,STEP_D,9.0),sm,0.03); STEPS.append(b); b.location=(0,-STEP_D*k,-DROP*k-4.5)
     plane(600,(0,0,-14),(0,0,0),mat(((0.14,0.26,0.62),(0.5,0.16,0.55),(0.08,0.5,0.5),(0.62,0.26,0.13),(0.02,0.04,0.12))[int(E('BG',0))%5],1.0,0,0))
     M=[]
     for m in range(NM):
@@ -41,6 +42,11 @@ def render(smp,res,seed):
                 c=max(0.0,1-min(u,1-u)/0.16); sq=1-0.30*c+0.07*math.sin(math.pi*u)
                 o.scale=(1+0.5*(1-sq),1+0.5*(1-sq),sq); o.location=(px,py,pz-R*(1-sq))
             else: o.scale=(1,1,1)
+        if E('REVEAL'):
+            tr=T_END*float(E('REVEAL')); q=max(0.0,min(1.0,(t-tr)/0.35))
+            for i,b in enumerate(STEPS):
+                b.hide_render=(t<tr); b.scale=(1,1,max(0.001,1.0)) if q>=1 else (1,1,1)
+                if 0<q<1: b.scale=(1+0.15*math.sin(math.pi*q),1,1)
         k=min(1.0,t/T_END); cam.location=(0.2*math.sin(k*2.0),-CY+1.2*k,CZ-0.5*k)
         sc.render.filepath=f'{out}/frm/{f:04d}.png'; bpy.ops.render.render(write_still=True)
     land=[(LEAD+REL*m+k*TH,k) for m in range(NM) for k in range(1,NS+1)]
