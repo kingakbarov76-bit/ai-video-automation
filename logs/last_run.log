@@ -1,7 +1,7 @@
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 161
          | Saved: '/tmp/b3dw/mb130/frm/0171.png'
-35:08.408  render           | Saved: '/tmp/b3dw/mb130/frm/0172.png'
-35:20.535  render           | Saved: '/tmp/b3dw/mb130/frm/0173.png'
+13:26.501  render           | Saved: '/tmp/b3dw/mb130/frm/0172.png'
+13:31.161  render           | Saved: '/tmp/b3dw/mb130/frm/0173.png'
 RESULT 161 5.8
  
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
@@ -13,8 +13,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(12.4
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 788
         | Saved: '/tmp/b3dw/mb137/frm/0151.png'
-31:02.474  render           | Saved: '/tmp/b3dw/mb137/frm/0152.png'
-31:14.620  render           | Saved: '/tmp/b3dw/mb137/frm/0153.png'
+11:40.339  render           | Saved: '/tmp/b3dw/mb137/frm/0152.png'
+11:44.733  render           | Saved: '/tmp/b3dw/mb137/frm/0153.png'
 RESULT 788 5.16
  
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
@@ -25,8 +25,8 @@ QC FAIL ['duration 5.1s outside 5.5-20s']
 giving up on marble
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 161
          | Saved: '/tmp/b3dw/mb130/frm/0171.png'
-35:03.715  render           | Saved: '/tmp/b3dw/mb130/frm/0172.png'
-35:15.828  render           | Saved: '/tmp/b3dw/mb130/frm/0173.png'
+13:20.052  render           | Saved: '/tmp/b3dw/mb130/frm/0172.png'
+13:24.805  render           | Saved: '/tmp/b3dw/mb130/frm/0173.png'
 RESULT 161 5.8
  
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
@@ -38,8 +38,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(12.4
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 788
         | Saved: '/tmp/b3dw/mb137/frm/0151.png'
-30:58.338  render           | Saved: '/tmp/b3dw/mb137/frm/0152.png'
-31:10.450  render           | Saved: '/tmp/b3dw/mb137/frm/0153.png'
+11:54.239  render           | Saved: '/tmp/b3dw/mb137/frm/0152.png'
+11:58.854  render           | Saved: '/tmp/b3dw/mb137/frm/0153.png'
 RESULT 788 5.16
  
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
@@ -50,8 +50,8 @@ QC FAIL ['duration 5.1s outside 5.5-20s']
 giving up on marble
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 161
          | Saved: '/tmp/b3dw/mb130/frm/0171.png'
-35:08.116  render           | Saved: '/tmp/b3dw/mb130/frm/0172.png'
-35:20.260  render           | Saved: '/tmp/b3dw/mb130/frm/0173.png'
+13:33.724  render           | Saved: '/tmp/b3dw/mb130/frm/0172.png'
+13:38.464  render           | Saved: '/tmp/b3dw/mb130/frm/0173.png'
 RESULT 161 5.8
  
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
@@ -63,8 +63,8 @@ SCORE 73 {'format_prior': 22.5, 'duration': 9, 'motion_density': np.float64(12.4
 DUPLICATE (same file or title) - retry
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/marble.py -- render 12 540 960 788
         | Saved: '/tmp/b3dw/mb137/frm/0151.png'
-30:58.994  render           | Saved: '/tmp/b3dw/mb137/frm/0152.png'
-31:11.104  render           | Saved: '/tmp/b3dw/mb137/frm/0153.png'
+11:56.767  render           | Saved: '/tmp/b3dw/mb137/frm/0152.png'
+12:01.465  render           | Saved: '/tmp/b3dw/mb137/frm/0153.png'
 RESULT 788 5.16
  
 $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/ai-video-automation/ai-video-automation/tools/b3d/asm_marble.py
